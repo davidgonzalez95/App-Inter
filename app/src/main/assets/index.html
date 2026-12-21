@@ -308,6 +308,7 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .eq-esc{width:22px;height:22px;border-radius:6px;object-fit:cover;flex:none;vertical-align:middle;margin-right:8px;background:#fff}
 .eq-esc.ini{display:inline-grid;place-items:center;background:var(--hi);color:var(--ink);font:700 10px Inter,sans-serif}
 .eq-esc.md{width:34px;height:34px;margin-right:0;border-radius:8px}
+.eq-nom{text-align:center;margin:0 0 4px;font:700 24px/1.1 "Barlow Condensed",sans-serif}
 .eq-esc.xl{width:72px;height:72px;border-radius:14px;margin:0;font-size:22px}
 .tnw{display:flex;align-items:center}
 .jt span{display:flex;align-items:center}
@@ -698,7 +699,7 @@ function histEq(n){
   return `<div class="hq">${L.map(m=>{const h=m[4]===n,a=h?m[6]:m[7],b=h?m[7]:m[6],r=a>b?'W':a<b?'L':'D';
     return `<div class="hqr"><span class="hj">J${m[0]}</span><span class="hv">${escu(h?m[5]:m[4])}vs ${esc(h?m[5]:m[4])}</span><span class="res ${r}">${a}–${b}</span></div>`}).join('')}</div>`}
 function toggleEq(tr){const n=tr.dataset.eq,i=TABLE.findIndex(x=>x[0]===n),x=TABLE[i];
-  abrir(n,`<div style="display:flex;justify-content:center;margin:-4px 0 10px">${escu(n,'xl')}</div><p class="sample" style="margin-top:0;text-align:center">${i+1}º · ${x[2]} puntos · ${x[5]}G ${x[6]}E ${x[7]}P · goles ${x[3]}-${x[4]}</p>${histEq(n)}`)}
+  abrir('',`<div style="display:flex;justify-content:center;margin:-4px 0 8px">${escu(n,'xl')}</div><h3 class="eq-nom">${esc(n)}</h3><p class="sample" style="margin-top:0;text-align:center">${i+1}º · ${x[2]} puntos · ${x[5]}G ${x[6]}E ${x[7]}P · goles ${x[3]}-${x[4]}</p>${histEq(n)}`,n)}
 P[0].addEventListener('keydown',e=>{const tr=e.target.closest('.tr-eq');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleEq(tr)}});
 pager.addEventListener('submit',e=>{if(e.target.id==='fcod'){e.preventDefault();if(setCodigo($('#cod').value))paintAsis()}
   if(e.target.id==='fplan'){e.preventDefault();
@@ -743,7 +744,7 @@ function aplicaTema(){if(TEMA)document.documentElement.dataset.tema=TEMA;else de
 aplicaTema();
 const panel=$('#panel');let lastFocus=null;
 const pbox=panel.querySelector('.pbox');
-function abrir(tit,html){const ya=!panel.hidden;lastFocus=ya?lastFocus:document.activeElement;$('#ptitle').textContent=tit;$('#pbody').innerHTML=html;pbox.style.transform='';pbox.scrollTop=0;panel.hidden=false;
+function abrir(tit,html,etq){const ya=!panel.hidden;if(tit)pbox.setAttribute('aria-labelledby','ptitle'),pbox.removeAttribute('aria-label');else pbox.removeAttribute('aria-labelledby'),pbox.setAttribute('aria-label',etq||'');lastFocus=ya?lastFocus:document.activeElement;$('#ptitle').textContent=tit;$('#pbody').innerHTML=html;pbox.style.transform='';pbox.scrollTop=0;panel.hidden=false;
   if(!ya)try{history.pushState({panel:1},'')}catch(e){}$('#pclose').focus()}
 /* cerrar: deslizando hacia abajo; si se abrió con una entrada en el historial, se quita (botón atrás del móvil) */
 function cerrar(desdeAtras){if(panel.hidden)return;
