@@ -259,7 +259,7 @@ button.row{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .bell+.bell{margin-left:8px}
 .panel{position:fixed;inset:0;z-index:4;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 .panel[hidden]{display:none}
-.pbox{width:100%;max-width:520px;max-height:80vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.pbox{animation:sube .32s cubic-bezier(.2,.8,.2,1);width:100%;max-width:520px;max-height:80vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
 .pbox .shh b{font:700 22px "Barlow Condensed",sans-serif}
 .temas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .temas button{display:flex;align-items:center;gap:10px;min-height:56px;padding:0 12px;border-radius:14px;border:1px solid var(--line);background:none;cursor:pointer;font-weight:600}
@@ -269,11 +269,11 @@ button.row{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:6;display:flex;gap:12px;align-items:center;background:var(--gr);color:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:tin .35s cubic-bezier(.2,.8,.2,1)}
 .toast b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif}.toast span{font-size:14px}
 .toast.out{opacity:0;transform:translateY(-20px);transition:.4s}
+@keyframes sube{from{transform:translateY(100%)}}
+.panel{animation:fade .25s}@keyframes fade{from{background:rgba(0,0,0,0)}}
 @keyframes tin{from{transform:translateY(-120%)}}
-.tr-eq{cursor:pointer}.tr-eq[aria-expanded=true] td{border-bottom-color:transparent}
-.tr-eq td:nth-child(2){position:relative;padding-right:16px}
+.tr-eq{cursor:pointer}.tr-eq td:nth-child(2){position:relative;padding-right:16px}
 .tr-eq td:nth-child(2)::after{content:"›";position:absolute;right:2px;top:50%;margin-top:-.6em;color:var(--mute);transition:transform .2s}
-.tr-eq[aria-expanded=true] td:nth-child(2)::after{transform:rotate(90deg)}
 .ct .tr-eq .tn{max-width:118px}
 .tr-det td{padding:0 4px 10px!important;background:rgba(0,0,0,.18)}
 .who-am textarea{width:100%;margin:8px 0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:15px/1.4 Inter,sans-serif}
@@ -307,7 +307,7 @@ button.row{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
 <div id="app">
   <header>
     <button class="replay" id="replay" aria-label="Ver otra vez la entrada"><img id="hlogo" src="flat.png" alt="Escudo del Inter 2011"></button>
-    <div><h1>Inter</h1><p id="hola">Hola</p></div>
+    <div><h1>Inter</h1></div>
     <button class="bell" id="ajustes" aria-label="Apariencia"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 0 18c1.2 0 1.6-.8 1.3-1.7-.4-1.2.3-2.3 1.6-2.3H17a4 4 0 0 0 4-4c0-5.5-4-10-9-10z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7.2" r="1.2"/><circle cx="14.5" cy="7.2" r="1.2"/></svg></button>
     <button class="bell" id="avisos" aria-label="Avisos" style="margin-left:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i id="bdot" hidden></i></button>
   </header>
@@ -384,10 +384,16 @@ function jornada(j){
    +(L.length?'':'<p class="sample">Sin partidos publicados.</p>')}
 function equipo(){
   const st=TABLE.findIndex(t=>t[0]===ME)+1;
-  return `<h2 style="margin-top:6px">Clasificación</h2>
+  return `  <h2 style="margin-top:6px">Convocatoria</h2>
+  <div id="yo"></div>
+  <h3 class="sub">Quién va a cada partido</h3>
+  <div class="mchips" role="group" aria-label="Partido">${UPCOMING.slice(0,5).map(m=>`<button data-m="${mkey(m)}" aria-pressed="${mkey(m)===MSEL}"><b>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}))}</b><span>${m.h?'vs':'en'} ${esc(m.r)}</span><i data-cnt="${mkey(m)}"></i></button>`).join('')}</div>
+  <div id="conv"></div>
+  <p class="sample" id="syncnote" style="margin-top:10px"></p>
+  <h2>Clasificación</h2>
   <p class="sample" style="margin-top:-6px">${esc(LIGA)}</p>
   <div class="card ct" style="padding:4px 8px"><table><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>Pts</th></tr></thead><tbody>
-  ${TABLE.map((t,i)=>`<tr class="tr-eq ${t[0]===ME?'me':''}" data-eq="${esc(t[0])}" tabindex="0" role="button" aria-expanded="false"><td>${i+1}</td><td><span class="tn">${esc(t[0])}</span></td><td>${t[1]}</td><td>${t[5]}</td><td>${t[6]}</td><td>${t[7]}</td><td>${t[3]-t[4]>0?'+':''}${t[3]-t[4]}</td><td class="pts">${t[2]}</td></tr>`).join('')}
+  ${TABLE.map((t,i)=>`<tr class="tr-eq ${t[0]===ME?'me':''}" data-eq="${esc(t[0])}" tabindex="0" role="button" aria-haspopup="dialog"><td>${i+1}</td><td><span class="tn">${esc(t[0])}</span></td><td>${t[1]}</td><td>${t[5]}</td><td>${t[6]}</td><td>${t[7]}</td><td>${t[3]-t[4]>0?'+':''}${t[3]-t[4]}</td><td class="pts">${t[2]}</td></tr>`).join('')}
   </tbody></table></div>
   <p class="sample" style="margin-top:8px">Datos de la <a href="${FUENTE}" target="_blank" rel="noopener">web oficial</a>, tras la jornada ${LASTJ}.${TABLE.some(x=>x[8])?' '+TABLE.filter(x=>x[8]).map(x=>esc(x[0])+' tiene '+x[8]+' punto'+(x[8]>1?'s':'')+' de sanción.').join(' '):''}</p>
   <h2>Próximos partidos</h2>
@@ -398,12 +404,7 @@ function equipo(){
   <div class="chips jchips" role="group" aria-label="Jornada">${[...new Set(LGM.map(m=>m[0]))].sort((a,b)=>a-b).map(j=>`<button data-j="${j}" aria-pressed="${j===JSEL}">J${j}</button>`).join('')}</div>
   <div class="list" id="jor">${jornada(JSEL)}</div>
   <a class="extl" href="${FUENTE}/results" target="_blank" rel="noopener">Abrir la web oficial ↗</a>
-  <h2>Convocatoria</h2>
-  <div id="yo"></div>
-  <h3 class="sub">Quién va a cada partido</h3>
-  <div class="mchips" role="group" aria-label="Partido">${UPCOMING.slice(0,5).map(m=>`<button data-m="${mkey(m)}" aria-pressed="${mkey(m)===MSEL}"><b>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}))}</b><span>${m.h?'vs':'en'} ${esc(m.r)}</span><i data-cnt="${mkey(m)}"></i></button>`).join('')}</div>
-  <div id="conv"></div>
-  <p class="sample" id="syncnote" style="margin-top:10px"></p>`}
+`}
 function paintAsis(){
   const yo=$('#yo');
   const escribiendo=document.activeElement&&['plan','cod'].includes(document.activeElement.id);
@@ -514,10 +515,6 @@ const buildH=()=>{
   const G={Plantilla:'MED',Porteros:'POR',Defensas:'DEF',Centrocampistas:'MED',Delanteros:'DEL'};
   const players=[];
   SQUAD.forEach(([g,ps])=>ps.forEach(p=>players.push({id:'c'+p[0],n:p[0],name:p[1],pos:G[g],from:Math.max(0,CUR-ri(0,10)),to:CUR,cur:true})));
-  const NOM=['Raúl','Luis','Jorge','Diego','Andrés','Fran','Toni','Víctor','Nacho','Gonzalo','Álvaro','Rafa','Edu','Quique','Manu','Samuel','Bruno','Héctor','Isma','Kike','Josema','Lucas','Nico','Pedro','Santi','Alberto','Chema','Fede','Germán','Íker'];
-  const AP='ABCDEFGHJLMNOPRSTVZ';
-  const PS=['POR','DEF','DEF','DEF','MED','MED','MED','DEL','DEL'];
-  NOM.forEach((nm,i)=>{const to=ri(1,CUR-1),from=Math.max(0,to-ri(0,6));players.push({id:'h'+i,n:ri(2,25),name:nm+' '+AP[ri(0,AP.length-1)]+'.',pos:i<3?'POR':PS[ri(1,8)],from,to,cur:false})});
   const RATE={POR:[0,.02],DEF:[.07,.08],MED:[.2,.24],DEL:[.5,.2]};
   const rows=[];
   players.forEach(p=>{for(let k=p.from;k<=p.to;k++){
@@ -578,16 +575,16 @@ function jugadores(){
   const unit={g:'goles',a:'asist.',pj:'partidos',tj:'tarjetas'}[k];
   const cols=SC.filter(c=>c[0]!=='t'||SS.scope==='all');
   const ranking=R.slice(0,SS.full?R.length:10).map((a,i)=>`<button class="rk" data-p="${a.id}"><span class="rn${i<3?' r'+(i+1):''}">${i+1}</span><span class="av">${ini(a.p.name)}</span>
-     <span class="rb"><b>${esc(a.p.name)}</b><small>${a.p.pos} · ${a.pj} PJ${SS.scope==='all'?' · '+esc(yrs(a.p)):''}</small><i style="--w:${(a[k]/mx*100).toFixed(1)}%"></i></span>
+     <span class="rb"><b>${esc(a.p.name)}</b><small>${a.pj} PJ${SS.scope==='all'?' · '+esc(yrs(a.p)):''}</small><i style="--w:${(a[k]/mx*100).toFixed(1)}%"></i></span>
      <span class="rv">${k==='tj'?`<span class="cy"></span>${a.ta}${a.tr?` <span class="cy cr"></span>${a.tr}`:''}`:a[k]}</span></button>`).join('');
   return `<div class="seg cat" role="group" aria-label="Clasificar por">${CATS.map(([c,l])=>`<button data-cat="${c}" aria-pressed="${k===c}">${l}</button>`).join('')}</div>
-  <div class="fil"><div class="chips" role="group" aria-label="Posición">${[['','Todos'],['POR','Porteros'],['DEF','Defensas'],['MED','Medios'],['DEL','Delanteros']].map(([v,tt])=>`<button data-pos="${v}" aria-pressed="${SS.pos===v}">${tt}</button>`).join('')}</div>
-  <div class="frow"><input id="q" type="search" placeholder="Buscar jugador" aria-label="Buscar jugador" value="${esc(SS.q)}" autocomplete="off">${SS.scope==='all'?`<label class="tg"><input type="checkbox" id="only"${SS.only?' checked':''}> Solo plantilla actual</label>`:''}</div></div>
-  <div class="card rlist">${ranking||'<p class="sample" style="margin:6px 0">Nadie con ese filtro.</p>'}</div>
+  <div class="fil">
+  <div class="frow"><input id="q" type="search" placeholder="Buscar jugador" aria-label="Buscar jugador" value="${esc(SS.q)}" autocomplete="off"></div></div>
+  <div class="card rlist">${ranking||`<p class="sample" style="margin:6px 0">${ALL.length?'Nadie con ese nombre.':'Aún no hay plantilla: conecta con tu equipo en la pestaña Equipo.'}</p>`}</div>
   ${R.length>10?`<button class="ghost" data-full>${SS.full?'Ver solo los 10 primeros':'Ver los '+R.length+' jugadores'}</button>`:''}
   <h2>Tabla completa</h2>
   <div class="card tw"><table class="st"><thead><tr><th>#</th><th>Jugador</th>${cols.map(c=>`<th${c[0]===SS.sort?' aria-sort="descending"':''}><button data-s="${c[0]}" aria-label="Ordenar por ${c[2]}">${c[1]}${c[0]===SS.sort?' ▾':''}</button></th>`).join('')}</tr></thead><tbody>
-  ${[...L].sort((x,y)=>y[SS.sort]-x[SS.sort]||y.g-x.g).map((a,i)=>`<tr class="pr" data-p="${a.id}" tabindex="0"><td>${i+1}</td><td>${esc(a.p.name)}<small>${a.p.pos}${a.p.cur?' · actual':''}</small></td>${cols.map(c=>`<td>${c[0]==='gp'?f2(a.gp):num(a[c[0]])}</td>`).join('')}</tr>`).join('')}
+  ${[...L].sort((x,y)=>y[SS.sort]-x[SS.sort]||y.g-x.g).map((a,i)=>`<tr class="pr" data-p="${a.id}" tabindex="0"><td>${i+1}</td><td>${esc(a.p.name)}</td>${cols.map(c=>`<td>${c[0]==='gp'?f2(a.gp):num(a[c[0]])}</td>`).join('')}</tr>`).join('')}
   </tbody></table></div>
   <p class="sample" style="margin-top:10px">PJ partidos · G goles · A asistencias · G/P goles por partido · TA amarillas · TR rojas${SS.scope==='all'?' · Temp temporadas':''}</p>`}
 function playerSheet(id){
@@ -595,7 +592,7 @@ function playerSheet(id){
   const rk=k=>agg('all').sort((a,b)=>b[k]-a[k]).findIndex(a=>a.id===id)+1;
   const best=R.reduce((a,b)=>b.g>a.g?b:a);
   return `<button class="back" data-back>‹ Volver</button>
-  <div class="ph"><span class="pnum">${ini(p.name)}</span><div><h2 style="margin:0">${esc(p.name)}</h2><span class="sample">${{POR:'Portero',DEF:'Defensa',MED:'Centrocampista',DEL:'Delantero'}[p.pos]} · ${esc(yrs(p))} · ${R.length} ${R.length===1?'temporada':'temporadas'}${p.cur?' · en la plantilla':''}</span></div></div>
+  <div class="ph"><span class="pnum">${ini(p.name)}</span><div><h2 style="margin:0">${esc(p.name)}</h2><span class="sample">${esc(yrs(p))} · ${R.length} ${R.length===1?'temporada':'temporadas'}</span></div></div>
   <div class="tiles">${[['Partidos',num(T.pj),rk('pj')],['Goles',T.g,rk('g')],['Asistencias',T.a,rk('a')],['Tarjetas',T.ta+T.tr,rk('ta')]].map(([t,v,k])=>`<div class="card"><b>${v}</b><span>${t}</span><small>${k}º del club</small></div>`).join('')}</div>
   <h2>Goles por temporada</h2>
   <div class="card">${bars(R.map(x=>x.g),R.map(x=>H.SE[x.k]),'goles',R.indexOf(best))}
@@ -659,9 +656,8 @@ function histEq(n){
   if(!L.length)return '<p class="sample" style="margin:6px 0">Aún no ha jugado.</p>';
   return `<div class="hq">${L.map(m=>{const h=m[4]===n,a=h?m[6]:m[7],b=h?m[7]:m[6],r=a>b?'W':a<b?'L':'D';
     return `<div class="hqr"><span class="hj">J${m[0]}</span><span class="hv">${h?'vs':'en'} ${esc(h?m[5]:m[4])}</span><span class="res ${r}">${a}–${b}</span></div>`}).join('')}</div>`}
-function toggleEq(tr){const ab=tr.getAttribute('aria-expanded')==='true',nx=tr.nextElementSibling;
-  if(nx&&nx.classList.contains('tr-det'))nx.remove();tr.setAttribute('aria-expanded',String(!ab));
-  if(!ab)tr.insertAdjacentHTML('afterend',`<tr class="tr-det"><td colspan="8">${histEq(tr.dataset.eq)}</td></tr>`)}
+function toggleEq(tr){const n=tr.dataset.eq,i=TABLE.findIndex(x=>x[0]===n),x=TABLE[i];
+  abrir(n,`<p class="sample" style="margin-top:0">${i+1}º · ${x[2]} puntos · ${x[5]}G ${x[6]}E ${x[7]}P · goles ${x[3]}-${x[4]}</p>${histEq(n)}`)}
 P[0].addEventListener('keydown',e=>{const tr=e.target.closest('.tr-eq');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleEq(tr)}});
 P[0].addEventListener('submit',e=>{if(e.target.id==='fcod'){e.preventDefault();if(setCodigo($('#cod').value))paintAsis()}
   if(e.target.id==='fplan'){e.preventDefault();
