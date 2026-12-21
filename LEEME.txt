@@ -1,0 +1,7 @@
+Inter 2011 – proyecto Android
+1. Instala Android Studio en un ordenador (developer.android.com/studio).
+2. Descomprime este zip y en Android Studio: File > Open > carpeta Inter2011. Espera a que termine "Gradle sync".
+3. Menú Build > Build App Bundle(s) / APK(s) > Build APK(s).
+4. Al acabar, pulsa "locate": el archivo es app/build/outputs/apk/debug/app-debug.apk.
+5. Pásalo al móvil (WhatsApp, Drive o cable), ábrelo y permite "instalar apps desconocidas".
+Nota: en el APK la asistencia y el directo se guardan solo en ese móvil; para compartirlos entre todos usad la app en Claude.
