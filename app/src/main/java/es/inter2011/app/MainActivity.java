@@ -51,6 +51,8 @@ public class MainActivity extends AppCompatActivity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        web.clearCache(true);
         web.addJavascriptInterface(new Huella(), "HuellaNativa");
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -93,6 +95,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private class Huella {
+        private boolean reintentado = false;
         @JavascriptInterface
         public boolean disponible() {
             return BiometricManager.from(MainActivity.this).canAuthenticate(TIPOS) == BiometricManager.BIOMETRIC_SUCCESS;
@@ -109,6 +112,12 @@ public class MainActivity extends AppCompatActivity {
                             }
                             @Override
                             public void onAuthenticationError(int code, @NonNull CharSequence msg) {
+                                // Android a veces cancela el primer aviso al arrancar: se repite solo una vez
+                                if (code == BiometricPrompt.ERROR_CANCELED && !reintentado) {
+                                    reintentado = true;
+                                    web.postDelayed(() -> verificar(), 600);
+                                    return;
+                                }
                                 resultado(false, msg.toString());
                             }
                         });
