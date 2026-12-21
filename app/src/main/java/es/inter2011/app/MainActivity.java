@@ -1,17 +1,25 @@
 package es.inter2011.app;
 
-import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.annotation.NonNull;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.FragmentActivity;
 import androidx.webkit.WebViewAssetLoader;
+import org.json.JSONObject;
 
-public class MainActivity extends Activity {
+public class MainActivity extends FragmentActivity {
+    // Huella del móvil (o el PIN/patrón si la huella falla), igual que en la app de Finanzas.
+    private static final int TIPOS = BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
     private WebView web;
 
     @Override
@@ -26,6 +34,7 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
+        web.addJavascriptInterface(new Huella(), "HuellaNativa");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
@@ -35,19 +44,47 @@ public class MainActivity extends Activity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri u = request.getUrl();
                 if ("appassets.androidplatform.net".equals(u.getHost())) return false;
-                startActivity(new Intent(Intent.ACTION_VIEW, u));   // enlaces externos al navegador
+                startActivity(new Intent(Intent.ACTION_VIEW, u));
                 return true;
             }
         });
         setContentView(web);
-        if (savedInstanceState != null) web.restoreState(savedInstanceState);
-        else web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+        web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
 
-    @Override
-    protected void onSaveInstanceState(Bundle out) {
-        super.onSaveInstanceState(out);
-        web.saveState(out);
+    private void resultado(boolean ok, String error) {
+        String js = "window.huellaResultado&&window.huellaResultado(" + ok + "," + JSONObject.quote(error == null ? "" : error) + ")";
+        runOnUiThread(() -> web.evaluateJavascript(js, null));
+    }
+
+    private class Huella {
+        @JavascriptInterface
+        public boolean disponible() {
+            return BiometricManager.from(MainActivity.this).canAuthenticate(TIPOS) == BiometricManager.BIOMETRIC_SUCCESS;
+        }
+
+        @JavascriptInterface
+        public void verificar() {
+            runOnUiThread(() -> {
+                BiometricPrompt p = new BiometricPrompt(MainActivity.this, ContextCompat.getMainExecutor(MainActivity.this),
+                        new BiometricPrompt.AuthenticationCallback() {
+                            @Override
+                            public void onAuthenticationSucceeded(@NonNull BiometricPrompt.AuthenticationResult result) {
+                                resultado(true, null);
+                            }
+                            @Override
+                            public void onAuthenticationError(int code, @NonNull CharSequence msg) {
+                                resultado(false, msg.toString());
+                            }
+                        });
+                BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
+                        .setTitle("Inter 2011")
+                        .setSubtitle("Usa tu huella para entrar")
+                        .setAllowedAuthenticators(TIPOS)
+                        .build();
+                p.authenticate(info);
+            });
+        }
     }
 
     @Override

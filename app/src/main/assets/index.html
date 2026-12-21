@@ -555,14 +555,26 @@ function enterApp(natural){
     return fly.animate([{opacity:1,transform:'translate(0,0) scale(1)'},{opacity:1,transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:reduce?1:700,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'}).finished;
   }).then(()=>{hl.style.visibility='';fly.remove()});
 }
-function waitNow(){v.pause();state='wait';fp.classList.add('on');hint.classList.add('on')}
+/* En la APK: lector de huella real del móvil (BiometricPrompt), como en la app de Finanzas */
+const NAT=window.HuellaNativa||null;
+function goEnter(){fp.classList.remove('on');hint.classList.remove('on');state='enter';v.play().catch(()=>enterApp(false))}
+function pedirHuella(){state='native';fp.classList.remove('on');hint.classList.remove('on');NAT.verificar()}
+window.huellaResultado=(ok,err)=>{
+  if(ok){fp.classList.add("ok");goEnter();return}
+  state='wait';hint.textContent=err?err+'. Toca la huella para reintentar':'Toca la huella para reintentar';fp.classList.add('on');hint.classList.add('on')};
+function waitNow(){v.pause();
+  if(NAT){let d=false;try{d=NAT.disponible()}catch(e){}
+    if(d){pedirHuella();return}
+    goEnter();return}
+  state='wait';fp.classList.add('on');hint.classList.add('on')}
+if(NAT){let fuera=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')fuera=Date.now();else if(fuera&&Date.now()-fuera>120000)location.reload()})}
 function watch(){
   if(state==='intro'&&v.currentTime>=WAIT)waitNow();
   if(state==='enter'&&(v.ended||v.currentTime>=v.duration-0.06))enterApp(true);
   if(state!=='done')requestAnimationFrame(watch)}
 let started=false;
 function start(){if(started)return;started=true;v.play().catch(()=>{v.currentTime=WAIT;waitNow()})}
-function down(e){if(state!=='wait')return;e.preventDefault();state='hold';t0=performance.now();loop()}
+function down(e){if(state!=='wait')return;e.preventDefault();if(NAT){pedirHuella();return}state='hold';t0=performance.now();loop()}
 function loop(){
   if(state!=='hold')return;
   const p=Math.min(1,(performance.now()-t0)/HOLD);setP(p);
