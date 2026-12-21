@@ -128,13 +128,13 @@ td.pts{font-weight:700}
 .cy{display:inline-block;width:9px;height:12px;border-radius:2px;background:var(--ye);margin-right:4px;vertical-align:-1px}.cr{background:var(--rd)}
 #fly{position:fixed;transform-origin:0 0;z-index:6;pointer-events:none;opacity:0;will-change:transform,opacity}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
-#tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:var(--nav);padding-bottom:env(safe-area-inset-bottom);--i:0}
+#tabs{position:relative;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--nav);padding-bottom:env(safe-area-inset-bottom);--i:0}
 #tabs button{background:none;border:0;min-height:60px;padding:8px 0 10px;display:grid;justify-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute);cursor:pointer}
 #tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #tabs .fillc{fill:currentColor;stroke:none}
 #tabs button[aria-selected=true]{color:var(--ink)}
 #tabs button[aria-selected=true] svg{stroke:var(--ye)}#tabs button[aria-selected=true] .fillc{fill:#ff3b30}
-#tabs::after{content:"";position:absolute;top:-1px;left:0;width:33.333%;height:3px;border-radius:3px;background:var(--ye);transform:translateX(calc(var(--i)*100%));transition:transform .25s}
+#tabs::after{content:"";position:absolute;top:-1px;left:0;width:25%;height:3px;border-radius:3px;background:var(--ye);transform:translateX(calc(var(--i)*100%));transition:transform .25s}
 #tabs button:focus-visible{outline:2px solid var(--ye);outline-offset:-2px}
 #pager{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 #pager::-webkit-scrollbar{display:none}
@@ -320,11 +320,13 @@ button.row{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
   <div id="pager">
     <section class="pane" aria-label="Equipo"></section>
     <section class="pane" aria-label="Directo"></section>
+    <section class="pane" aria-label="Resultados"></section>
     <section class="pane" aria-label="Estadísticas"></section>
   </div>
   <div id="tabs" role="tablist" aria-label="Secciones">
-    <button role="tab" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.4 5.5 5.8"/></svg>Equipo</button>
+    <button role="tab" aria-selected="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.5 2.7-6 6-6s6 2.5 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.4 5.5 5.8"/></svg>Liga</button>
     <button role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3" class="fillc"/></svg>Partidos</button>
+    <button role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M12 5v14M7.5 10.5v3M16.5 10v4"/></svg>Resultados</button>
     <button role="tab" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M6 20V10M12 20V4M18 20v-7"/></svg>Estadísticas</button>
   </div>
 </div>
@@ -377,7 +379,7 @@ const FB_URL='https://inter-c03a6-default-rtdb.europe-west1.firebasedatabase.app
 let CODIGO='';try{CODIGO=localStorage.getItem('codigo')||''}catch(e){}
 let FB=null;
 
-const P=[...document.querySelectorAll('.pane')], pager=$('#pager'), tabs=[...document.querySelectorAll('#tabs button')];
+const P=[...document.querySelectorAll('.pane')], pager=$('#pager'), tabs=[...document.querySelectorAll('#tabs button')], PRS=P[2], PST=P[3];
 /* ---------- pestaña 1: equipo ---------- */
 function jornada(j){
   const L=LGM.filter(m=>m[0]===j).sort((a,b)=>(a[1]+a[2]).localeCompare(b[1]+b[2]));
@@ -396,7 +398,9 @@ function equipo(){
   ${TABLE.map((t,i)=>`<tr class="tr-eq ${t[0]===ME?'me':''}" data-eq="${esc(t[0])}" tabindex="0" role="button" aria-haspopup="dialog"><td>${i+1}</td><td><span class="tn">${esc(t[0])}</span></td><td>${t[1]}</td><td>${t[5]}</td><td>${t[6]}</td><td>${t[7]}</td><td>${t[3]-t[4]>0?'+':''}${t[3]-t[4]}</td><td class="pts">${t[2]}</td></tr>`).join('')}
   </tbody></table></div>
   <p class="sample" style="margin-top:8px">Datos de la <a href="${FUENTE}" target="_blank" rel="noopener">web oficial</a>, tras la jornada ${LASTJ}.${TABLE.some(x=>x[8])?' '+TABLE.filter(x=>x[8]).map(x=>esc(x[0])+' tiene '+x[8]+' punto'+(x[8]>1?'s':'')+' de sanción.').join(' '):''}</p>
-  <h2>Nuestros resultados</h2>
+`}
+function resultados(){
+  return `<h2 style="margin-top:6px">Nuestros resultados</h2>
   <div class="list">${MATCHES.map(matchRow).join('')}</div>
   <h2>Resultados de la liga</h2>
   <div class="chips jchips" role="group" aria-label="Jornada">${[...new Set(LGM.map(m=>m[0]))].sort((a,b)=>a-b).map(j=>`<button data-j="${j}" aria-pressed="${j===JSEL}">J${j}</button>`).join('')}</div>
@@ -646,9 +650,9 @@ function records(){
    ['Ligas ganadas',T.filter(t=>t.pos===1).map(t=>H.SE[t.k]).join(', ')||'Ninguna todavía',`${T.filter(t=>t.pos===1).length}`]];
   return `<h2 style="margin-top:6px">Jugadores</h2><div class="list">${L.map(([t,a,f])=>`<button class="row pr" data-p="${a.id}"><span class="medal">★</span><div class="what"><span>${t}</span><b>${esc(a.p.name)}</b></div><span class="pill">${f(a)}</span></button>`).join('')}</div>
   <h2>Temporadas y equipo</h2><div class="list">${S.map(([t,a,v,p])=>`<${p?`button class="row pr" data-p="${p}"`:'div class="row"'}><span class="medal">★</span><div class="what"><span>${t}</span><b>${a}</b></div>${v?`<span class="pill">${v}</span>`:''}</${p?'button':'div'}>`).join('')}</div>`}
-function rerenderStats(focusSel){const y=P[2].scrollTop;P[2].innerHTML=stats();P[2].scrollTop=y;if(focusSel){const el=P[2].querySelector(focusSel);if(el)el.focus()}}
+function rerenderStats(focusSel){const y=PST.scrollTop;PST.innerHTML=stats();PST.scrollTop=y;if(focusSel){const el=PST.querySelector(focusSel);if(el)el.focus()}}
 /* ---------- montaje y deslizamiento ---------- */
-P[0].innerHTML=equipo();P[1].innerHTML=directo();P[2].innerHTML=stats();
+P[0].innerHTML=equipo();P[1].innerHTML=directo();PRS.innerHTML=resultados();PST.innerHTML=stats();
 try{ASIS=JSON.parse(localStorage.getItem('asis2')||'{}');LIVE=JSON.parse(localStorage.getItem('live')||'null')}catch(e){}
 paintAsis();paintLive();setInterval(clock,1000);
 let cur=0;
@@ -671,7 +675,8 @@ pager.addEventListener('submit',e=>{if(e.target.id==='fcod'){e.preventDefault();
     if(!nombres.length)return;const l=nombres.map((n,i)=>[i+1,n.charAt(0).toUpperCase()+n.slice(1)]);
     if(FB)FB.put('plantilla',l);else if(db)db.doc('plantilla/lista').set({l:l.map(x=>({n:x[0],name:x[1]}))}).catch(()=>{});
     setPlantilla(l)}});
-P[0].addEventListener('click',e=>{const tq=e.target.closest('.tr-eq');if(tq){toggleEq(tq);return}const jb=e.target.closest('[data-j]');if(jb){JSEL=+jb.dataset.j;P[0].querySelectorAll('[data-j]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.j===JSEL)));$('#jor').innerHTML=jornada(JSEL);return}let b;
+PRS.addEventListener('click',e=>{const jb=e.target.closest('[data-j]');if(jb){JSEL=+jb.dataset.j;PRS.querySelectorAll('[data-j]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.j===JSEL)));$('#jor').innerHTML=jornada(JSEL)}});
+P[0].addEventListener('click',e=>{const tq=e.target.closest('.tr-eq');if(tq){toggleEq(tq);return}let b;
 });
 pager.addEventListener('click',e=>{let b;
   if(b=e.target.closest('[data-me]')){ME_N=+b.dataset.me;try{localStorage.setItem('yo',ME_N)}catch(x){}saluda();paintAsis();return}
@@ -684,19 +689,19 @@ P[1].addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-tj]'))return act('tj',+b.dataset.tj);
   if(b=T.closest('[data-tc]'))return act('tc',b.dataset.tc);
   if(b=T.closest('[data-x]'))act(b.dataset.x)});
-P[2].addEventListener('click',e=>{const T=e.target;let b;
+PST.addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-s]')){SS.sort=b.dataset.s;return rerenderStats(`[data-s=${SS.sort}]`)}
   if(b=T.closest('[data-sub]')){SS.sub=b.dataset.sub;return rerenderStats(`[data-sub=${SS.sub}]`)}
   if(b=T.closest('[data-cat]')){SS.cat=b.dataset.cat;SS.full=false;return rerenderStats(`[data-cat=${SS.cat}]`)}
   if(b=T.closest('[data-full]')){SS.full=!SS.full;return rerenderStats('[data-full]')}
   if(b=T.closest('[data-pos]')){SS.pos=b.dataset.pos;return rerenderStats(`[data-pos="${SS.pos}"]`)}
-  if(b=T.closest('[data-back]')){SS.sel=null;P[2].innerHTML=stats();P[2].scrollTop=SS.y||0;return}
-  if(b=T.closest('[data-k]')){SS.scope=b.dataset.k;P[2].innerHTML=stats();P[2].scrollTop=0;return}
-  if(b=T.closest('[data-p]')){SS.y=P[2].scrollTop;SS.sel=b.dataset.p;P[2].innerHTML=stats();P[2].scrollTop=0;const bk=P[2].querySelector('[data-back]');if(bk)bk.focus();return}});
-P[2].addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-p]')){SS.y=P[2].scrollTop;SS.sel=e.target.dataset.p;P[2].innerHTML=stats();P[2].scrollTop=0}});
-P[2].addEventListener('click',e=>{if(e.target.closest('#scope'))abrir('Temporada',`<div class="temps">${['all',...H.SE.map((s,k)=>String(k)).reverse()].map(k=>`<button data-scope="${k}" aria-pressed="${SS.scope===k}"><span>${esc(scopeName(k))}</span>${SS.scope===k?'✓':''}</button>`).join('')}</div>`)});
-P[2].addEventListener('change',e=>{if(e.target.id==='only'){SS.only=e.target.checked;rerenderStats('#only')}});
-P[2].addEventListener('input',e=>{if(e.target.id==='q'){SS.q=e.target.value;const pos=e.target.selectionStart;rerenderStats('#q');const q=P[2].querySelector('#q');q.setSelectionRange(pos,pos)}});
+  if(b=T.closest('[data-back]')){SS.sel=null;PST.innerHTML=stats();PST.scrollTop=SS.y||0;return}
+  if(b=T.closest('[data-k]')){SS.scope=b.dataset.k;PST.innerHTML=stats();PST.scrollTop=0;return}
+  if(b=T.closest('[data-p]')){SS.y=PST.scrollTop;SS.sel=b.dataset.p;PST.innerHTML=stats();PST.scrollTop=0;const bk=PST.querySelector('[data-back]');if(bk)bk.focus();return}});
+PST.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-p]')){SS.y=PST.scrollTop;SS.sel=e.target.dataset.p;PST.innerHTML=stats();PST.scrollTop=0}});
+PST.addEventListener('click',e=>{if(e.target.closest('#scope'))abrir('Temporada',`<div class="temps">${['all',...H.SE.map((s,k)=>String(k)).reverse()].map(k=>`<button data-scope="${k}" aria-pressed="${SS.scope===k}"><span>${esc(scopeName(k))}</span>${SS.scope===k?'✓':''}</button>`).join('')}</div>`)});
+PST.addEventListener('change',e=>{if(e.target.id==='only'){SS.only=e.target.checked;rerenderStats('#only')}});
+PST.addEventListener('input',e=>{if(e.target.id==='q'){SS.q=e.target.value;const pos=e.target.selectionStart;rerenderStats('#q');const q=PST.querySelector('#q');q.setSelectionRange(pos,pos)}});
 setTab(0);saluda();
 /* ---------- apariencia y avisos ---------- */
 const TEMAS=[['','Granate','#6d1426'],['cielo','Azul cielo','#5fb4ec'],['amarillo','Amarillo','#f3c531'],['verde','Verde','#2fa35a']];
@@ -712,7 +717,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)cerrar()});
 function temaHTML(){return `<p class="sample" style="margin-top:0">Los colores con los que ha jugado el equipo.</p><div class="temas">${TEMAS.map(([k,n,c])=>`<button data-tema="${k}" aria-pressed="${k===TEMA}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>`}
 $('#ajustes').addEventListener('click',()=>abrir('Apariencia',temaHTML()));
 $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-tema]');if(b){TEMA=b.dataset.tema;try{localStorage.setItem('tema',TEMA)}catch(x){}aplicaTema();$('#pbody').innerHTML=temaHTML();$('#pbody').querySelector(`[data-tema="${TEMA}"]`).focus()}
-  const sc=e.target.closest('[data-scope]');if(sc){SS.scope=sc.dataset.scope;cerrar();P[2].innerHTML=stats();$('#scope').focus();return}
+  const sc=e.target.closest('[data-scope]');if(sc){SS.scope=sc.dataset.scope;cerrar();PST.innerHTML=stats();$('#scope').focus();return}
   const g=e.target.closest('[data-goto]');if(g){cerrar();go(+g.dataset.goto)}});
 function avisos(){
   const L=[],nx=UPCOMING[0],dias=nx?Math.ceil((nx.d-Date.now())/864e5):0;
@@ -721,7 +726,7 @@ function avisos(){
     L.push([si<7?'var(--rd)':'var(--gr)',`${si} ${si===1?'confirmado':'confirmados'} para la jornada ${nx.j}`,si<7?'En fútbol 7 hacen falta al menos 7. Toca para ver quién falta.':'Toca para ver la convocatoria.',1]);
     if(ME_N&&!yo)L.push(['var(--ye)','Aún no has dicho si vas','Marca tu asistencia en la pestaña Partidos.',1])}
   if(LIVE&&running(LIVE))L.push(['#ff3b30',`En directo: Inter ${LIVE.gl}-${LIVE.gv} ${esc(LIVE.rival)}`,'Toca para seguirlo.',1]);
-  const ult=MATCHES[0];if(ult){const [a,b]=ult.h?ult.s:[ult.s[1],ult.s[0]];L.push(['var(--mute)',`Último resultado: ${a>b?'victoria':a<b?'derrota':'empate'} ${ult.s[0]}-${ult.s[1]}`,`${vsName(ult)} · jornada ${ult.j}`,0])}
+  const ult=MATCHES[0];if(ult){const [a,b]=ult.h?ult.s:[ult.s[1],ult.s[0]];L.push(['var(--mute)',`Último resultado: ${a>b?'victoria':a<b?'derrota':'empate'} ${ult.s[0]}-${ult.s[1]}`,`${vsName(ult)} · jornada ${ult.j}`,2])}
   return L}
 function pintaDot(){const L=avisos();$('#bdot').hidden=!L.some(x=>x[0]==='var(--rd)'||x[0]==='var(--ye)'||x[0]==='#ff3b30')}
 $('#avisos').addEventListener('click',()=>abrir('Avisos',`<div class="list av-l">${avisos().map(([c,a,b,g])=>`<button class="row" data-goto="${g}"><span class="dot" style="background:${c}"></span><div class="what"><b>${a}</b><span>${b}</span></div></button>`).join('')}</div>`));
