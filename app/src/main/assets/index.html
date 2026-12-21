@@ -223,7 +223,7 @@ button.row{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .mchips button[aria-pressed=true]{border-color:var(--ye);box-shadow:inset 0 0 0 999px rgba(243,197,49,.08)}
 .cg+.cg{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
 .cgh{font-size:14px;color:var(--mute)}.cgh b{font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--ink);margin-right:4px}.cgh.si b{color:#57d17f}.cgh.nn b{color:#ff6b5e}
-.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.names span{font-size:13px;background:rgba(255,255,255,.06);border-radius:999px;padding:4px 10px 4px 4px;display:flex;align-items:center;gap:6px}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.names button{border:0;cursor:pointer;min-height:34px;color:var(--ink);font-size:13px;background:rgba(255,255,255,.06);border-radius:999px;padding:4px 10px 4px 4px;display:flex;align-items:center;gap:6px}
 .names i{font-style:normal;font-size:11px;font-weight:700;width:22px;height:22px;border-radius:50%;background:var(--bu);display:grid;place-items:center}
 .seg.cat button{font-size:14px;min-height:40px}
 .rlist{padding:4px 12px}
@@ -433,9 +433,9 @@ function paintAsis(){
   if(yo&&!ALL.length&&escribiendo){}
   else if(yo&&!ALL.length){yo.innerHTML=`<div class="card who-am"><b>Conecta con tu equipo</b><span class="sample">Escribe el código del equipo que se ha pasado por el grupo. Solo hace falta una vez.</span>
       <form class="frow" id="fcod" style="margin-top:10px"><input id="cod" autocomplete="off" autocapitalize="none" placeholder="Código del equipo" aria-label="Código del equipo" value="${esc(CODIGO)}"><button class="cta" style="width:auto;padding:0 18px">Entrar</button></form>
-      ${CODIGO?(online?`<form id="fplan" style="margin-top:14px"><b>Este equipo aún no tiene plantilla</b><span class="sample" style="display:block">Pega los nombres, uno por línea. Lo haces una vez y les sale a todos.</span>
+      ${CODIGO?(`<span class="sample" style="display:block;margin-top:8px">${online?'Conectado con el equipo.':'Sin conexión con la base de datos todavía: lo que hagas se guarda en este móvil y se sube al conectar.'}</span>`+`<form id="fplan" style="margin-top:14px"><b>Este equipo aún no tiene plantilla</b><span class="sample" style="display:block">Pega los nombres, uno por línea. Lo haces una vez y les sale a todos.</span>
         <textarea id="plan" rows="8" aria-label="Plantilla, un nombre por línea" placeholder="Norte&#10;Pablo&#10;Edu…"></textarea><button class="cta">Guardar plantilla</button></form>`
-        :`<span class="sample" style="display:block;margin-top:8px">Conectando…</span>`):''}</div>`}
+):''}</div>`}
   else if(yo){const me=ALL.find(p=>p.n===ME_N);
     yo.innerHTML=!me?`<div class="card who-am"><b>¿Quién eres?</b><span class="sample">Elige tu nombre una vez y luego marcas a qué partidos vas.</span>
       <div class="who">${ALL.map(p=>`<button data-me="${p.n}"><span>${ini(p.name)}</span>${esc(p.name)}</button>`).join('')}</div></div>`
@@ -446,7 +446,7 @@ function paintAsis(){
   document.querySelectorAll('[data-cnt]').forEach(el=>{const r=ASIS[el.dataset.cnt]||{};el.textContent=Object.values(r).filter(v=>v==='si').length+' van'});
   document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===MSEL)));
   const c=$('#conv');if(c){const r=ASIS[MSEL]||{},si=ALL.filter(p=>r[p.n]==='si'),no=ALL.filter(p=>r[p.n]==='no'),nr=ALL.filter(p=>!r[p.n]);
-    const grp=(t,l,cl)=>`<div class="cg"><div class="cgh ${cl}"><b>${l.length}</b> ${t}</div>${l.length?`<div class="names">${l.map(p=>`<span><i>${ini(p.name)}</i>${esc(p.name)}</span>`).join('')}</div>`:''}</div>`;
+    const grp=(t,l,cl)=>`<div class="cg"><div class="cgh ${cl}"><b>${l.length}</b> ${t}</div>${l.length?`<div class="names">${l.map(p=>`<button data-who="${p.n}" aria-label="${esc(p.name)}: ${t}. Toca para cambiar"><i>${ini(p.name)}</i>${esc(p.name)}</button>`).join('')}</div>`:''}</div>`;
     c.innerHTML=`<div class="card">${grp('van',si,'si')}${grp('no van',no,'nn')}${grp('sin responder',nr,'')}</div>`}
   const s=$('#syncnote');if(s)s.textContent=online?'Las respuestas se comparten con todo el equipo.':'Sin conexión con el equipo: las respuestas solo se guardan en este móvil.'}
 function setAsis(k,n,a){
@@ -473,6 +473,7 @@ function directo(){
   <h3 class="sub">Quién va a cada partido</h3>
   <div class="mchips" role="group" aria-label="Partido">${UPCOMING.slice(0,5).map(m=>`<button data-m="${mkey(m)}" aria-pressed="${mkey(m)===MSEL}"><b>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}))}</b><span>${m.h?'vs':'en'} ${esc(m.r)}</span><i data-cnt="${mkey(m)}"></i></button>`).join('')}</div>
   <div id="conv"></div>
+  <p class="sample" style="margin-top:6px">Toca un nombre para apuntarle: va, no va o sin responder.</p>
   <p class="sample" id="syncnote" style="margin-top:10px"></p>
   <h2>Próximos partidos</h2>
   <div class="list">${UPCOMING.slice(0,4).map((m,i)=>`<div class="row${i?'':' nx'}"><div class="when"><b>${m.d.getDate()}</b><span>${esc(m.d.toLocaleDateString('es-ES',{month:'short'}))}</span></div><div class="what"><b>${vsName(m)}</b><span>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{weekday:'short'}))} ${esc(hm(m.d))} · ${esc(m.f)}</span></div><span class="pill">${m.h?'Casa':'Fuera'}</span></div>`).join('')}</div>`}
@@ -699,6 +700,7 @@ P[0].addEventListener('click',e=>{const tq=e.target.closest('.tr-eq');if(tq){tog
 });
 pager.addEventListener('click',e=>{let b;
   if(b=e.target.closest('[data-me]')){ME_N=+b.dataset.me;try{localStorage.setItem('yo',ME_N)}catch(x){}saluda();paintAsis();return}
+  if(b=e.target.closest('[data-who]')){const n=b.dataset.who,a=(ASIS[MSEL]||{})[n]||'',nx=a===''?'si':a==='si'?'no':'';const r=ASIS[MSEL]||(ASIS[MSEL]={});r[n]=nx;paintAsis();try{localStorage.setItem('asis2',JSON.stringify(ASIS))}catch(x){}if(FB)FB.put('asis/'+MSEL+'/'+n,nx||null);else if(online)db.doc('asis/'+MSEL+'-'+n).set({match:MSEL,n:+n,a:nx,at:Date.now()}).catch(()=>{});return}
   if(b=e.target.closest('[data-m]')){MSEL=b.dataset.m;paintAsis();return}
   if(b=e.target.closest('[data-all]')){UPCOMING.slice(0,5).forEach(m=>setAsis(mkey(m),ME_N,'si_all'));return}
   if(b=e.target.closest('[data-a]'))setAsis(b.dataset.k,ME_N,b.dataset.a)});
@@ -777,6 +779,7 @@ function conectaFB(){
     const ks=path.split('/').filter(Boolean);let o=tree;ks.slice(0,-1).forEach(k=>{if(typeof o[k]!=='object'||!o[k])o[k]={};o=o[k]});
     if(data===null)delete o[ks.at(-1)];else o[ks.at(-1)]=data};
   const aplica=()=>{online=true;
+    if(!tree.plantilla&&ALL.length&&FB)FB.put('plantilla',ALL.map(p=>[p.n,p.name]));
     if(tree.plantilla)setPlantilla(Object.values(tree.plantilla).filter(Boolean).map(x=>[+x[0],String(x[1])]));
     ASIS=normAsis(tree.asis);paintAsis();
     const nl=normLive(tree.live);if(!first)avisaGol(LIVE,nl);LIVE=nl;first=false;if(!STEP)paintLive();else clock();pintaDot()};
