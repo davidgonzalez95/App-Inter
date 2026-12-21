@@ -303,7 +303,8 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .match{border-radius:8px}
 .chips button,.mchips button,.seg button,.temas button,.temps button{border-radius:8px}
 .cta,.ghost,.gbtn button,.acts button{border-radius:8px}
-.pbox{border-radius:12px 12px 0 0}
+.pbox{border-radius:12px 12px 0 0;padding-top:22px;position:relative;overscroll-behavior:contain}
+.pbox::before{content:"";position:absolute;top:8px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line)}
 .eq-esc{width:22px;height:22px;border-radius:6px;object-fit:cover;flex:none;vertical-align:middle;margin-right:8px;background:#fff}
 .eq-esc.ini{display:inline-grid;place-items:center;background:var(--hi);color:var(--ink);font:700 10px Inter,sans-serif}
 .eq-esc.md{width:34px;height:34px;margin-right:0;border-radius:8px}
@@ -741,9 +742,22 @@ function aplicaTema(){if(TEMA)document.documentElement.dataset.tema=TEMA;else de
   try{window.HuellaNativa&&HuellaNativa.color&&HuellaNativa.color(getComputedStyle(document.documentElement).getPropertyValue('--bu').trim(),TEMA==='amarillo'||TEMA==='blanco'||TEMA==='cielo')}catch(e){}}
 aplicaTema();
 const panel=$('#panel');let lastFocus=null;
-function abrir(tit,html){lastFocus=document.activeElement;$('#ptitle').textContent=tit;$('#pbody').innerHTML=html;panel.hidden=false;$('#pclose').focus()}
-function cerrar(){panel.hidden=true;if(lastFocus)lastFocus.focus()}
-$('#pclose').addEventListener('click',cerrar);panel.addEventListener('click',e=>{if(e.target===panel)cerrar()});
+const pbox=panel.querySelector('.pbox');
+function abrir(tit,html){const ya=!panel.hidden;lastFocus=ya?lastFocus:document.activeElement;$('#ptitle').textContent=tit;$('#pbody').innerHTML=html;pbox.style.transform='';pbox.scrollTop=0;panel.hidden=false;
+  if(!ya)try{history.pushState({panel:1},'')}catch(e){}$('#pclose').focus()}
+/* cerrar: deslizando hacia abajo; si se abrió con una entrada en el historial, se quita (botón atrás del móvil) */
+function cerrar(desdeAtras){if(panel.hidden)return;
+  const fin=()=>{panel.hidden=true;pbox.style.transform='';pbox.style.transition='';if(lastFocus&&document.contains(lastFocus))lastFocus.focus()};
+  pbox.style.transition='transform .22s ease-in';pbox.style.transform='translateY(100%)';setTimeout(fin,220);
+  if(!desdeAtras&&history.state&&history.state.panel)try{history.back()}catch(e){}}
+addEventListener('popstate',()=>{if(!panel.hidden)cerrar(true)});
+{let y0=null,dy=0,t0=0;
+  pbox.addEventListener('touchstart',e=>{if(pbox.scrollTop>0){y0=null;return}y0=e.touches[0].clientY;dy=0;t0=Date.now();pbox.style.transition='none'},{passive:true});
+  pbox.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=0){pbox.style.transform='';return}
+    if(e.cancelable)e.preventDefault();pbox.style.transform=`translateY(${dy}px)`},{passive:false});
+  pbox.addEventListener('touchend',()=>{if(y0===null)return;const v=dy/Math.max(1,Date.now()-t0);y0=null;
+    if(dy>90||v>.6)cerrar();else{pbox.style.transition='transform .2s ease-out';pbox.style.transform=''}});}
+$('#pclose').addEventListener('click',()=>cerrar());panel.addEventListener('click',e=>{if(e.target===panel)cerrar()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)cerrar()});
 function temaHTML(){return `<div class="temas">${TEMAS.map(([k,n,c])=>`<button data-tema="${k}" aria-pressed="${k===TEMA}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>`}
 $('#ajustes').addEventListener('click',()=>abrir('Apariencia',temaHTML()));
