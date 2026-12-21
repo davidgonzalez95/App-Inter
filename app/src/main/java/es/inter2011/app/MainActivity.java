@@ -55,6 +55,9 @@ public class MainActivity extends AppCompatActivity {
         s.setDomStorageEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        s.setTextZoom(100);
+        if (android.os.Build.VERSION.SDK_INT >= 33) s.setAlgorithmicDarkeningAllowed(false);
+        if (android.os.Build.VERSION.SDK_INT >= 29) web.setForceDarkAllowed(false);
         web.clearCache(true);
         web.addJavascriptInterface(new Huella(), "HuellaNativa");
         web.setWebViewClient(new WebViewClient() {
