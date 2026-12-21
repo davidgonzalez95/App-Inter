@@ -113,7 +113,7 @@ public class MainActivity extends AppCompatActivity {
                             }
                         });
                 BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
-                        .setTitle("Inter 2011")
+                        .setTitle("Inter")
                         .setSubtitle("Usa tu huella para entrar")
                         .setAllowedAuthenticators(TIPOS)
                         .build();
