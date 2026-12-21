@@ -1,8 +1,19 @@
 package es.inter2011.app;
 
+import android.Manifest;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import androidx.core.app.NotificationCompat;
+import androidx.core.app.NotificationManagerCompat;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -13,6 +24,11 @@ import androidx.annotation.NonNull;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.webkit.WebViewAssetLoader;
 import org.json.JSONObject;
@@ -25,6 +41,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        prepararAvisos();
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .build();
@@ -48,7 +65,25 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             }
         });
-        setContentView(web);
+        // La app no se mete debajo de la barra de estado ni de la de navegación.
+        final FrameLayout raiz = new FrameLayout(this);
+        raiz.setBackgroundColor(0xFF0E0306);
+        final View arriba = new View(this);
+        arriba.setBackgroundColor(0xFF14050A);
+        raiz.addView(arriba, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
+        raiz.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        new WindowInsetsControllerCompat(getWindow(), raiz).setAppearanceLightStatusBars(false);
+        ViewCompat.setOnApplyWindowInsetsListener(raiz, (v, ins) -> {
+            Insets b = ins.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) web.getLayoutParams();
+            lp.setMargins(b.left, b.top, b.right, b.bottom);
+            web.setLayoutParams(lp);
+            arriba.getLayoutParams().height = b.top;
+            arriba.requestLayout();
+            return WindowInsetsCompat.CONSUMED;
+        });
+        setContentView(raiz);
         web.loadUrl("https://appassets.androidplatform.net/assets/index.html");
     }
 
@@ -84,6 +119,35 @@ public class MainActivity extends AppCompatActivity {
                         .build();
                 p.authenticate(info);
             });
+        }
+
+        @JavascriptInterface
+        public void notificar(String titulo, String texto) {
+            if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
+            Intent abrir = new Intent(MainActivity.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            PendingIntent pi = PendingIntent.getActivity(MainActivity.this, 0, abrir, PendingIntent.FLAG_IMMUTABLE);
+            NotificationCompat.Builder b = new NotificationCompat.Builder(MainActivity.this, CANAL)
+                    .setSmallIcon(R.mipmap.ic_launcher)
+                    .setContentTitle(titulo)
+                    .setContentText(texto)
+                    .setPriority(NotificationCompat.PRIORITY_HIGH)
+                    .setAutoCancel(true)
+                    .setContentIntent(pi);
+            NotificationManagerCompat.from(MainActivity.this).notify(idAviso++, b.build());
+        }
+    }
+
+    private static final String CANAL = "goles";
+    private int idAviso = 1;
+
+    private void prepararAvisos() {
+        if (Build.VERSION.SDK_INT >= 26) {
+            NotificationChannel c = new NotificationChannel(CANAL, "Goles", NotificationManager.IMPORTANCE_HIGH);
+            c.setDescription("Aviso cuando alguien apunta un gol en Directo");
+            getSystemService(NotificationManager.class).createNotificationChannel(c);
+        }
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
         }
     }
 
