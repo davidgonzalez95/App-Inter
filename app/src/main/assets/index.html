@@ -91,7 +91,7 @@ h2{font-size:24px;margin:20px 0 10px;font-weight:700}
 .what{flex:1}
 .what b{display:block;font-weight:600}
 .what span{font-size:13px;color:var(--mute)}
-.res{font:800 24px/1 "Barlow Condensed",sans-serif;padding:6px 10px;border-radius:10px;flex:none}
+.res{font:800 24px/1 "Barlow Condensed",sans-serif;padding:6px 0;border-radius:8px;flex:none;width:64px;text-align:center;font-variant-numeric:tabular-nums}
 .W{background:var(--gr)}.D{background:#7d6a2a}.L{background:var(--rd)}
 .pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,transparent);flex:none}
 .seg{display:flex;gap:8px;margin:4px 0 12px}
@@ -482,7 +482,7 @@ function directo(){
   <h2>Convocatoria</h2>
   <div id="yo"></div>
   <h3 class="sub">Quién va a cada partido</h3>
-  <div class="mchips" role="group" aria-label="Partido">${UPCOMING.slice(0,5).map(m=>`<button data-m="${mkey(m)}" aria-pressed="${mkey(m)===MSEL}"><b>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}))}</b><span>${m.h?'vs':'en'} ${esc(m.r)}</span><i data-cnt="${mkey(m)}"></i></button>`).join('')}</div>
+  <div class="mchips" role="group" aria-label="Partido">${UPCOMING.slice(0,5).map(m=>`<button data-m="${mkey(m)}" aria-pressed="${mkey(m)===MSEL}"><b>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}))}</b><span>vs ${esc(m.r)}</span><i data-cnt="${mkey(m)}"></i></button>`).join('')}</div>
   <div id="conv"></div>
   <p class="sample" style="margin-top:6px">Toca un nombre para apuntarle: va, no va o sin responder.</p>
   <p class="sample" id="syncnote" style="margin-top:10px"></p>
@@ -696,7 +696,7 @@ function histEq(n){
   const L=LGM.filter(m=>m[6]!=null&&(m[4]===n||m[5]===n)).sort((a,b)=>a[0]-b[0]);
   if(!L.length)return '<p class="sample" style="margin:6px 0">Aún no ha jugado.</p>';
   return `<div class="hq">${L.map(m=>{const h=m[4]===n,a=h?m[6]:m[7],b=h?m[7]:m[6],r=a>b?'W':a<b?'L':'D';
-    return `<div class="hqr"><span class="hj">J${m[0]}</span><span class="hv">${escu(h?m[5]:m[4])}${h?'vs':'en'} ${esc(h?m[5]:m[4])}</span><span class="res ${r}">${a}–${b}</span></div>`}).join('')}</div>`}
+    return `<div class="hqr"><span class="hj">J${m[0]}</span><span class="hv">${escu(h?m[5]:m[4])}vs ${esc(h?m[5]:m[4])}</span><span class="res ${r}">${a}–${b}</span></div>`}).join('')}</div>`}
 function toggleEq(tr){const n=tr.dataset.eq,i=TABLE.findIndex(x=>x[0]===n),x=TABLE[i];
   abrir(n,`<div style="display:flex;justify-content:center;margin:-4px 0 10px">${escu(n,'xl')}</div><p class="sample" style="margin-top:0;text-align:center">${i+1}º · ${x[2]} puntos · ${x[5]}G ${x[6]}E ${x[7]}P · goles ${x[3]}-${x[4]}</p>${histEq(n)}`)}
 P[0].addEventListener('keydown',e=>{const tr=e.target.closest('.tr-eq');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleEq(tr)}});
