@@ -5,6 +5,7 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.os.Build;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -37,6 +38,8 @@ public class MainActivity extends AppCompatActivity {
     // Huella del móvil (o el PIN/patrón si la huella falla), igual que en la app de Finanzas.
     private static final int TIPOS = BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
     private WebView web;
+    // Franja detrás de la barra de estado: cambia de color con la apariencia elegida en la web.
+    private View arriba;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -70,7 +73,7 @@ public class MainActivity extends AppCompatActivity {
         // La app no se mete debajo de la barra de estado ni de la de navegación.
         final FrameLayout raiz = new FrameLayout(this);
         raiz.setBackgroundColor(0xFF0E0306);
-        final View arriba = new View(this);
+        arriba = new View(this);
         arriba.setBackgroundColor(0xFF14050A);
         raiz.addView(arriba, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
         raiz.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
@@ -143,6 +146,22 @@ public class MainActivity extends AppCompatActivity {
                     .setAutoCancel(true)
                     .setContentIntent(pi);
             NotificationManagerCompat.from(MainActivity.this).notify(idAviso++, b.build());
+        }
+
+        // La web avisa del color de su cabecera para pintar igual la barra de estado.
+        @JavascriptInterface
+        public void color(String hex, boolean claro) {
+            runOnUiThread(() -> {
+                int c;
+                try {
+                    c = Color.parseColor(hex);
+                } catch (IllegalArgumentException | NullPointerException e) {
+                    return;
+                }
+                if (arriba != null) arriba.setBackgroundColor(c);
+                // Fondo claro: iconos oscuros; fondo oscuro: iconos claros.
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView()).setAppearanceLightStatusBars(claro);
+            });
         }
     }
 

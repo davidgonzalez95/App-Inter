@@ -8,10 +8,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#14050a;--panel:#22090f;--line:#3a1620;--ink:#f6efe6;--mute:#bfa9a2;--gr:#2fa35a;--ye:#f3c531;--rd:#e0322f;--bu:#6d1426;--nav:#0e0306;--hi:#3b0f1b}
-:root[data-tema=cielo]{--bg:#061423;--panel:#0d2136;--line:#1d3a58;--mute:#a9bccd;--bu:#2f86cf;--nav:#040d17;--hi:#174b7a}
-:root[data-tema=amarillo]{--bg:#141105;--panel:#221d09;--line:#3d3412;--mute:#cfc29b;--bu:#b38a00;--nav:#0d0b03;--hi:#5a4708;--ye:#ffe066}
-:root[data-tema=verde]{--bg:#05140b;--panel:#0b2415;--line:#1a3d27;--mute:#a7c4b1;--bu:#1f7a43;--nav:#030d07;--hi:#145c31}
+:root{color-scheme:dark;--bg:#120609;--panel:#1d0c10;--line:#33171e;--ink:#f6efe6;--mute:#b9a7a3;--gr:#2fa35a;--ye:#f3c531;--rd:#e0322f;--bu:#7a1530;--hink:#fff;--nav:#0c0406;--hi:#2a0f16}
+:root[data-tema=cielo]{--bg:#0a1219;--panel:#111d27;--line:#1f3242;--mute:#a9bccd;--bu:#62b5ea;--hink:#06202f;--nav:#070d12;--hi:#16303f}
+:root[data-tema=amarillo]{--bg:#11100a;--panel:#1b1a10;--line:#302d1a;--mute:#c9c3a6;--bu:#ffd200;--hink:#1a1600;--nav:#0b0a06;--hi:#2a2710}
+:root[data-tema=verde]{--bg:#08110c;--panel:#0f1c14;--line:#1d3325;--mute:#a7c4b1;--bu:#1f8a4c;--hink:#fff;--nav:#050b08;--hi:#123020}
+:root[data-tema=blanco]{--bg:#0f0f10;--panel:#18181a;--line:#2a2a2d;--mute:#a8a8ad;--bu:#f2f2ef;--hink:#141414;--nav:#0a0a0b;--hi:#242427}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
@@ -23,8 +24,9 @@ h1,h2,.big{font-family:"Barlow Condensed",Inter,sans-serif;letter-spacing:.01em}
 #intro{--S:min(100vw,100vh);overflow:hidden;background:#1a040b}
 :root{--fondo:url(fondo.jpg)}
 :root[data-tema=cielo]{--fondo:url(fondo_cielo.jpg)}:root[data-tema=cielo] #intro{background:#06141f}
-:root[data-tema=amarillo]{--fondo:url(fondo_amarillo.jpg)}:root[data-tema=amarillo] #intro{background:#181304}
-:root[data-tema=verde]{--fondo:url(fondo_verde.jpg)}:root[data-tema=verde] #intro{background:#05160c}
+:root[data-tema=amarillo]{--fondo:url(fondo_amarillo.jpg)}:root[data-tema=amarillo] #intro{background:#b58700}
+:root[data-tema=verde]{--fondo:url(fondo_verde.jpg)}
+:root[data-tema=blanco]{--fondo:url(fondo_blanco.jpg)}:root[data-tema=blanco] #intro{background:#aeaeab}:root[data-tema=verde] #intro{background:#05160c}
 #intro::before,#intro::after{content:"";position:absolute;z-index:0;left:calc(50% - var(--S)/2);width:var(--S);height:calc(50% - var(--S)/2 + 2px);pointer-events:none}
 #intro::before{top:0;background:linear-gradient(to top,transparent,rgba(0,0,0,.45)),var(--fondo) center top/100% 72000% no-repeat}
 #intro::after{bottom:0;background:linear-gradient(to bottom,transparent,rgba(0,0,0,.45)),var(--fondo) center bottom/100% 72000% no-repeat}
@@ -284,6 +286,24 @@ button.row{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .hq{display:grid;gap:2px;padding-top:6px}
 .hqr{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;min-height:34px;font-size:14px;text-align:left}
 .hj{color:var(--mute);font-weight:700}.hv{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* ---- aspecto: cabecera lisa del color de la camiseta, menos adorno ---- */
+#app{background:var(--bg)}
+header{background:var(--bu);color:var(--hink);padding:12px 16px}
+header h1{font-size:26px;letter-spacing:.02em;text-transform:uppercase}
+header .bell{border:0;background:rgba(0,0,0,.14);color:var(--hink)}
+header .bell i{box-shadow:0 0 0 2px var(--bu)}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:24px 0 8px;font-weight:700}
+h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.card{border-radius:8px;border:0}
+.list{gap:0;background:var(--panel);border-radius:8px;overflow:hidden}
+.list>.row{border:0;border-radius:0;background:none;border-bottom:1px solid var(--line)}
+.list>.row:last-child{border-bottom:0}
+.row.nx{box-shadow:inset 3px 0 0 var(--gr)}
+.mc{background:var(--panel);border:0;border-radius:8px}
+.match{border-radius:8px}
+.chips button,.mchips button,.seg button,.temas button,.temps button{border-radius:8px}
+.cta,.ghost,.gbtn button,.acts button{border-radius:8px}
+.pbox{border-radius:12px 12px 0 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -448,7 +468,6 @@ function directo(){
   return `<section class="mc" id="board"></section>
   <div id="ctrl"></div>
   <div id="ev"></div>
-  <p class="sample" style="margin-top:12px">Lo que se apunta aquí lo ve todo el equipo en directo.</p>
   <h2>Convocatoria</h2>
   <div id="yo"></div>
   <h3 class="sub">Quién va a cada partido</h3>
@@ -704,17 +723,17 @@ PST.addEventListener('change',e=>{if(e.target.id==='only'){SS.only=e.target.chec
 PST.addEventListener('input',e=>{if(e.target.id==='q'){SS.q=e.target.value;const pos=e.target.selectionStart;rerenderStats('#q');const q=PST.querySelector('#q');q.setSelectionRange(pos,pos)}});
 setTab(0);saluda();
 /* ---------- apariencia y avisos ---------- */
-const TEMAS=[['','Granate','#6d1426'],['cielo','Azul cielo','#5fb4ec'],['amarillo','Amarillo','#f3c531'],['verde','Verde','#2fa35a']];
+const TEMAS=[['','Granate','#7a1530'],['cielo','Azul cielo','#62b5ea'],['amarillo','Amarillo pollo','#ffd200'],['verde','Verde','#1f8a4c'],['blanco','Blanco','#f2f2ef']];
 let TEMA='';try{TEMA=localStorage.getItem('tema')||''}catch(e){}
 function aplicaTema(){if(TEMA)document.documentElement.dataset.tema=TEMA;else delete document.documentElement.dataset.tema;
-  try{window.HuellaNativa&&HuellaNativa.color&&HuellaNativa.color(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim())}catch(e){}}
+  try{window.HuellaNativa&&HuellaNativa.color&&HuellaNativa.color(getComputedStyle(document.documentElement).getPropertyValue('--bu').trim(),TEMA==='amarillo'||TEMA==='blanco'||TEMA==='cielo')}catch(e){}}
 aplicaTema();
 const panel=$('#panel');let lastFocus=null;
 function abrir(tit,html){lastFocus=document.activeElement;$('#ptitle').textContent=tit;$('#pbody').innerHTML=html;panel.hidden=false;$('#pclose').focus()}
 function cerrar(){panel.hidden=true;if(lastFocus)lastFocus.focus()}
 $('#pclose').addEventListener('click',cerrar);panel.addEventListener('click',e=>{if(e.target===panel)cerrar()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)cerrar()});
-function temaHTML(){return `<p class="sample" style="margin-top:0">Los colores con los que ha jugado el equipo.</p><div class="temas">${TEMAS.map(([k,n,c])=>`<button data-tema="${k}" aria-pressed="${k===TEMA}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>`}
+function temaHTML(){return `<div class="temas">${TEMAS.map(([k,n,c])=>`<button data-tema="${k}" aria-pressed="${k===TEMA}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>`}
 $('#ajustes').addEventListener('click',()=>abrir('Apariencia',temaHTML()));
 $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-tema]');if(b){TEMA=b.dataset.tema;try{localStorage.setItem('tema',TEMA)}catch(x){}aplicaTema();$('#pbody').innerHTML=temaHTML();$('#pbody').querySelector(`[data-tema="${TEMA}"]`).focus()}
   const sc=e.target.closest('[data-scope]');if(sc){SS.scope=sc.dataset.scope;cerrar();PST.innerHTML=stats();$('#scope').focus();return}
