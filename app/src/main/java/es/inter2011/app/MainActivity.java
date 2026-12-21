@@ -13,11 +13,11 @@ import androidx.annotation.NonNull;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
-import androidx.fragment.app.FragmentActivity;
+import androidx.appcompat.app.AppCompatActivity;
 import androidx.webkit.WebViewAssetLoader;
 import org.json.JSONObject;
 
-public class MainActivity extends FragmentActivity {
+public class MainActivity extends AppCompatActivity {
     // Huella del móvil (o el PIN/patrón si la huella falla), igual que en la app de Finanzas.
     private static final int TIPOS = BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
     private WebView web;
