@@ -444,7 +444,7 @@ const LASTJ=Math.max(...LGM.filter(m=>m[6]!=null).map(m=>m[0]));
 let JSEL=LASTJ;
 /* Cada jugador: [id fijo, nombre, dorsal]. El id no cambia aunque cambie el dorsal: las respuestas van por id */
 /* de fábrica: solo apodos y dorsales de la 26-27 (el repo es público) */
-const PLANTILLA_APP=[[1,'Juancar',1],[2,'Edu',2],[3,'Pablo',3],[4,'Castillo',4],[6,'Dolado',6],[9,'Jose',9],[10,'Kico',10],[11,'Simi',11],[12,'Fernando',12],[15,'Jerome',15],[17,'Comu',17],[20,'Sufi',20],[23,'Jorgito',23],[33,'Pereza',33],[66,'Sevi',66],[94,'Norte',94]];
+const PLANTILLA_APP=[[1,'Juancar',1],[2,'Edu',2],[3,'Pablo',3],[4,'Castillo',4],[6,'Dolado',6],[9,'Jose',9],[11,'Simi',11],[12,'Fernando',12],[15,'Jerome',15],[17,'Comu',17],[20,'Sufi',20],[23,'Jorgito',23],[33,'Pereza',33],[66,'Sevi',66],[94,'Norte',94]];
 const normP=l=>l.filter(Boolean).map(x=>x[2]==null||x[2]===''?[+x[0],String(x[1])]:[+x[0],String(x[1]),+x[2]]).sort((a,b)=>(a[2]??999)-(b[2]??999)||a[1].localeCompare(b[1],'es'));
 const aSquad=l=>[['Plantilla',normP(l).map(x=>[x[0],x[1],'',x[2]])]];
 const aAll=()=>SQUAD.flatMap(([g,ps])=>ps.map(p=>({n:p[0],name:p[1],pos:p[2],d:p[3]})));
