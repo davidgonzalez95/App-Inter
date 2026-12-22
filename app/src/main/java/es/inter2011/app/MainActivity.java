@@ -133,14 +133,19 @@ public class MainActivity extends AppCompatActivity {
 
     // Clic de la entrada (el mismo sonido que la app de Finanzas), precargado para que suene a tiempo.
     private SoundPool sonidos;
-    private int clicId;
-    private boolean clicListo;
+    private int clicId, campanaId;
+    private volatile boolean clicListo, campanaListo;
     private void prepararClic() {
         sonidos = new SoundPool.Builder().setMaxStreams(6).setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_GAME)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
-        sonidos.setOnLoadCompleteListener((sp, id, estado) -> clicListo = estado == 0);
+        sonidos.setOnLoadCompleteListener((sp, id, estado) -> {
+            if (estado != 0) return;
+            if (id == clicId) clicListo = true; else if (id == campanaId) campanaListo = true;
+        });
         clicId = sonidos.load(this, R.raw.clic, 1);
+        // Sonido de la entrada: el de abrir la app Memo (clic de campana).
+        campanaId = sonidos.load(this, R.raw.campana, 1);
     }
 
     // Android apaga la salida de audio cuando no suena nada y el primer sonido se pierde (igual que en Finanzas):
@@ -172,11 +177,12 @@ public class MainActivity extends AppCompatActivity {
         public void tic() {
             if (sonidos != null && clicListo) sonidos.play(clicId, 0.55f, 0.55f, 1, 0, 1.35f);
         }
-        // Mismo clic y mismo volumen (el multimedia) que en Finanzas.
+        // Entrada: el clic de campana de la app Memo, con el volumen multimedia.
         @JavascriptInterface
         public void clic() {
             despertarAudio();
-            if (sonidos != null && clicListo) sonidos.play(clicId, 1f, 1f, 1, 0, 1f);
+            if (sonidos != null && campanaListo) sonidos.play(campanaId, 1f, 1f, 1, 0, 1f);
+            else if (sonidos != null && clicListo) sonidos.play(clicId, 1f, 1f, 1, 0, 1f);
         }
         private boolean reintentado = false;
         @JavascriptInterface

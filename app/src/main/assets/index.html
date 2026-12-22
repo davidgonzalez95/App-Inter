@@ -1455,11 +1455,11 @@ function nube(){
 
 const v=$('#v'),fp=$('#fp'),hint=$('#hint'),intro=$('#intro'),prog=$('#prog');
 $('#replay').addEventListener('click',()=>location.reload());
-const C=2*Math.PI*47,HOLD=700,WAIT=0,FIN=2.55,CLIC=1.55;let clicado=false;
+const C=2*Math.PI*47,HOLD=700,WAIT=0,FIN=2.55,CLIC=1.50;let clicado=false;
 prog.style.strokeDasharray=C;prog.style.strokeDashoffset=C;
 let state='intro',t0=0,raf=0;
 const setP=p=>prog.style.strokeDashoffset=C*(1-p);
-const fly=document.createElement('img');fly.id='fly';fly.src='flat.png';fly.alt='';document.body.append(fly);
+const fly=document.createElement('img');fly.id='fly';fly.src='flat.png';fly.alt='';document.body.append(fly);try{fly.decode().catch(()=>{})}catch(e){}
 const hl=$('#hlogo');
 function enterApp(natural){
   if(state==='done')return;state='done';v.pause();
@@ -1469,7 +1469,7 @@ function enterApp(natural){
   hl.style.visibility='hidden';
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pop=fly.animate([{opacity:natural?1:0,transform:natural?'scale(1)':'scale(1.12)'},{opacity:1,transform:'scale(1)'}],{duration:(reduce||natural)?1:450,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
-  pop.finished.then(()=>new Promise(r=>setTimeout(r,(reduce||natural)?0:450))).then(()=>{
+  pop.finished.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{v.classList.remove('vis');v.style.visibility='hidden'}))).then(()=>new Promise(r=>setTimeout(r,(reduce||natural)?0:450))).then(()=>{
     intro.classList.add('gone');
     const h=hl.getBoundingClientRect(),s=h.width/sz,dx=h.left-x0,dy=h.top-y0;
     return fly.animate([{opacity:1,transform:'translate(0,0) scale(1)'},{opacity:1,transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:reduce?1:700,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'}).finished;
