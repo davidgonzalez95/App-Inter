@@ -359,7 +359,7 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .gy{width:auto;margin:0 auto;font-size:14px}.gy td{border:0;padding:3px 0!important;text-align:right!important;width:auto!important;color:var(--ink)!important}.gy td:nth-child(2){text-align:left!important;padding:3px 22px 3px 10px!important}.gy td:nth-child(4){padding-left:22px!important}
 .gy i,.gq i{display:inline-block;width:10px;height:10px;border-radius:2px}
 .gq{display:flex;justify-content:center;gap:18px;font-size:13px;margin-bottom:8px}.gq i{margin-right:7px}
-.gj .gh th{padding:16px 5px 7px;text-align:left;font-weight:600;font-size:14px;color:var(--ink);border-bottom:2px solid var(--ink)}
+b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink);font-weight:700}.gj tr.ex td,.gj tr.ex td.on{color:var(--mute);font-weight:400}
 .tw2{margin:4px -6px 0}.tw2.sp{margin-top:14px}
 .gj{font-size:14px}.gj th{font-weight:400;padding:6px 5px}.gj abbr{text-decoration:none}.gj td{padding:9px 5px}
 .gj td:first-child,.gj th:first-child{width:26px}.gj th.on{color:var(--ink);font-weight:600}.gj td.on{font-weight:600}
@@ -367,7 +367,7 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .eqt td:first-child,.eqt th:first-child,.rc td:first-child{width:0;padding-left:0;padding-right:0}.eqt .ps{font-size:12.5px}
 .rc td:last-child{white-space:nowrap}
 .pt td:first-child{width:44px;font-size:13px}.pt td:last-child{white-space:nowrap;font-weight:600}
-.r0{color:#31a354}.r1{color:var(--mute)}.r2{color:#d32f3a}
+.r0{color:#31a354}.r1{color:var(--mute)}.r2{color:#f04a52}
 .gj tr[data-p],.gj tr[data-k]{cursor:pointer}.gj tbody tr:first-child td{border-top-color:var(--line)}.pt tbody tr:first-child td,.rc tbody tr:first-child td{border-top:0}
 .gv{display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;border-top:1px solid var(--line);font-size:14px;color:var(--mute);cursor:pointer}
 .gn button:focus-visible,.gr button:focus-visible,.gv:focus-visible,.gj tr:focus-visible{outline:2px solid var(--rad);outline-offset:-2px}
@@ -675,7 +675,7 @@ function dj(p,s){
 const jugaron=s=>J.map(p=>dj(p,s)).filter(x=>s==='all'||x.p.t.includes(+s)||x.pj||x.g||x.a||x.po);
 
 /* ---- piezas ---- */
-const VERDE_M='#31a354',VERDE_J='#74c476',AZUL_N='#6baed6',NARANJA='#fd8d3c',ROJO_M='#d32f3a',GRIS_R='#9e9e9e';
+const VERDE_M='#31a354',VERDE_J='#74c476',AZUL_N='#6baed6',NARANJA='#fd8d3c',ROJO_M='#f04a52',GRIS_R='#9e9e9e';
 const seccion=(t,ex,h)=>`<section class="gs"><h3>${t}</h3>${ex?`<p class="gx">${ex}</p>`:''}${h}</section>`;
 const radios=(ops,act,attr,lab)=>`<div class="gr" role="radiogroup" aria-label="${lab}">${ops.map(([k,n])=>`<button role="radio" aria-checked="${String(k)===String(act)}" data-${attr}="${k}"><i></i>${n}</button>`).join('')}</div>`;
 const dato=(k,v)=>`<div class="gd"><span>${k}:</span><b>${v}</b></div>`;
@@ -722,16 +722,15 @@ function jugadores(){
   const no=[['g','los goles'],['pj','los partidos'],['a','las asistencias']].filter(([c])=>!hay(c)).map(x=>x[1]),lista=no.length>1?no.slice(0,-1).join(', ')+' ni '+no.at(-1):no[0];
   const falta=no.length?`<p class="gx ch">De la ${temp(+s)} no están ${no.length===1&&!hay('a')?'apuntadas':'apuntados'} ${lista} de cada jugador.</p>`:'';
   let n=0,ant=null;L.forEach((x,i)=>{if(k!=null&&x[k]!==ant){n=i+1;ant=x[k]}x.n=k==null||x[k]==null?'':n});
-  const fila=x=>`<tr data-p="${x.p.id}" tabindex="0"><td>${x.n}</td><td>${esc(x.p.n)}</td>${ops.map(([c])=>`<td class="${c===k?'on':''}">${cifra(x[c])}</td>`).join('')}</tr>`;
-  /* los que siguen y los que ya no, en dos bloques con su título */
-  const si=L.filter(x=>activo(x.p)),ya=L.filter(x=>!activo(x.p)),dos=ya.length>0,corte=dos?ya:si,ver=SS.full?corte:corte.slice(0,10);
-  const bloque=(t,q)=>q.length?`<tbody>${dos?`<tr class="gh"><th colspan="${ops.length+2}" scope="rowgroup">${t}</th></tr>`:''}${q.map(fila).join('')}</tbody>`:'';
-  const tabla=`<div class="tw2"><table class="gj"><thead><tr><th></th><th>Jugador</th>${ops.map(([c])=>`<th class="${c===k?'on':''}">${CAB[c]}</th>`).join('')}</tr></thead>${bloque('Plantilla actual',dos?si:ver)}${dos?bloque('Ya no están',ver):''}</table></div>
-    ${L.length?'':'<p class="gx">Nadie todavía.</p>'}${corte.length>10?`<button class="gv" data-full>${SS.full?'Ver menos':dos?`Ver los ${corte.length} que ya no están`:`Ver los ${corte.length}`}</button>`:''}${k==='po'?'':'<p class="gx ch">Portero: partidos que jugó de portero.</p>'}`;
+  /* una sola lista: los que siguen, en negrita; los que ya no están, en gris */
+  const fila=x=>`<tr data-p="${x.p.id}" class="${activo(x.p)?'ac':'ex'}" tabindex="0"><td>${x.n}</td><td>${esc(x.p.n)}</td>${ops.map(([c])=>`<td class="${c===k?'on':''}">${cifra(x[c])}</td>`).join('')}</tr>`;
+  const ver=SS.full?L:L.slice(0,10),mixta=L.some(x=>!activo(x.p));
+  const tabla=`${mixta?'<p class="gx ch"><b class="ac">En negrita</b>, los que siguen en la plantilla.</p>':''}<div class="tw2"><table class="gj"><thead><tr><th></th><th>Jugador</th>${ops.map(([c])=>`<th class="${c===k?'on':''}">${CAB[c]}</th>`).join('')}</tr></thead><tbody>${ver.map(fila).join('')}</tbody></table></div>
+    ${L.length?'':'<p class="gx">Nadie todavía.</p>'}${L.length>10?`<button class="gv" data-full>${SS.full?'Ver solo los 10 primeros':`Ver los ${L.length}`}</button>`:''}${k==='po'?'':'<p class="gx ch">Portero: partidos que jugó de portero.</p>'}`;
   let h=seccion('Jugadores',ex,(ops.length>1?radios(ops,k,'cat','Ordenar por'):'')+falta+(s==='all'?radios([[1,'Plantilla actual'],[0,'Todos']],SS.only,'only','Qué jugadores'):'')+tabla);
   if(k!=='pj'&&hay(k)){
     const R=quien.filter(x=>x[k]>0).sort((a,b)=>b[k]-a[k]),t=R.reduce((a,x)=>a+x[k],0),T=R.slice(0,5),o=t-T.reduce((a,x)=>a+x[k],0);
-    if(t){const nn=T.map(x=>esc(x.p.n)),v=T.map(x=>x[k]);if(o>0){nn.push(`Otros ${R.length-5}`);v.push(o)}
+    if(t){const nn=T.map(x=>activo(x.p)?`<b class="ac">${esc(x.p.n)}</b>`:esc(x.p.n)),v=T.map(x=>x[k]);if(o>0){nn.push(`Otros ${R.length-5}`);v.push(o)}
       const cc=[VERDE_M,VERDE_J,AZUL_N,NARANJA,ROJO_M,GRIS_R],tit={g:'Reparto de goles',a:'Reparto de asistencias',po:'Porteros'}[k];
       h+=seccion(tit,null,tarta(v,cc,tit)+leyenda([...nn,'Total'],cc.slice(0,v.length),[...v,t].map(cifra),[...v.map(x=>pct(x/t)),'']))}}
   return h}
