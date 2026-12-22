@@ -422,6 +422,9 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 /* ---- Ruleta de retos ---- */
 .pch h2{margin-right:auto!important}.brul{display:flex;align-items:center;gap:7px;min-height:40px;margin-right:16px;padding:0 14px 0 10px;border:0;border-radius:8px;background:var(--ye);color:#141414;font-size:15px;font-weight:700;cursor:pointer}.brul svg{width:20px;height:20px;flex:none}
 :root:is([data-tema=cielo],[data-tema=amarillo],[data-tema=blanco]) .brul{background:#ffd200}
+.pacc{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none;width:min(220px,58%)}.pacc.uno{grid-template-columns:1fr;width:auto}
+.pacc .brul,.pacc .bconv{margin:0;min-height:40px;height:40px;justify-content:center;border-radius:12px;font:700 15px/1.1 Inter,sans-serif;padding:0 10px;text-align:center}
+.bconv{display:flex;align-items:center;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .brul.ancho{width:100%;min-height:44px;margin:8px 0 0;justify-content:center}
 :root{--g1:var(--bu);--t1:#fff;--g2:#f6efe6;--t2:#3a0a18;--g3:#c9a64a;--t3:#22080f;--aro:#f6efe6}
 :root[data-tema=verde]{--g1:var(--gr);--t1:#fff;--g2:#f3f7f0;--t2:#0a2414;--g3:#0c3a1f;--t3:#fff}
@@ -781,7 +784,7 @@ function paintLive(){
      <div class="gbtn sm">${E==='1T'?'<button data-x="des">Descanso</button>':E==='des'?'<button data-x="seg">Empezar 2ª parte</button>':'<button data-x="fin">Final del partido</button>'}<button data-x="undo"${L.ev.length>1?'':' disabled'}>Deshacer</button></div>${ALL.length?`<button class="brul ancho" data-ruleta>${RICO}Ruleta</button>`:''}${E==='1T'&&L.ev.length<2&&!manual(L.k)?'<button class="ghost" data-hora>¿No ha empezado a su hora?</button>':''}`;
   if(!PV&&!STEP&&manual(L.k))c.innerHTML+=`<button class="ghost" data-cancela="${L.k}">Cancelar el partido</button>`;
   const ev=$('#ev');
-  ev.innerHTML=PV?`<div class="pch"><h2>${conv.length?conv.length+(conv.length===1?' convocado':' convocados'):'Convocados'}</h2>${ALL.length?`<button class="brul" data-ruleta>${RICO}Ruleta</button>`:''}<button class="lnk" data-vconv>${conv.length?'Cambiar':'Hacer la convocatoria'}</button></div><div class="card cpc">${conv.length?`<div class="pcl${conv.length>10?' muchos':''}">${conv.map(p=>`<span>${camiseta(dor(p))}<b>${esc(p.name)}</b></span>`).join('')}</div>`:'<p class="sample" style="margin:0">Aún no hay nadie convocado.</p>'}</div>`
+  ev.innerHTML=PV?`<div class="pch"><h2>${conv.length?conv.length+(conv.length===1?' convocado':' convocados'):'Convocados'}</h2><div class="pacc${ALL.length?'':' uno'}">${ALL.length?`<button class="brul" data-ruleta>${RICO}Ruleta</button>`:''}<button class="bconv" data-vconv>${conv.length?'Cambiar':'Convocar'}</button></div></div><div class="card cpc">${conv.length?`<div class="pcl${conv.length>10?' muchos':''}">${conv.map(p=>`<span>${camiseta(dor(p))}<b>${esc(p.name)}</b></span>`).join('')}</div>`:'<p class="sample" style="margin:0">Aún no hay nadie convocado.</p>'}</div>`
    :L.ev.length?`<div class="tl">${[...L.ev].reverse().map(e=>{
      if(PER(e))return `<div class="tp"><span>${esc(PTXT(e))}${e.s?' · '+e.s:''}</span></div>`;
      const left=e.t!=='golr',ic=e.t==='gol'||e.t==='golr'?`<i class="ball${e.t==='golr'?' r':''}"></i>`:`<span class="cy${e.t==='roja'?' cr':''} big"></span>`;
