@@ -332,6 +332,45 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .jt span{display:flex;align-items:center}
 .hv{display:flex;align-items:center}
 .crest-img{width:80px;height:80px;border-radius:50%;object-fit:cover;background:#fff}
+/* ---- Estadísticas: como Progreso en Memo ---- */
+.gs{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px 16px 18px;margin:6px 0 12px}
+.gs h3{margin:0;padding-bottom:10px;border-bottom:1px solid var(--line);font:400 25px/1.2 Inter,system-ui,sans-serif}
+.gx{margin:12px 0 0;text-align:center;font-size:13.5px;line-height:1.4}.gx.ch{font-size:12.5px;color:var(--mute)}
+.gn{display:flex;border-bottom:1px solid var(--line);margin:0 0 10px}
+.gn button{flex:1;min-height:44px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:15px;color:var(--mute);cursor:pointer}
+.gn button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
+.gr{display:flex;justify-content:center;flex-wrap:wrap;gap:0 14px;margin-top:8px}
+.gr button{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 2px;background:none;border:0;font-size:13.5px;cursor:pointer}
+.gr i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--mute);flex:none}
+.gr [aria-checked=true] i{border:3px solid color-mix(in srgb,var(--rad) 55%,var(--panel));background:var(--rad)}
+.gr:has(:nth-child(4)):not(.g4){flex-wrap:nowrap;justify-content:space-between;gap:4px}
+.gr.g4{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between}
+:root{--rad:#9cc4ff}:root[data-tema=cielo],:root[data-tema=amarillo],:root[data-tema=blanco]{--rad:#1a73e8}
+.gb{display:block;width:100%;height:auto;margin-top:12px;overflow:visible}
+.gb text{fill:var(--mute);font:10px Inter,system-ui,sans-serif}
+.gb .ej{stroke:var(--mute);stroke-width:.8;fill:none;opacity:.8}
+.gb .ga{fill:var(--ink);opacity:.09;pointer-events:none}.gb .gl{fill:none;stroke:var(--ink);stroke-width:.8;opacity:.4;pointer-events:none}
+.gb .mk{fill:transparent}.gb g{cursor:pointer}.gb g.on .mk{fill:var(--ink);fill-opacity:.12}
+.gt{margin:6px 0 8px;font-size:13px;line-height:1.4;color:var(--mute);min-height:37px}.gt.on{color:var(--ink)}
+.gd{display:grid;grid-template-columns:1.15fr 1fr;gap:8px;font-size:13.5px;line-height:22px;margin-top:4px}
+.gs h3+.gd{margin-top:12px}
+.gd span{text-align:right;color:var(--mute)}.gd b{font-weight:400}.gd.lg{grid-template-columns:1fr 2.4fr}
+.gp{display:block;width:min(214px,70%);margin:16px auto 14px}
+.gy{width:auto;margin:0 auto;font-size:14px}.gy td{border:0;padding:3px 0!important;text-align:right!important;width:auto!important;color:var(--ink)!important}.gy td:nth-child(2){text-align:left!important;padding:3px 22px 3px 10px!important}.gy td:nth-child(4){padding-left:22px!important}
+.gy i,.gq i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.gq{display:flex;justify-content:center;gap:18px;font-size:13px;margin-bottom:8px}.gq i{margin-right:7px}
+.gc{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;font-size:13.5px;color:var(--mute)}.gc input{width:16px;height:16px;accent-color:var(--rad)}
+.tw2{margin:4px -6px 0}.tw2.sp{margin-top:14px}
+.gj{font-size:14px}.gj th{font-weight:400;padding:6px 5px}.gj abbr{text-decoration:none}.gj td{padding:9px 5px}
+.gj td:first-child,.gj th:first-child{width:26px}.gj th.on{color:var(--ink);font-weight:600}.gj td.on{font-weight:600}
+.gj small{display:block;font-size:12px;line-height:1.35;color:var(--mute);font-weight:400}
+.eqt td:first-child,.eqt th:first-child,.rc td:first-child{width:0;padding-left:0;padding-right:0}.eqt .ps{font-size:12.5px}
+.rc td:last-child{white-space:nowrap}
+.pt td:first-child{width:44px;font-size:13px}.pt td:last-child{white-space:nowrap;font-weight:600}
+.r0{color:#31a354}.r1{color:var(--mute)}.r2{color:#fb6a4a}
+.gj tr[data-p],.gj tr[data-k]{cursor:pointer}.gj tbody tr:first-child td{border-top-color:var(--line)}.pt tbody tr:first-child td,.rc tbody tr:first-child td{border-top:0}
+.gv{display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;border-top:1px solid var(--line);font-size:14px;color:var(--mute);cursor:pointer}
+.gn button:focus-visible,.gr button:focus-visible,.gv:focus-visible,.gj tr:focus-visible{outline:2px solid var(--rad);outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -380,6 +419,7 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
   </div>
 </div>
 
+<script src="estadisticas.js"></script>
 <script>
 {
 const day=864e5, now=Date.now();
@@ -410,10 +450,6 @@ const aSquad=l=>[['Plantilla',normP(l).map(x=>[x[0],x[1],'',x[2]])]];
 const aAll=()=>SQUAD.flatMap(([g,ps])=>ps.map(p=>({n:p[0],name:p[1],pos:p[2],d:p[3]})));
 let SQUAD=aSquad(PLANTILLA_APP);
 try{const c=JSON.parse(localStorage.getItem('plantilla')||'null');if(Array.isArray(c)&&c.length)SQUAD=aSquad(c)}catch(e){}
-/* estadísticas de la temporada: datos de ejemplo hasta que se apunten desde Directo */
-const ST=new Proxy({},{get:(o,n)=>{n=+n;let s=n*9301+49297;const r=()=>(s=(s*233280+49297)%1e6)/1e6;return o[n]||(o[n]=[4+Math.floor(r()*5),0,Math.floor(r()*6),Math.floor(r()*5),Math.floor(r()*3),0])}});
-const COLS=[['pj','PJ','Partidos jugados'],['min','Min','Minutos'],['g','G','Goles'],['a','A','Asistencias'],['ta','TA','Tarjetas amarillas'],['tr','TR','Tarjetas rojas']];
-let sortBy='g';
 const NOTICES=[['var(--ye)','Entrenamiento martes y jueves','20:00 · Campo municipal n.º 2'],['var(--gr)','Convocatoria del sábado','Sale el viernes a las 18:00'],['var(--rd)','Cuota de diciembre','Pendiente para 3 jugadores']];
 
 const $=s=>document.querySelector(s);
@@ -609,141 +645,155 @@ function act(x,v){
     else if(tx==='Empieza el partido'){Object.assign(L,blank())}}
   else if(x==='reset'){Object.assign(L,blank())}
   saveLive(L)}
-/* ---------- pestaña 3: estadísticas históricas (datos de ejemplo) ---------- */
-const buildH=()=>{
-  let s=20110901;const r=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-  const ri=(a,b)=>a+Math.floor(r()*(b-a+1));
-  const SE=[];for(let y=2015;y<=2026;y++)SE.push(y+'/'+String(y+1).slice(2));
-  const CUR=SE.length-1;
-  const G={Plantilla:'MED',Porteros:'POR',Defensas:'DEF',Centrocampistas:'MED',Delanteros:'DEL'};
-  const players=[];
-  SQUAD.forEach(([g,ps])=>ps.forEach(p=>players.push({id:'c'+p[0],n:p[0],name:p[1],pos:G[g],from:Math.max(0,CUR-ri(0,10)),to:CUR,cur:true})));
-  const RATE={POR:[0,.02],DEF:[.07,.08],MED:[.2,.24],DEL:[.5,.2]};
-  const rows=[];
-  players.forEach(p=>{for(let k=p.from;k<=p.to;k++){
-    let o;
-    if(k===CUR&&p.cur){const x=ST[p.n];o={pj:x[0],min:x[1],g:x[2],a:x[3],ta:x[4],tr:x[5]}}
-    else{const pj=ri(5,18),[gr,ar]=RATE[p.pos],f=.5+r();o={pj,min:pj*ri(52,88),g:Math.round(pj*gr*f*(.6+r()*.8)),a:Math.round(pj*ar*(.5+r())),ta:ri(0,Math.round(pj/3)),tr:r()<.08?1:0};
-      if(p.pos==='POR'){o.g=0;o.a=r()<.1?1:0}}
-    rows.push(Object.assign({p:p.id,k},o))}});
-  const RIV=['Atlético Norte','CF Olivar','Unión Sur','CD Ribera','Peña Azul','Racing Barrio','Juventud 05','Deportivo Lago','Club Estrella','Sporting Vega','CD Molinos'];
-  const team=SE.map((se,k)=>{
-    if(k===CUR){const t=TABLE.find(t=>t[0]===ME);const pts=t[2];return{k,pos:TABLE.indexOf(t)+1,pj:t[1],w:t[5],d:t[6],l:t[7],gf:t[3],gc:t[4],pts,big:{s:'6–0',r:'Always Flying F.C.'}}}
-    const pj=18,gf=rows.filter(x=>x.k===k).reduce((a,x)=>a+x.g,0)+ri(0,3),gc=ri(14,38);
-    const str=(gf-gc)/pj;let w=Math.round(pj*Math.min(.85,Math.max(.12,.42+str*.18+(r()-.5)*.1))),d=Math.min(pj-w,ri(2,6));const l=pj-w-d;
-    const pts=3*w+d,pos=Math.max(1,Math.min(10,Math.round(11-pts/4.2+(r()-.5)*2)));
-    return{k,pos,pj,w,d,l,gf,gc,pts,big:{s:ri(4,8)+'–'+ri(0,1),r:RIV[ri(0,RIV.length-1)]}}});
-  return{SE,CUR,players,rows,team,byId:Object.fromEntries(players.map(p=>[p.id,p]))};
-};
-let H=buildH();
+/* ---------- pestaña 4: estadísticas reales (estadisticas.js, sacado de los Excel del equipo) ----------
+   Gráficas como las de Progreso en Memo (estilo AnkiDroid): ejes con marcas, barras rectas y tarta rellena. */
+const E=window.ESTADISTICAS||{se:[],pl:[],team:[],m:[],prem:{},hit:[]};
+const CUR=E.se.length-1;
+const J=E.pl.map((p,i)=>Object.assign({y:{},g:{},pj:{},a:{},po:{},t:[],tg:0,tp:0},p,{id:i}));
+const suma=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const DESDE={g:3,pj:11,a:12};               /* primera temporada con ese dato por jugador */
+/* la temporada en curso sale de la clasificación oficial, que se actualiza con la app */
+{const t=TABLE.find(x=>x[0]===ME),c=E.team.find(x=>x[0]===CUR);
+  if(t&&c){c[3]=(TABLE.indexOf(t)+1)+'º/'+TABLE.length;c[9]=t[2];if(t[1]>c[2]){c[2]=t[1];c[4]=t[5];c[5]=t[6];c[6]=t[7];c[7]=t[3];c[8]=t[4]}}}
+const EQ=E.se.map((s,k)=>{const c=E.team.filter(x=>x[0]===k),z=i=>c.reduce((a,x)=>a+(x[i]||0),0);
+  return{k,c,pj:z(2),w:z(4),d:z(5),l:z(6),gf:z(7),gc:z(8),liga:c.find(x=>x[9]!=null)}});
+const activo=p=>p.t.includes(CUR)||ALL.some(a=>a.name===p.n);
+const cifra=v=>v==null?'–':v.toLocaleString('es-ES',{maximumFractionDigits:1});
+const f2=v=>v.toFixed(2).replace('.',',');
+const pct=v=>(100*v).toFixed(1).replace('.',',')+' %';
+const temp=k=>E.se[k], corta=k=>E.se[k].slice(2);
+const scopeName=s=>s==='all'?`Histórico 2011–${2011+E.se.length}`:temp(+s)+(+s===CUR?' (actual)':'');
+const yrs=p=>p.t.length?(p.t[0]===p.t.at(-1)?temp(p.t[0]):temp(p.t[0]).slice(0,4)+'–'+(+temp(p.t.at(-1)).slice(0,4)+1)):'Invitado';
+let SS={scope:'all',sub:'jug',cat:'g',only:false,full:false,sel:null,gol:0,eqg:0,prem:'MVP',y:0};
+/* datos de un jugador en una temporada o en total; null = el Excel no lo tiene */
+function dj(p,s){
+  if(s==='all')return{p,pj:p.tp,g:p.tg,a:(p.t.at(-1)??0)>=DESDE.a?suma(p.a):null,po:suma(p.po),t:p.t.length};
+  const k=+s,v=(o,c)=>k>=DESDE[c]?(o[k]||0):null;
+  return{p,pj:v(p.pj,'pj'),g:v(p.g,'g'),a:v(p.a,'a'),po:p.po[k]||0,t:1}}
+const jugaron=s=>J.map(p=>dj(p,s)).filter(x=>s==='all'||x.p.t.includes(+s)||x.pj||x.g||x.a||x.po);
+
+/* ---- piezas ---- */
+const VERDE_M='#31a354',VERDE_J='#74c476',AZUL_N='#6baed6',NARANJA='#fd8d3c',ROJO_M='#fb6a4a',GRIS_R='#9e9e9e';
+const seccion=(t,ex,h)=>`<section class="gs"><h3>${t}</h3>${ex?`<p class="gx">${ex}</p>`:''}${h}</section>`;
+const radios=(ops,act,attr,lab)=>`<div class="gr" role="radiogroup" aria-label="${lab}">${ops.map(([k,n])=>`<button role="radio" aria-checked="${String(k)===String(act)}" data-${attr}="${k}"><i></i>${n}</button>`).join('')}</div>`;
+const dato=(k,v)=>`<div class="gd"><span>${k}:</span><b>${v}</b></div>`;
+const bonito=m=>{if(m<=0)return 1;const p=10**Math.floor(Math.log10(m));for(const s of [1,1.2,1.4,1.6,1.8,2,2.4,2.8,3.2,3.6,4,5,6,7,8,9,10])if(m/p<=s+1e-9&&Math.abs(s*p/4-Math.round(s*p/4))<1e-9)return Math.round(s*p);return Math.ceil(m/4)*4};
+const mezcla=(b,f)=>'#'+[1,3,5].map(i=>Math.round(255+(parseInt(b.slice(i,i+2),16)-255)*f).toString(16).padStart(2,'0')).join('');
+/* datos: una lista de trozos apilados por barra. col: un color por trozo. det: texto al tocar cada barra */
+let NG=0;const DET={};
+function barras({d,col,et,det,acum,liso,nom}){
+  const id='g'+(NG++%40);DET[id]=det;
+  const W=340,Hh=170,iz=30,de=acum?36:6,ar=8,ab=20,w=W-iz-de,h=Hh-ar-ab,n=d.length,S=d.map(x=>x.reduce((a,b)=>a+b,0)),tot=S.reduce((a,b)=>a+b,0);
+  let top=bonito(Math.max(...S,0));if(top<4)top=4;
+  const Y=v=>ar+h-h*v/top,paso=w/n,X=i=>iz+i*paso,r=v=>v.toFixed(1);
+  let s=`<path class="ej" d="M${iz} ${ar}V${ar+h}H${iz+w}"/>`;
+  for(let k=0;k<=4;k++){const y=ar+h-h*k/4,v=top*k/4;s+=`<path class="ej" d="M${iz-4} ${y}H${iz}"/><text x="${iz-7}" y="${y+3.5}" text-anchor="end">${cifra(v)}</text>`}
+  d.forEach((b,i)=>{let a=0;const x=X(i)+paso*.06,an=Math.max(1,paso*.88);
+    s+=`<g data-bar="${i}"><rect class="mk" x="${r(X(i))}" y="${ar}" width="${r(paso)}" height="${h+ab}"/>${b.map((v,j)=>{if(!v)return'';const y=Y(a+v),q=h*v/top;a+=v;
+      return `<rect x="${r(x)}" y="${r(y)}" width="${r(an)}" height="${r(q)}" fill="${liso?col[j]:mezcla(col[j],.4+.6*(n===1?1:i/(n-1)))}"/>`}).join('')}</g>`});
+  if(acum&&tot){let a=0,p=`M${iz} ${ar+h}`;S.forEach((v,i)=>{a+=v;p+=`L${r(X(i+1))} ${r(ar+h-h*a/tot)}`});
+    s+=`<path class="ga" d="${p}V${ar+h}Z"/><path class="gl" d="${p}"/><path class="ej" d="M${iz+w} ${ar}V${ar+h}"/>`;
+    for(let k=0;k<=4;k++){const y=ar+h-h*k/4;s+=`<path class="ej" d="M${iz+w} ${y}h4"/><text x="${iz+w+7}" y="${y+3.5}">${Math.round(tot*k/4)}</text>`}}
+  et.forEach((t,i)=>{if(t==null)return;const x=X(i)+paso/2;s+=`<path class="ej" d="M${r(x)} ${ar+h}v4"/><text x="${r(x)}" y="${Hh-4}" text-anchor="middle">${t}</text>`});
+  return `<svg class="gb" id="${id}" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(nom)}">${s}</svg><p class="gt" aria-live="polite">Toca una barra para ver el detalle.</p>`}
+function tarta(v,col,nom){
+  const t=v.reduce((a,b)=>a+b,0);let a=-Math.PI/2;const P=x=>`${(100+96*Math.cos(x)).toFixed(2)} ${(100+96*Math.sin(x)).toFixed(2)}`;
+  return `<svg class="gp" viewBox="0 0 200 200" role="img" aria-label="${esc(nom)}">${v.map((x,i)=>{if(!x)return'';if(x===t)return `<circle cx="100" cy="100" r="96" fill="${col[i]}"/>`;const b=a+2*Math.PI*x/t,s=`<path d="M100 100L${P(a)}A96 96 0 ${x/t>.5?1:0} 1 ${P(b)}Z" fill="${col[i]}"/>`;a=b;return s}).join('')}</svg>`}
+const leyenda=(n,c,v,p)=>`<table class="gy">${n.map((x,i)=>`<tr><td>${c[i]?`<i style="background:${c[i]}"></i>`:''}</td><td>${x}</td><td>${v?v[i]:''}</td><td>${p?p[i]:''}</td></tr>`).join('')}</table>`;
+const leyCorta=(n,c)=>`<div class="gq">${n.map((x,i)=>`<span><i style="background:${c[i]}"></i>${x}</span>`).join('')}</div>`;
+
+/* ---- pantalla ---- */
+function stats(){
+  if(!J.length)return '<p class="sample">No se han podido cargar las estadísticas.</p>';
+  if(SS.sel!=null)return ficha(J[SS.sel]);
+  const tabs=`<div class="gn" role="tablist" aria-label="Estadísticas">${[['jug','Jugadores'],['eq','Equipo'],['rec','Récords']].map(([k,n])=>`<button role="tab" data-sub="${k}" aria-selected="${SS.sub===k}">${n}</button>`).join('')}</div>`;
+  const sel=SS.sub==='rec'?'':`<div class="scope"><span>Temporada</span><button class="selb" id="scope" aria-haspopup="dialog">${esc(scopeName(SS.scope))}${flecha}</button></div>`;
+  return tabs+sel+(SS.sub==='jug'?jugadores():SS.sub==='eq'?(SS.scope==='all'?equipoTodo():equipoTemp(+SS.scope)):records())}
+const CATS=[['g','Goles'],['a','Asistencias'],['pj','Partidos'],['po','Portero']];
+function jugadores(){
+  const s=SS.scope,k=SS.cat,todos=jugaron(s),hay=c=>c==='po'||s==='all'||+s>=DESDE[c];
+  const L=todos.filter(x=>!SS.only||activo(x.p)).sort((a,b)=>(b[k]||0)-(a[k]||0)||(b.pj||0)-(a.pj||0)||(b.g||0)-(a.g||0)||a.p.n.localeCompare(b.p.n)).filter(x=>k==='pj'||!hay(k)||x[k]>0);
+  const ver=SS.full?L:L.slice(0,10);
+  const ex={g:'Goles de cada jugador en todas las competiciones.',a:'Pases de gol. Se apuntan desde enero de 2024.',pj:'Partidos jugados con el equipo.',po:'Partidos jugados de portero.'}[k];
+  const falta=hay(k)?'':`<p class="gx">En ${temp(+s)} no está apuntado ${k==='g'?'quién metió cada gol':k==='a'?'quién dio cada asistencia':'cuántos partidos jugó cada uno'}. Esta es la plantilla.</p>`;
+  let n=0,ant=null;
+  const tabla=`<div class="tw2"><table class="gj"><thead><tr><th></th><th>Jugador</th>${CATS.map(([c,t])=>`<th class="${c===k?'on':''}"><abbr title="${t}">${{g:'G',a:'A',pj:'PJ',po:'Por'}[c]}</abbr></th>`).join('')}</tr></thead><tbody>${ver.map((x,i)=>{if(x[k]!==ant){n=i+1;ant=x[k]}
+    return `<tr data-p="${x.p.id}" tabindex="0"><td>${hay(k)?n:''}</td><td>${esc(x.p.n)}</td>${CATS.map(([c])=>`<td class="${c===k?'on':''}">${x[c]==null?'–':x[c]||c!=='po'?cifra(x[c]):''}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+    ${L.length?'':'<p class="gx">Nadie todavía.</p>'}${L.length>10?`<button class="gv" data-full>${SS.full?'Ver solo los 10 primeros':`Ver los ${L.length}`}</button>`:''}`;
+  let h=seccion('Jugadores',ex,radios(CATS,k,'cat','Ordenar por')+falta+`<label class="gc"><input type="checkbox" id="only" ${SS.only?'checked':''}> Solo los de esta temporada</label>`+tabla);
+  if(k!=='pj'&&hay(k)){
+    const R=todos.filter(x=>x[k]>0).sort((a,b)=>b[k]-a[k]),t=R.reduce((a,x)=>a+x[k],0),T=R.slice(0,5),o=t-T.reduce((a,x)=>a+x[k],0);
+    if(t){const nn=T.map(x=>esc(x.p.n)),v=T.map(x=>x[k]);if(o>0){nn.push(`Otros ${R.length-5}`);v.push(o)}
+      const cc=[VERDE_M,VERDE_J,AZUL_N,NARANJA,ROJO_M,GRIS_R],tit={g:'Reparto de goles',a:'Reparto de asistencias',po:'Porteros'}[k];
+      h+=seccion(tit,null,tarta(v,cc,tit)+leyenda([...nn,'Total'],cc.slice(0,v.length),[...v,t].map(cifra),[...v.map(x=>pct(x/t)),'']))}}
+  return h}
+const LOGROS=[['Temporadas',p=>p.t.length,[3,7,10,15]],['Partidos',p=>p.tp,[100,200,300,400]],['Goles',p=>p.tg,[50,100,200,500]],['Goles en un año',p=>Math.max(0,...Object.values(p.y)),[10,20,30,50]],['De portero',p=>suma(p.po),[10,50,100,200]]];
+const NIVEL=['Bronce','Plata','Oro','Esmeralda'];
+const enPartidos=p=>E.m.map(m=>({m,n:(m[6].find(x=>x[0]===p.id)||[0,0])[1]})).filter(x=>x.n);
+const fechaC=f=>{const [y,m,d]=f.split('-');return `${+d}/${+m}/${y}`};
+const ganador=(s,p)=>s.split('/').some(x=>{const a=x.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),b=p.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return a===b||(a==='pedrito'&&b==='pedro')});
+const PREM={MVP:'MVP',PICHICHI:'Pichichi',ZAMORA:'Zamora',PUSKAS:'Puskas',YOYO:'Yoyo',RPG:'RPG','LAS ROZAS PROMISES':'Promesa',GAGO:'Gago'};
+function ficha(p){
+  const T=dj(p,'all'),ys=E.se.map((_,i)=>2011+i),porT=SS.gol===1,puesto=(k)=>J.filter(x=>dj(x,'all')[k]>T[k]).length+1;
+  let g='';
+  if(p.tg){const ks=E.se.map((_,i)=>i).filter(k=>k>=DESDE.g),V=porT?ks.map(k=>p.g[k]||0):ys.map(y=>p.y[y]||0),L=porT?ks.map(k=>`Temporada ${temp(k)}`):ys.map(String);
+    const mej=Math.max(...V),q=enPartidos(p),mp=q.reduce((a,b)=>b.n>a.n?b:a,{n:0});
+    g=seccion('Goles',null,radios([[0,'Por año'],[1,'Por temporada']],SS.gol,'gol','Agrupar goles')
+     +barras({d:V.map(v=>[v]),col:[VERDE_M],et:porT?ks.map(k=>k%2?corta(k):null):ys.map((y,i)=>i%2?null:String(y)),det:V.map((v,i)=>`<b>${L[i]}</b> · ${v} ${v===1?'gol':'goles'}`),acum:true,nom:'Goles de '+p.n+(porT?' por temporada':' por año')})
+     +dato('Total',`${p.tg} goles`)+(p.tp?dato('Promedio',`${f2(p.tg/p.tp)} por partido`):'')+dato(porT?'Mejor temporada':'Mejor año',`${L[V.indexOf(mej)].replace('Temporada ','')} (${mej})`)
+     +(q.length?dato('Dobletes',q.filter(x=>x.n===2).length)+dato('Tripletes o más',q.filter(x=>x.n>2).length)+dato('Más en un partido',`${mp.n} (${fechaC(mp.m[1])})`)+'<p class="gx ch">Dobletes y tripletes desde la 2015/16, que es cuando empieza el registro partido a partido.</p>':''))}
+  const f=p.t.slice().reverse();
+  const tb=f.length?seccion('Temporadas',null,`<div class="tw2"><table class="gj"><thead><tr><th></th><th>Temporada</th><th>PJ</th><th>G</th><th>A</th><th>Por</th></tr></thead><tbody>${f.map(k=>{const x=dj(p,k);return `<tr><td></td><td>${temp(k)}</td><td>${cifra(x.pj)}</td><td>${cifra(x.g)}</td><td>${cifra(x.a)}</td><td>${x.po?cifra(x.po):''}</td></tr>`}).join('')}</tbody></table></div><p class="gx ch">El guion es que ese año no se apuntaba. PJ desde la 2022/23, goles por temporada desde la 2014/15 y asistencias desde enero de 2024.</p>`):'';
+  const pr=Object.entries(PREM).map(([k,n])=>[n,Object.entries(E.prem[k]||{}).filter(([,v])=>ganador(v,p)).map(([y])=>y)]).filter(x=>x[1].length);
+  const lg=LOGROS.map(([n,fn,t])=>{const v=fn(p),i=t.filter(x=>v>=x).length;return i?dato(n,`${NIVEL[i-1]} (${cifra(v)})`):''}).join('');
+  const hi=E.hit.filter(x=>ganador(x[1],p)).map(x=>dato(`Gol ${x[0].toLocaleString('es-ES')} del club`,'20'+x[2])).join('');
+  return `<button class="back" data-back>‹ Volver</button>
+  ${seccion(esc(p.n),null,dato('En el club',esc(yrs(p)))+dato('Temporadas',p.t.length)+dato('Partidos',`${T.pj} (${puesto('pj')}º)`)+dato('Goles',p.tg?`${T.g} (${puesto('g')}º)`:0)+(T.a==null?'':dato('Asistencias',T.a?`${T.a} (${puesto('a')}º)`:0))+(T.po?dato('De portero',`${cifra(T.po)} (${puesto('po')}º)`):''))}
+  ${g}${tb}${pr.length?seccion('Premios',null,pr.map(([n,y])=>`<div class="gd lg"><span>${n}:</span><b>${y.join(', ')}</b></div>`).join('')):''}${lg||hi?seccion('Logros',null,lg+hi):''}`}
+const barraRes=(d,et,det,nom)=>barras({d,col:[VERDE_M,AZUL_N,ROJO_M],et,det,liso:true,nom})+leyCorta(['Ganados','Empatados','Perdidos'],[VERDE_M,AZUL_N,ROJO_M]);
+function equipoTodo(){
+  const z=k=>EQ.reduce((a,t)=>a+t[k],0),pj=z('pj'),gf=z('gf'),gc=z('gc'),et=EQ.map(t=>t.k%2?null:corta(t.k)),con=SS.eqg===1,V=EQ.map(t=>con?t.gc:t.gf);
+  const mx=EQ.reduce((a,b)=>b.gf>a.gf?b:a);
+  return seccion('Resultados','Partidos de cada temporada, con liga, copas y torneos.',barraRes(EQ.map(t=>[t.w,t.d,t.l]),et,EQ.map(t=>`<b>${temp(t.k)}</b> · ${t.pj} partidos<br>Ganados <b>${cifra(t.w)}</b> · Empatados <b>${t.d}</b> · Perdidos <b>${cifra(t.l)}</b>`),'Partidos ganados, empatados y perdidos por temporada')
+    +dato('Partidos',pj)+dato('Ganados',`${cifra(z('w'))} (${pct(z('w')/pj)})`)+dato('Empatados',`${z('d')} (${pct(z('d')/pj)})`)+dato('Perdidos',`${cifra(z('l'))} (${pct(z('l')/pj)})`))
+  +seccion('Goles',null,radios([[0,'A favor'],[1,'En contra']],SS.eqg,'eqg','Goles')
+    +barras({d:V.map(v=>[v]),col:[con?ROJO_M:VERDE_M],et,det:EQ.map(t=>`<b>${temp(t.k)}</b> · ${con?t.gc:t.gf} goles ${con?'en contra':'a favor'}, ${f2((con?t.gc:t.gf)/t.pj)} por partido`),acum:true,nom:'Goles por temporada'})
+    +dato('A favor',`${gf.toLocaleString('es-ES',{useGrouping:'always'})} (${f2(gf/pj)} de media)`)+dato('En contra',`${gc.toLocaleString('es-ES',{useGrouping:'always'})} (${f2(gc/pj)} de media)`)+dato('Temporada con más',`${temp(mx.k)} (${mx.gf})`))
+  +seccion('Ligas','Toca una temporada para ver sus partidos.',`<div class="tw2"><table class="gj eqt"><thead><tr><th></th><th>Temporada</th><th>Pos</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th></tr></thead><tbody>${[...EQ].reverse().map(t=>{const L=t.liga?[t.liga]:t.c;return L.map(l=>`<tr data-k="${t.k}" tabindex="0"><td></td><td>${temp(t.k)}<small>${esc(l[1])}</small></td><td>${String(l[3]).split('/')[0]}</td><td>${l[4]}</td><td>${l[5]}</td><td>${l[6]}</td><td>${l[7]}</td><td>${l[8]}</td></tr>`).join('')}).join('')}</tbody></table></div>`)}
+const resul=m=>m[4]>m[5]?0:m[4]===m[5]?1:2;
+const rival=s=>/[a-záéíóúñ]/.test(s)?s:s.toLowerCase().replace(/(^|[\s.])([a-záéíóúñäöü])/g,(x,a,b)=>a+b.toUpperCase()).replace(/\b(Fc|Cf|Cd|Cde|Ca|Sr|Ud|Tgc|Bdp|Ntr|Pgx|Hpl|Bsg|Cbd|Ppg|Fck)\b/g,x=>x.toUpperCase()).replace(/ (De|Del|La|Las|Los|No|Nos|Do)(?= )/g,x=>x.toLowerCase());
+const filaP=m=>`<tr><td>${fechaC(m[1]).replace(/\/\d{4}$/,'')}</td><td>${esc(rival(m[2]))}<small>${m[6].map(([i,n])=>esc(J[i].n)+(n>1?' '+n:'')).join(', ')}</small></td><td class="r${resul(m)}">${m[4]}–${m[5]}</td></tr>`;
+function equipoTemp(k){
+  const t=EQ[k],M=E.m.filter(m=>m[0]===k);
+  let h=seccion(temp(k),null,dato('Partidos',t.pj)+dato('Ganados',`${cifra(t.w)} (${pct(t.w/t.pj)})`)+dato('Empatados',t.d)+dato('Perdidos',cifra(t.l))+dato('Goles a favor',`${t.gf} (${f2(t.gf/t.pj)} por partido)`)+dato('Goles en contra',`${t.gc} (${f2(t.gc/t.pj)} por partido)`)
+    +`<div class="tw2 sp"><table class="gj eqt"><thead><tr><th></th><th>Competición</th><th>Pos</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th></tr></thead><tbody>${t.c.map(l=>`<tr><td></td><td>${esc(l[1])}${l[9]!=null?`<small>${l[9]} puntos</small>`:''}</td><td class="ps">${esc(String(l[3]))}</td><td>${cifra(l[4])}</td><td>${l[5]}</td><td>${cifra(l[6])}</td><td>${l[7]}</td><td>${l[8]}</td></tr>`).join('')}</tbody></table></div>`);
+  if(M.length)h+=seccion('Partidos','Goles que metimos en cada partido, en orden. El color es el resultado.',barraRes(M.map(m=>[0,1,2].map(i=>i===resul(m)?m[4]:0)),M.map((_,i)=>i===0||(i+1)%5===0?i+1:null),M.map(m=>`<b>${m[4]}–${m[5]}</b> · ${esc(rival(m[2]))} · ${fechaC(m[1])}${m[6].length?'<br>'+m[6].map(([i,n])=>esc(J[i].n)+(n>1?' '+n:'')).join(', '):''}`),'Goles en cada partido')
+    +`<div class="tw2 sp"><table class="gj pt"><tbody>${[...M].reverse().map(filaP).join('')}</tbody></table></div>`);
+  else h+=seccion('Partidos',null,'<p class="gx">El registro partido a partido empieza en la 2015/16.</p>');
+  return h}
+function racha(ok){let b={n:0},n=0,i0=0;E.m.forEach((m,i)=>{if(ok(m)){if(!n)i0=i;n++;if(n>b.n)b={n,a:E.m[i0][1],z:m[1]}}else n=0});return b}
+function records(){
+  const mx=(L,f)=>L.reduce((a,b)=>f(b)>f(a)?b:a),fila=(t,q,v,id)=>`<tr${id!=null?` data-p="${id}" tabindex="0"`:''}><td></td><td>${t}<small>${q}</small></td><td>${v}</td></tr>`;
+  const jug=(t,f,u)=>{const p=mx(J,f);return fila(t,esc(p.n),u(f(p)),p.id)};
+  const PA=J.flatMap(p=>Object.entries(p.y).map(([y,n])=>({p,y,n}))),pa=mx(PA,x=>x.n),PT=J.flatMap(p=>Object.entries(p.g).map(([k,n])=>({p,k,n}))),pt=mx(PT,x=>x.n),AT=J.flatMap(p=>Object.entries(p.a).map(([k,n])=>({p,k,n}))),at=mx(AT,x=>x.n);
+  const pm=Math.max(...E.m.flatMap(m=>m[6].map(x=>x[1]))),pmq=E.m.flatMap(m=>m[6].filter(x=>x[1]===pm).map(x=>`${esc(J[x[0]].n)} (${fechaC(m[1])})`));
+  const G=mx(E.m,m=>(m[4]-m[5])*100+m[4]),L=mx(E.m,m=>(m[5]-m[4])*100+m[5]),lig=EQ.filter(t=>t.liga&&t.k!==CUR),pu=mx(lig,t=>t.liga[9]),gl=mx(EQ,t=>t.gf);
+  const rg=racha(m=>m[4]>m[5]),ri=racha(m=>m[4]>=m[5]),rp=racha(m=>m[4]<m[5]),cam=lig.filter(t=>/^1º/.test(t.liga[3]));
+  const de=r=>`Del ${fechaC(r.a)} al ${fechaC(r.z)}`,tab=h=>`<div class="tw2"><table class="gj rc"><tbody>${h}</tbody></table></div>`;
+  const P=E.prem[SS.prem]||{};
+  return seccion('Jugadores',null,tab(jug('Más goles',p=>p.tg,v=>v)+jug('Más partidos',p=>p.tp,v=>v)+jug('Más asistencias',p=>suma(p.a),v=>v)+jug('Más partidos de portero',p=>suma(p.po),v=>v)
+    +fila('Más goles en un año',`${esc(pa.p.n)}, ${pa.y}`,pa.n,pa.p.id)+fila('Más goles en una temporada',`${esc(pt.p.n)}, ${temp(pt.k)}`,pt.n,pt.p.id)+fila('Más asistencias en una temporada',`${esc(at.p.n)}, ${temp(at.k)}`,at.n,at.p.id)
+    +jug('Mejor promedio de gol (mínimo 30 partidos)',p=>p.tp>=30?p.tg/p.tp:0,f2)+fila('Más goles en un partido',pmq.join(' y '),pm)))
+  +seccion('Equipo','Los récords de partidos cuentan desde la 2015/16.',tab((cam.length?fila('Ligas ganadas',cam.map(t=>`${esc(t.liga[1])} ${temp(t.k)}`).join(', '),cam.length):'')+fila('Más puntos en una liga',temp(pu.k),pu.liga[9])+fila('Más goles en una temporada',temp(gl.k),gl.gf)
+    +fila('Mayor victoria',`${esc(rival(G[2]))}, ${fechaC(G[1])}`,`${G[4]}–${G[5]}`)+fila('Mayor derrota',`${esc(rival(L[2]))}, ${fechaC(L[1])}`,`${L[4]}–${L[5]}`)+fila('Victorias seguidas',de(rg),rg.n)+fila('Partidos seguidos sin perder',de(ri),ri.n)+fila('Derrotas seguidas',de(rp),rp.n)))
+  +seccion('Goles redondos',null,tab(E.hit.map(x=>fila(`Gol ${x[0].toLocaleString('es-ES',{useGrouping:'always'})}`,'20'+x[2],esc(x[1]))).join('')))
+  +seccion('Premios',null,radios(Object.entries(PREM),SS.prem,'prem','Premio').replace('class="gr"','class="gr g4"')+tab(Object.keys(P).sort((a,b)=>b-a).map(y=>`<tr><td></td><td>${y}</td><td>${esc(P[y])}</td></tr>`).join('')))}
+function rerenderStats(focusSel){const y=PST.scrollTop;PST.innerHTML=stats();PST.scrollTop=y;if(focusSel){const el=PST.querySelector(focusSel);if(el)el.focus({preventScroll:true})}}
 function setPlantilla(list){
   if(!Array.isArray(list))return;list=normP(list);
   const key=JSON.stringify(list);try{if(localStorage.getItem('plantilla')===key&&ALL.length)return;localStorage.setItem('plantilla',key)}catch(e){}
-  SQUAD=aSquad(list);ALL=aAll();H=buildH();
+  SQUAD=aSquad(list);ALL=aAll();
   saluda();paintAsis();if(!STEP)paintLive();rerenderStats()}
-const scopeName=s=>s==='all'?`Histórico ${H.SE[0].slice(0,4)}–${+H.SE[H.CUR].slice(0,4)+1}`:H.SE[+s]+(+s===H.CUR?' (actual)':'');
-let SS={scope:'all',sub:'jug',pos:'',q:'',sort:'g',only:false,sel:null,cat:'g',full:false};
-const yrs=p=>p.from===p.to?H.SE[p.from]:H.SE[p.from].slice(0,4)+'–'+(+H.SE[p.to].slice(0,4)+1);
-function agg(scope){
-  const m={};
-  H.rows.forEach(x=>{if(scope!=='all'&&x.k!==+scope)return;const a=m[x.p]||(m[x.p]={id:x.p,pj:0,min:0,g:0,a:0,ta:0,tr:0,t:0});
-    a.pj+=x.pj;a.min+=x.min;a.g+=x.g;a.a+=x.a;a.ta+=x.ta;a.tr+=x.tr;a.t++});
-  return Object.values(m).map(a=>Object.assign(a,{gp:a.pj?a.g/a.pj:0,p:H.byId[a.id]}))}
-const SC=[['pj','PJ','Partidos jugados'],['g','G','Goles'],['a','A','Asistencias'],['gp','G/P','Goles por partido'],['ta','TA','Tarjetas amarillas'],['tr','TR','Tarjetas rojas'],['t','Temp','Temporadas']];
-const f2=v=>v.toFixed(2).replace('.',',');
-const num=v=>v.toLocaleString('es-ES');
-function bars(vals,labels,unit,hi){
-  const W=320,Hh=130,n=vals.length,mx=Math.max(1,...vals),bw=W/n;
-  return `<svg class="bars" viewBox="0 0 ${W} ${Hh+22}" role="img" aria-label="${esc(unit)} por temporada">
-   <line x1="0" x2="${W}" y1="${Hh}" y2="${Hh}" class="ax"/>
-   ${vals.map((v,i)=>{const h=Math.max(v?3:0,v/mx*(Hh-16)),x=i*bw+bw*.18,w=bw*.64;
-     return `<g><title>${esc(labels[i])}: ${v} ${esc(unit)}</title><rect x="${i*bw}" y="0" width="${bw}" height="${Hh+22}" fill="transparent"/>
-     <path d="M${x} ${Hh}V${Hh-h+3}q0 -3 3 -3h${w-6}q3 0 3 3V${Hh}z" class="${i===hi?'b hi':'b'}"/>
-     ${i===hi||v===mx?`<text x="${x+w/2}" y="${Hh-h-4}" class="vl">${v}</text>`:''}
-     ${n<=12?`<text x="${x+w/2}" y="${Hh+15}" class="xl">${esc(labels[i].slice(2,4))}</text>`:''}</g>`}).join('')}
-  </svg>`}
-function stats(){
-  const scopeSel=`<div class="scope"><span>Temporada</span><button class="selb" id="scope" aria-haspopup="dialog">${esc(scopeName(SS.scope))}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button></div>`;
-  const seg=`<div class="seg"><button data-sub="jug" aria-pressed="${SS.sub==='jug'}">Jugadores</button><button data-sub="eq" aria-pressed="${SS.sub==='eq'}">Equipo</button><button data-sub="rec" aria-pressed="${SS.sub==='rec'}">Récords</button></div>`;
-  let body='';
-  if(SS.sel)return playerSheet(SS.sel);
-  if(SS.sub==='jug')body=jugadores();else if(SS.sub==='eq')body=equipoStats();else body=records();
-  return `<p class="sample">Datos de ejemplo · ${H.SE.length} temporadas</p>${SS.sub==='rec'?'':scopeSel}${seg}${body}`}
-function jugadores(){
-  const all=agg(SS.scope);
-  all.forEach(a=>a.tj=a.ta+a.tr);
-  let L=all.filter(a=>(!SS.pos||a.p.pos===SS.pos)&&(!SS.only||a.p.cur)&&(!SS.q||a.p.name.toLowerCase().includes(SS.q.toLowerCase())));
-  const CATS=[['g','Goles'],['a','Asistencias'],['pj','Partidos'],['tj','Tarjetas']];
-  const k=SS.cat,R=[...L].sort((x,y)=>y[k]-x[k]||y.pj-x.pj||x.p.name.localeCompare(y.p.name)).filter(x=>x[k]>0||k==='pj'),mx=Math.max(1,...R.map(x=>x[k]));
-  const unit={g:'goles',a:'asist.',pj:'partidos',tj:'tarjetas'}[k];
-  const cols=SC.filter(c=>c[0]!=='t'||SS.scope==='all');
-  const ranking=R.slice(0,SS.full?R.length:10).map((a,i)=>`<button class="rk" data-p="${a.id}"><span class="rn${i<3?' r'+(i+1):''}">${i+1}</span><span class="av">${ini(a.p.name)}</span>
-     <span class="rb"><b>${esc(a.p.name)}</b><small>${a.pj} PJ${SS.scope==='all'?' · '+esc(yrs(a.p)):''}</small><i style="--w:${(a[k]/mx*100).toFixed(1)}%"></i></span>
-     <span class="rv">${k==='tj'?`<span class="cy"></span>${a.ta}${a.tr?` <span class="cy cr"></span>${a.tr}`:''}`:a[k]}</span></button>`).join('');
-  return `<div class="seg cat" role="group" aria-label="Clasificar por">${CATS.map(([c,l])=>`<button data-cat="${c}" aria-pressed="${k===c}">${l}</button>`).join('')}</div>
-  <div class="fil">
-  <div class="frow"><input id="q" type="search" placeholder="Buscar jugador" aria-label="Buscar jugador" value="${esc(SS.q)}" autocomplete="off"></div></div>
-  <div class="card rlist">${ranking||`<p class="sample" style="margin:6px 0">${ALL.length?'Nadie con ese nombre.':'Aún no hay plantilla: añádela en la pestaña Partidos.'}</p>`}</div>
-  ${R.length>10?`<button class="ghost" data-full>${SS.full?'Ver solo los 10 primeros':'Ver los '+R.length+' jugadores'}</button>`:''}
-  <h2>Tabla completa</h2>
-  <div class="card tw"><table class="st"><thead><tr><th>#</th><th>Jugador</th>${cols.map(c=>`<th${c[0]===SS.sort?' aria-sort="descending"':''}><button data-s="${c[0]}" aria-label="Ordenar por ${c[2]}">${c[1]}${c[0]===SS.sort?' ▾':''}</button></th>`).join('')}</tr></thead><tbody>
-  ${[...L].sort((x,y)=>y[SS.sort]-x[SS.sort]||y.g-x.g).map((a,i)=>`<tr class="pr" data-p="${a.id}" tabindex="0"><td>${i+1}</td><td>${esc(a.p.name)}</td>${cols.map(c=>`<td>${c[0]==='gp'?f2(a.gp):num(a[c[0]])}</td>`).join('')}</tr>`).join('')}
-  </tbody></table></div>
-  <p class="sample" style="margin-top:10px">PJ partidos · G goles · A asistencias · G/P goles por partido · TA amarillas · TR rojas${SS.scope==='all'?' · Temp temporadas':''}</p>`}
-function playerSheet(id){
-  const p=H.byId[id],R=H.rows.filter(x=>x.p===id).sort((a,b)=>a.k-b.k),T=agg('all').find(a=>a.id===id);
-  const rk=k=>agg('all').sort((a,b)=>b[k]-a[k]).findIndex(a=>a.id===id)+1;
-  const best=R.reduce((a,b)=>b.g>a.g?b:a);
-  return `<button class="back" data-back>‹ Volver</button>
-  <div class="ph"><span class="pnum">${ini(p.name)}</span><div><h2 style="margin:0">${esc(p.name)}</h2><span class="sample">${esc(yrs(p))} · ${R.length} ${R.length===1?'temporada':'temporadas'}</span></div></div>
-  <div class="tiles">${[['Partidos',num(T.pj),rk('pj')],['Goles',T.g,rk('g')],['Asistencias',T.a,rk('a')],['Tarjetas',T.ta+T.tr,rk('ta')]].map(([t,v,k])=>`<div class="card"><b>${v}</b><span>${t}</span><small>${k}º del club</small></div>`).join('')}</div>
-  <h2>Goles por temporada</h2>
-  <div class="card">${bars(R.map(x=>x.g),R.map(x=>H.SE[x.k]),'goles',R.indexOf(best))}
-  <p class="sample" style="margin:4px 0 0">Mejor temporada: ${H.SE[best.k]} con ${best.g} goles · ${f2(T.gp)} goles por partido en total</p></div>
-  <h2>Temporada a temporada</h2>
-  <div class="card tw"><table class="st"><thead><tr><th>Temp.</th><th>PJ</th><th>G</th><th>A</th><th>TA</th><th>TR</th></tr></thead><tbody>
-  ${[...R].reverse().map(x=>`<tr><td style="text-align:left">${H.SE[x.k]}</td><td>${x.pj}</td><td>${x.g}</td><td>${x.a}</td><td>${x.ta}</td><td>${x.tr}</td></tr>`).join('')}
-  <tr class="me"><td style="text-align:left">Total</td><td>${T.pj}</td><td>${T.g}</td><td>${T.a}</td><td>${T.ta}</td><td>${T.tr}</td></tr></tbody></table></div>`}
-function equipoStats(){
-  const T=H.team;
-  if(SS.scope!=='all'){
-    const t=T[+SS.scope],top=agg(SS.scope).sort((a,b)=>b.g-a.g).slice(0,5);
-    return `<div class="tiles">${[['Puesto',t.pos+'º'],['Puntos',t.pts],['Ganados · empatados · perdidos',`${t.w}·${t.d}·${t.l}`],['Goles',`${t.gf}–${t.gc}`]].map(([a,b])=>`<div class="card"><b>${b}</b><span>${a}</span></div>`).join('')}</div>
-    <p class="sample">${t.pj} partidos jugados · mayor victoria ${esc(t.big.s)} al ${esc(t.big.r)}</p>
-    <h2>Goleadores de la temporada</h2><div class="list">${top.map((a,i)=>`<button class="row pr" data-p="${a.id}"><span class="no">${i+1}</span><div class="what"><b>${esc(a.p.name)}</b><span>${a.pj} partidos · ${a.a} asistencias</span></div><span class="pill">${a.g} goles</span></button>`).join('')}</div>`}
-  const pj=T.reduce((a,t)=>a+t.pj,0),w=T.reduce((a,t)=>a+t.w,0),gf=T.reduce((a,t)=>a+t.gf,0),gc=T.reduce((a,t)=>a+t.gc,0),tit=T.filter(t=>t.pos===1).length;
-  const bestPts=T.reduce((a,b)=>b.pts/b.pj>a.pts/a.pj?b:a);
-  return `<div class="tiles">${[['Partidos',num(pj)],['Victorias',Math.round(w/pj*100)+'%'],['Goles a favor',num(gf)],['Ligas ganadas',tit]].map(([a,b])=>`<div class="card"><b>${b}</b><span>${a}</span></div>`).join('')}</div>
-  <h2>Puntos por temporada</h2>
-  <div class="card">${bars(T.map(t=>t.pts),H.SE,'puntos',T.indexOf(bestPts))}<p class="sample" style="margin:4px 0 0">La temporada ${H.SE[H.CUR]} va por la jornada ${T[H.CUR].pj}. Mejor media: ${H.SE[bestPts.k]}.</p></div>
-  <h2>Todas las temporadas</h2>
-  <div class="card tw"><table class="st"><thead><tr><th>Temp.</th><th>Pos</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>Pts</th></tr></thead><tbody>
-  ${[...T].reverse().map(t=>`<tr class="${t.pos===1?'me':''}"><td style="text-align:left"><button class="lnk" data-k="${t.k}">${H.SE[t.k]}</button></td><td>${t.pos}º${t.pos===1?' 🏆':''}</td><td>${t.pj}</td><td>${t.w}</td><td>${t.d}</td><td>${t.l}</td><td>${t.gf}</td><td>${t.gc}</td><td class="pts">${t.pts}</td></tr>`).join('')}
-  </tbody></table></div>
-  <p class="sample" style="margin-top:10px">Toca una temporada para ver su detalle.</p>`}
-function records(){
-  const A=agg('all'),R=H.rows,T=H.team;
-  const mx=(arr,k)=>arr.reduce((a,b)=>b[k]>a[k]?b:a);
-  const g1=mx(R,'g'),a1=mx(R,'a'),gp=A.filter(a=>a.pj>=30).reduce((a,b)=>b.gp>a.gp?b:a);
-  const tp=T.filter(t=>t.k!==H.CUR);
-  const bigw=T.map(t=>({t,d:(([x,y])=>x-y)(t.big.s.split('–').map(Number))})).reduce((a,b)=>b.d>a.d?b:a);
-  const L=[
-   ['Máximo goleador histórico',mx(A,'g'),a=>`${a.g} goles`],
-   ['Más partidos',mx(A,'pj'),a=>`${a.pj} partidos`],
-   ['Más asistencias',mx(A,'a'),a=>`${a.a} asistencias`],
-   ['Más temporadas en el club',mx(A,'t'),a=>`${a.t} temporadas`],
-   ['Mejor promedio goleador (mín. 30 PJ)',gp,a=>`${f2(a.gp)} por partido`]];
-  const S=[
-   ['Más goles en una temporada',`${esc(H.byId[g1.p].name)} · ${H.SE[g1.k]}`,`${g1.g} goles`,g1.p],
-   ['Más asistencias en una temporada',`${esc(H.byId[a1.p].name)} · ${H.SE[a1.k]}`,`${a1.a} asist.`,a1.p],
-   ['Más puntos en una temporada',H.SE[mx(tp,'pts').k],`${mx(tp,'pts').pts} puntos`],
-   ['Más goles del equipo en una temporada',H.SE[mx(tp,'gf').k],`${mx(tp,'gf').gf} goles`],
-   ['Menos goles encajados',H.SE[tp.reduce((a,b)=>b.gc<a.gc?b:a).k],`${tp.reduce((a,b)=>b.gc<a.gc?b:a).gc} goles`],
-   ['Mayor victoria',`${esc(bigw.t.big.s)} al ${esc(bigw.t.big.r)} · ${H.SE[bigw.t.k]}`,''],
-   ['Ligas ganadas',T.filter(t=>t.pos===1).map(t=>H.SE[t.k]).join(', ')||'Ninguna todavía',`${T.filter(t=>t.pos===1).length}`]];
-  return `<h2 style="margin-top:6px">Jugadores</h2><div class="list">${L.map(([t,a,f])=>`<button class="row pr" data-p="${a.id}"><span class="medal">★</span><div class="what"><span>${t}</span><b>${esc(a.p.name)}</b></div><span class="pill">${f(a)}</span></button>`).join('')}</div>
-  <h2>Temporadas y equipo</h2><div class="list">${S.map(([t,a,v,p])=>`<${p?`button class="row pr" data-p="${p}"`:'div class="row"'}><span class="medal">★</span><div class="what"><span>${t}</span><b>${a}</b></div>${v?`<span class="pill">${v}</span>`:''}</${p?'button':'div'}>`).join('')}</div>`}
-function rerenderStats(focusSel){const y=PST.scrollTop;PST.innerHTML=stats();PST.scrollTop=y;if(focusSel){const el=PST.querySelector(focusSel);if(el)el.focus()}}
 /* ---------- montaje y deslizamiento ---------- */
 P[0].innerHTML=equipo();ajustaClasif();P[1].innerHTML=directo();PRS.innerHTML=resultados();PST.innerHTML=stats();
 try{ASIS=JSON.parse(localStorage.getItem('asis2')||'{}');LIVE=JSON.parse(localStorage.getItem('live')||'null')}catch(e){}
@@ -781,19 +831,21 @@ P[1].addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-tj]'))return act('tj',+b.dataset.tj);
   if(b=T.closest('[data-tc]'))return act('tc',b.dataset.tc);
   if(b=T.closest('[data-x]'))act(b.dataset.x)});
+const abreSub=f=>{SS.y=PST.scrollTop;f();PST.innerHTML=stats();PST.scrollTop=0};
 PST.addEventListener('click',e=>{const T=e.target;let b;
-  if(b=T.closest('[data-s]')){SS.sort=b.dataset.s;return rerenderStats(`[data-s=${SS.sort}]`)}
-  if(b=T.closest('[data-sub]')){SS.sub=b.dataset.sub;return rerenderStats(`[data-sub=${SS.sub}]`)}
+  if(b=T.closest('[data-bar]')){const sv=b.closest('svg'),i=+b.dataset.bar,t=sv.nextElementSibling;sv.querySelectorAll('g.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');t.classList.add('on');t.innerHTML=DET[sv.id][i];return}
+  if(b=T.closest('[data-sub]')){SS.sub=b.dataset.sub;PST.innerHTML=stats();PST.scrollTop=0;PST.querySelector(`[data-sub=${SS.sub}]`).focus({preventScroll:true});return}
   if(b=T.closest('[data-cat]')){SS.cat=b.dataset.cat;SS.full=false;return rerenderStats(`[data-cat=${SS.cat}]`)}
-  if(b=T.closest('[data-full]')){SS.full=!SS.full;return rerenderStats('[data-full]')}
-  if(b=T.closest('[data-pos]')){SS.pos=b.dataset.pos;return rerenderStats(`[data-pos="${SS.pos}"]`)}
-  if(b=T.closest('[data-back]')){SS.sel=null;PST.innerHTML=stats();PST.scrollTop=SS.y||0;return}
-  if(b=T.closest('[data-k]')){SS.scope=b.dataset.k;PST.innerHTML=stats();PST.scrollTop=0;return}
-  if(b=T.closest('[data-p]')){SS.y=PST.scrollTop;SS.sel=b.dataset.p;PST.innerHTML=stats();PST.scrollTop=0;const bk=PST.querySelector('[data-back]');if(bk)bk.focus();return}});
-PST.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-p]')){SS.y=PST.scrollTop;SS.sel=e.target.dataset.p;PST.innerHTML=stats();PST.scrollTop=0}});
-PST.addEventListener('click',e=>{if(e.target.closest('#scope'))abrir('Temporada',`<div class="temps">${['all',...H.SE.map((s,k)=>String(k)).reverse()].map(k=>`<button data-scope="${k}" aria-pressed="${SS.scope===k}"><span>${esc(scopeName(k))}</span>${SS.scope===k?'✓':''}</button>`).join('')}</div>`)});
+  if(b=T.closest('[data-gol]')){SS.gol=+b.dataset.gol;return rerenderStats(`[data-gol="${SS.gol}"]`)}
+  if(b=T.closest('[data-eqg]')){SS.eqg=+b.dataset.eqg;return rerenderStats(`[data-eqg="${SS.eqg}"]`)}
+  if(b=T.closest('[data-prem]')){SS.prem=b.dataset.prem;return rerenderStats(`[data-prem="${SS.prem}"]`)}
+  if(T.closest('[data-full]')){SS.full=!SS.full;return rerenderStats('[data-full]')}
+  if(T.closest('[data-back]')){SS.sel=null;PST.innerHTML=stats();PST.scrollTop=SS.y||0;return}
+  if(b=T.closest('[data-k]')){abreSub(()=>SS.scope=b.dataset.k);return}
+  if(b=T.closest('[data-p]')){abreSub(()=>SS.sel=+b.dataset.p);PST.querySelector('[data-back]').focus({preventScroll:true});return}
+  if(T.closest('#scope'))abrir('Temporada',`<div class="temps">${['all',...E.se.map((x,k)=>String(k)).reverse()].map(k=>`<button data-scope="${k}" aria-pressed="${SS.scope===k}"><span>${esc(scopeName(k))}</span>${SS.scope===k?'✓':''}</button>`).join('')}</div>`)});
+PST.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-p],tr[data-k]'))e.target.click()});
 PST.addEventListener('change',e=>{if(e.target.id==='only'){SS.only=e.target.checked;rerenderStats('#only')}});
-PST.addEventListener('input',e=>{if(e.target.id==='q'){SS.q=e.target.value;const pos=e.target.selectionStart;rerenderStats('#q');const q=PST.querySelector('#q');q.setSelectionRange(pos,pos)}});
 setTab(0);saluda();
 /* ---------- apariencia y avisos ---------- */
 const TEMAS=[['','Granate','#7a1530'],['cielo','Azul cielo','#62b5ea'],['amarillo','Amarillo pollo','#ffd200'],['verde','Verde','#1f8a4c'],['blanco','Blanco','#f2f2ef']];
@@ -824,7 +876,7 @@ $('#ajustes').addEventListener('click',()=>abrir('Apariencia',temaHTML()));
 $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-tema]');if(b){TEMA=b.dataset.tema;try{localStorage.setItem('tema',TEMA)}catch(x){}aplicaTema();$('#pbody').innerHTML=temaHTML();$('#pbody').querySelector(`[data-tema="${TEMA}"]`).focus()}
   const rj=e.target.closest('[data-rj]');if(rj){RJ=rj.dataset.rj==='all'?'all':+rj.dataset.rj;cerrar();PRS.innerHTML=resultados();return}
   const rq=e.target.closest('[data-re]');if(rq){RE=rq.dataset.re;cerrar();PRS.innerHTML=resultados();return}
-  const sc=e.target.closest('[data-scope]');if(sc){SS.scope=sc.dataset.scope;cerrar();PST.innerHTML=stats();$('#scope').focus();return}
+  const sc=e.target.closest('[data-scope]');if(sc){SS.scope=sc.dataset.scope;cerrar();PST.innerHTML=stats();$('#scope').focus({preventScroll:true});return}
   const g=e.target.closest('[data-goto]');if(g){cerrar();go(+g.dataset.goto)}});
 function avisos(){
   const L=[],nx=UPCOMING[0],dias=nx?Math.ceil((nx.d-Date.now())/864e5):0;
