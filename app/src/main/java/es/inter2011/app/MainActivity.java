@@ -9,6 +9,10 @@ import android.graphics.Color;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.SoundPool;
+import android.media.AudioFormat;
+import android.media.AudioTrack;
+import android.os.Handler;
+import android.os.Looper;
 import android.graphics.drawable.ColorDrawable;
 import android.content.SharedPreferences;
 import android.os.Build;
@@ -133,19 +137,41 @@ public class MainActivity extends AppCompatActivity {
     private boolean clicListo;
     private void prepararClic() {
         sonidos = new SoundPool.Builder().setMaxStreams(2).setAudioAttributes(new AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setUsage(AudioAttributes.USAGE_GAME)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
         sonidos.setOnLoadCompleteListener((sp, id, estado) -> clicListo = estado == 0);
         clicId = sonidos.load(this, R.raw.clic, 1);
     }
 
+    // Android apaga la salida de audio cuando no suena nada y el primer sonido se pierde (igual que en Finanzas):
+    // mientras dura la entrada se reproduce silencio para tenerla encendida.
+    private AudioTrack silencio;
+    private synchronized void despertarAudio() {
+        if (silencio != null) return;
+        try {
+            int hz = 44100, muestras = hz * 4;
+            AudioTrack tr = new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_GAME).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
+                .setAudioFormat(new AudioFormat.Builder().setSampleRate(hz).setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
+                .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(muestras * 2).build();
+            tr.write(new short[muestras], 0, muestras);
+            tr.play();
+            silencio = tr;
+            new Handler(Looper.getMainLooper()).postDelayed(() -> {
+                synchronized (MainActivity.this) { tr.release(); if (silencio == tr) silencio = null; }
+            }, 4200);
+        } catch (Exception e) { }
+    }
+
     private class Huella {
-        // Suena solo con el móvil en modo sonido (en silencio o vibración no hace nada).
+                @JavascriptInterface
+        public void preparar() { despertarAudio(); }
+        // Mismo clic y mismo volumen (el multimedia) que en Finanzas.
         @JavascriptInterface
         public void clic() {
-            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
-            if (am == null || am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return;
-            if (sonidos != null && clicListo) sonidos.play(clicId, 0.7f, 0.7f, 1, 0, 1f);
+            despertarAudio();
+            if (sonidos != null && clicListo) sonidos.play(clicId, 1f, 1f, 1, 0, 1f);
         }
         private boolean reintentado = false;
         @JavascriptInterface

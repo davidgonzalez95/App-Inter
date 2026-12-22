@@ -1097,7 +1097,7 @@ function verRuleta(foco){RV='rueda';RG++;
   abrir('Ruleta',!T.length?'<p class="sample">Añade antes a los jugadores en Convocatoria.</p>':`<div class="gn" role="tablist">${['c','p'].map(k=>`<button role="tab" aria-selected="${RM===k}" data-ru="modo" data-v="${k}">${RTIT[k]}</button>`).join('')}</div>
    <div class="rueda" data-ru="gira">${ruedaSVG(rueda)}<svg class="lengua" id="rleng" viewBox="0 0 22 32" aria-hidden="true"><path d="M2 5a9 5 0 0 1 18 0L11 30z"/></svg><div class="reje">${camiseta(R?dor(R.p):'?')}</div></div>
    <div class="rnom" id="rnom">${R?esc(R.p.name):L.length?'¿A quién le toca?':'Ya han salido todos'}</div>
-   <p class="rque" id="rque">${R?RQUE[RM]+':':L.length?`${L.length===T.length?'':'Quedan '}${L.length} ${convocados(RUL.k).length?(L.length===1?'convocado':'convocados'):(L.length===1?'jugador':'jugadores')} en la ruleta`:''}</p>
+   <p class="rque" id="rque">${R?RQUE[RM]+':':L.length?`${L.length===T.length?`${L.length} ${convocados(RUL.k).length?(L.length===1?'convocado':'convocados'):(L.length===1?'jugador':'jugadores')} en la ruleta`:`Quedan ${L.length} de ${T.length} · ${T.length-L.length===1?'ya ha salido 1':'ya han salido '+(T.length-L.length)}`}`:''}</p>
    <div class="rcinta"><div id="rcin">${R?`<p>${esc(R.t)}</p>`:''}</div></div>
    <span id="rvoz" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
    <button class="cta" id="rgo" data-ru="${L.length?'gira':'cero'}">${L.length?(hay?'Girar otra vez':'Girar'):'Volver a empezar'}</button>
@@ -1420,7 +1420,10 @@ function start(){if(started)return;started=true;
      si Android cambia luego las barras del sistema (al pedir la huella, por ejemplo), no se mueve nada */
   let h=innerHeight,w=innerWidth;const t0=performance.now();let quieto=t0;
   const estable=()=>{const n=performance.now();if(innerHeight!==h||innerWidth!==w){h=innerHeight;w=innerWidth;quieto=n}
-    if(n-quieto>=150||n-t0>800)sube();else requestAnimationFrame(estable)};
+    if(n-quieto>=150||n-t0>800)listoSubir();else requestAnimationFrame(estable)};
+  /* antes de subir: imagen ya decodificada y vídeo cargado, para que no se salten los primeros fotogramas de la subida */
+  let yaSube=false;const listoSubir=()=>{const go=()=>{if(yaSube)return;yaSube=true;requestAnimationFrame(()=>requestAnimationFrame(sube))};
+    Promise.all([s.decode?s.decode().catch(()=>{}):0,new Promise(r=>{if(v.readyState>=2)r();else{v.addEventListener('loadeddata',r,{once:true});v.addEventListener('error',r,{once:true})}})]).then(go);setTimeout(go,1200)};
   requestAnimationFrame(estable);
   function sube(){
     const r=st.getBoundingClientRect();
@@ -1428,7 +1431,7 @@ function start(){if(started)return;started=true;
     const dy=innerHeight-(r.top+s.offsetTop)+8;
     s.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:reduce?1:750,delay:reduce?0:100,easing:'cubic-bezier(.2,.9,.3,1)',fill:'both'}).finished.then(()=>{subio=true;fin()})}}
 /* tras la huella: el vídeo sigue desde donde se quedó y sustituye al escudo fijo en cuanto pinta un fotograma nuevo */
-function muestraVideo(){state='enter';const s=$('#sube');
+function muestraVideo(){state='enter';try{NAT&&NAT.preparar&&NAT.preparar()}catch(e){}const s=$('#sube');
   if(v.classList.contains('sinvideo')||v.readyState<2){enterApp(false);return}
   /* el primer fotograma del vídeo es idéntico al escudo fijo: se enseña encima y luego se quita la imagen */
   v.currentTime=0;v.classList.add('vis');
