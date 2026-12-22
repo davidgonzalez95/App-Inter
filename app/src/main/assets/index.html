@@ -1241,6 +1241,8 @@ function watch(){
 let started=false;
 /* el escudo sube desde abajo de la pantalla; el vídeo avanza oculto hasta WAIT (sin saltos de tiempo) */
 function start(){if(started)return;started=true;
+  /* la entrada se queda con el alto que tenía al empezar: si Android cambia las barras del sistema (p. ej. al pedir la huella), el escudo no se mueve */
+  intro.style.bottom='auto';intro.style.height=innerHeight+'px';
   const s=$('#sube'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let subio=false,listo=false;
   const fin=()=>{if(!subio||!listo||state!=='intro')return;if(v.classList.contains('sinvideo')){waitNow();return}v.classList.add('vis');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{s.remove();waitNow()},80)))};
   /* sale desde debajo del borde inferior de la pantalla, sea cual sea el tema o el tamaño */
