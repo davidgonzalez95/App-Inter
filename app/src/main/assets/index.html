@@ -177,7 +177,7 @@ td.pts{font-weight:700}
 .clock{margin-left:auto;font:700 22px/1 "Barlow Condensed",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 .score{font-size:64px!important;white-space:nowrap}.score i{font-style:normal;opacity:.5;margin:0 6px}
 #ctrl{margin-top:12px}
-.cta{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--gr);font-weight:700;font-size:16px;cursor:pointer}
+.cta{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--gr);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
 .cta.rv{background:#3a1620}.cta.alt{background:var(--ye);color:#141414}
 .gbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .gbtn.sm{margin-top:8px}.gbtn.sm button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:none;font-weight:600;cursor:pointer}
@@ -287,7 +287,14 @@ button.row{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .tr-eq{cursor:pointer}.tr-eq td:nth-child(2){padding-right:6px}
 
 .tr-det td{padding:0 4px 10px!important;background:rgba(0,0,0,.18)}
-.who-am textarea{width:100%;margin:8px 0 10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 12px;font:15px/1.4 Inter,sans-serif}
+.cam{position:relative;flex:none;width:48px;height:44px;display:grid;place-items:center}.cam svg{position:absolute;inset:0;width:100%;height:100%;fill:color-mix(in srgb,var(--ink) 14%,transparent)}.cam b{position:relative;font:800 19px/1 "Barlow Condensed",sans-serif;padding-top:4px}
+.yn [data-a=si][aria-pressed=true]{color:#fff}
+.plist{margin-top:10px}.plist button{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:6px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer}.plist button:last-child{border-bottom:0}
+.plist button>b{flex:1;min-width:0;font:600 16px Inter,sans-serif;overflow-wrap:anywhere}.chev{width:20px;height:20px;flex:none;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.fcam{display:flex;justify-content:center;margin:2px 0 14px}.fcam .cam{width:104px;height:95px}.fcam .cam svg{fill:var(--gr)}.fcam .cam b{color:#fff;font-size:42px;padding-top:8px}
+.fcol{display:grid;grid-template-columns:92px 1fr;gap:12px}.fcol label{font:600 13px Inter,sans-serif;color:var(--mute);min-width:0}.fcol input{display:block;width:100%;margin-top:6px;min-height:50px;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);background:var(--bg);color:var(--ink);padding:0 12px;font:600 17px Inter,sans-serif}#fdor{text-align:center}
+.fcol input:focus-visible,.plist button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.favi{min-height:20px;margin:8px 0 10px;font-size:14px;color:var(--ink)}.favi.mal{color:var(--rd);font-weight:600}.ghost.quita{color:var(--rd);font-weight:600}
 .hq{display:grid;gap:2px;padding-top:6px}
 .hqr{display:grid;grid-template-columns:34px 1fr auto;align-items:center;gap:8px;min-height:34px;font-size:14px;text-align:left}
 .hj{color:var(--mute);font-weight:700}.hv{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -573,30 +580,47 @@ function resultados(){
   <div class="scope"><span>Equipo</span><button class="selb" id="fe" aria-haspopup="dialog"><span class="selt">${RE==='all'?'Todos':escu(RE)+esc(RE)}</span>${flecha}</button></div></div>
   <div id="lres">${listaRes()}</div>
 `}
-const formPlan=v=>`<form id="fplan"><span class="sample">Un jugador por línea, con el dorsal delante. Se guarda en este móvil${CODIGO?' y les sale a todos los del equipo':''}.</span>
-  <textarea id="plan" rows="8" aria-label="Plantilla: dorsal y nombre, un jugador por línea" placeholder="1 Nombre&#10;2 Nombre&#10;3 Nombre">${esc(v)}</textarea><button class="cta">Guardar plantilla</button></form>`;
-/* "10 Nombre", "10. Nombre" o "Nombre 10". Quien ya estaba conserva su id y, con él, sus respuestas */
-function leePlan(t){
-  const vis=new Set(),L=[];
-  t.split(/\n|,/).forEach(l=>{l=l.replace(/[\u2060\u200b]/g,'').replace(/\(.*?\)/g,'').replace(/^\s*[-•*]\s*/,'').trim();
-    const m=l.match(/^(?:n\.?º\s*)?(\d{1,2})\s*[.):-]?\s+(.+)$/i)||(x=>x&&[0,x[2],x[1]])(l.match(/^(.+?)\s+(\d{1,2})$/));
-    let n=(m?m[2]:l).trim(),k=n.toLowerCase();if(!n||n.length>29||/^\d+$/.test(n)||vis.has(k))return;vis.add(k);
-    L.push({n:n.charAt(0).toUpperCase()+n.slice(1),k,d:m?+m[1]:null})});
-  const ids=new Set();L.forEach(p=>{const y=ALL.find(a=>a.name.toLowerCase()===p.k);if(y){p.id=y.n;ids.add(y.n)}});
-  /* ids de antiguos jugadores: no se reutilizan, para no heredar sus respuestas */
-  ALL.forEach(a=>ids.add(a.n));Object.values(ASIS).forEach(r=>Object.keys(r).forEach(n=>r[n]&&ids.add(+n)));
-  L.forEach(p=>{if(p.id)return;let i=p.d;if(!i||ids.has(i)){i=100;while(ids.has(i))i++}p.id=i;ids.add(i)});
-  return L.map(p=>[p.id,p.n,p.d])}
-function guardaPlan(t){const l=normP(leePlan(t));if(!l.length)return false;
+/* ---------- panel de plantilla: lista y ficha de cada jugador ---------- */
+const camiseta=t=>`<span class="cam"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M16 3 4 9l4 11 5-2v23h22V18l5 2 4-11-12-6c-2 5-14 5-16 0z"/></svg><b>${t}</b></span>`;
+let FICHA=null; /* null: lista · 0: jugador nuevo · id: ese jugador */
+function verPlantilla(foco){FICHA=null;
+  abrir('Plantilla',`<p class="sample">${ALL.length} ${ALL.length===1?'jugador':'jugadores'}. Toca uno para cambiar su dorsal o su nombre, o para quitarlo.</p>
+   <button class="cta" data-fj="0">Añadir jugador</button>
+   <div class="plist">${ALL.map(p=>`<button data-fj="${p.n}" aria-label="Editar a ${esc(p.name)}${p.d!=null?', dorsal '+p.d:''}">${camiseta(p.d??'–')}<b>${esc(p.name)}</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`).join('')}</div>`);
+  const b=foco!=null&&$(`#pbody [data-fj="${foco}"]`);if(b){b.focus();b.scrollIntoView({block:'nearest'})}}
+function verFicha(id){const p=ALL.find(x=>x.n===id);FICHA=p?id:0;
+  abrir(p?'Editar jugador':'Añadir jugador',`<form id="ficha" novalidate>
+   <div class="fcam">${camiseta(p?.d??'–')}</div>
+   <div class="fcol"><label>Dorsal<input id="fdor" inputmode="numeric" maxlength="2" autocomplete="off" value="${p?.d??''}" aria-describedby="favi"></label>
+   <label>Nombre<input id="fnom" maxlength="29" autocomplete="off" autocapitalize="words" value="${p?esc(p.name):''}" aria-describedby="favi"></label></div>
+   <p class="favi" id="favi" role="status"></p>
+   <button class="cta" id="fok">${p?'Guardar cambios':'Añadir a la plantilla'}</button>
+   ${p&&ALL.length>1?'<button type="button" class="ghost quita" data-quita>Quitar de la plantilla</button>':''}
+   <button type="button" class="ghost" data-volver>Volver a la plantilla</button></form>`);
+  if(!p)$('#fdor').focus()}
+/* id para un jugador nuevo: nunca el de otro, ni el de uno antiguo con respuestas o goles apuntados */
+function idNuevo(d){const u=new Set(ALL.map(a=>a.n));Object.values(ASIS).forEach(r=>Object.keys(r).forEach(n=>r[n]&&u.add(+n)));
+  ((LIVE&&LIVE.ev)||[]).forEach(e=>[e.n,e.a,e.as].forEach(n=>n&&u.add(+n)));
+  if(d&&!u.has(d))return d;let i=100;while(u.has(i))i++;return i}
+function guardaPlan(l){l=normP(l);if(!l.length)return;
   if(FB)FB.put('plantilla',l);else if(db)db.doc('plantilla/lista').set({l:l.map(x=>({n:x[0],name:x[1],d:x[2]??null}))}).catch(()=>{});
-  if(document.activeElement)document.activeElement.blur();
   if(ME_N&&!l.some(x=>x[0]===ME_N)){ME_N=0;try{localStorage.setItem('yo',0)}catch(e){}}
-  setPlantilla(l);return true}
+  setPlantilla(l)}
+const listaP=()=>ALL.map(p=>[p.n,p.name,p.d]);
+function avisoFicha(){const v=$('#fdor').value,o=v!==''&&ALL.find(p=>p.n!==FICHA&&p.d===+v);
+  $('.fcam b').textContent=v===''?'–':+v;$('#favi').className='favi';
+  $('#favi').textContent=o?`El ${+v} ya lo lleva ${o.name}.`:'';
+  $('#fok').textContent=o?'Guardar con el dorsal repetido':FICHA?'Guardar cambios':'Añadir a la plantilla'}
+function guardaFicha(){
+  const v=$('#fdor').value,d=v===''?null:+v;let n=$('#fnom').value.replace(/[\u2060\u200b]/g,'').replace(/\s+/g,' ').trim();
+  const mal=(t,c)=>{$('#favi').textContent=t;$('#favi').className='favi mal';$(c).focus()};
+  if(!n)return mal('Escribe el nombre del jugador.','#fnom');
+  n=n.charAt(0).toUpperCase()+n.slice(1);
+  if(ALL.some(p=>p.n!==FICHA&&p.name.toLowerCase()===n.toLowerCase()))return mal(`Ya hay un jugador que se llama ${n}.`,'#fnom');
+  const id=FICHA||idNuevo(d),l=listaP().filter(x=>x[0]!==id);l.push([id,n,d]);guardaPlan(l);verPlantilla(id)}
 function paintAsis(){
   const yo=$('#yo');
-  const escribiendo=document.activeElement&&document.activeElement.id==='plan';
-  if(yo&&!ALL.length&&escribiendo){}
-  else if(yo&&!ALL.length)yo.innerHTML=`<div class="card who-am"><b>Añade la plantilla</b>${formPlan('')}</div>`
+  if(yo&&!ALL.length)yo.innerHTML=`<div class="card who-am"><b>Añade la plantilla</b><span class="sample">Añade a los jugadores con su dorsal.</span><button class="cta" data-editplan>Añadir jugadores</button></div>`
   else if(yo&&!CODIGO&&!db)yo.innerHTML=''; /* sin compartir, basta con la lista de abajo */
   else if(yo){const me=ALL.find(p=>p.n===ME_N);
     yo.innerHTML=!me?`<div class="card who-am"><b>¿Quién eres?</b><span class="sample">Elige tu nombre una vez y luego marcas a qué partidos vas.</span>
@@ -911,8 +935,14 @@ function histEq(n){
 function toggleEq(tr){const n=tr.dataset.eq,i=TABLE.findIndex(x=>x[0]===n),x=TABLE[i];
   abrir('',`<div style="display:flex;justify-content:center;margin:-4px 0 8px">${escu(n,'xl')}</div><h3 class="eq-nom">${esc(n)}</h3><p class="sample" style="margin-top:0;text-align:center">${i+1}º · ${x[2]} puntos · ${x[5]}G ${x[6]}E ${x[7]}P · goles ${x[3]}-${x[4]}</p>${histEq(n)}`,n)}
 P[0].addEventListener('keydown',e=>{const tr=e.target.closest('.tr-eq');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleEq(tr)}});
-pager.addEventListener('submit',e=>{if(e.target.id==='fplan'){e.preventDefault();guardaPlan($('#plan').value)}});
-$('#pbody').addEventListener('submit',e=>{if(e.target.id==='fplan'){e.preventDefault();if(guardaPlan(e.target.querySelector('textarea').value))$('#pclose').click()}});
+$('#pbody').addEventListener('submit',e=>{if(e.target.id==='ficha'){e.preventDefault();guardaFicha()}});
+$('#pbody').addEventListener('input',e=>{if(e.target.id==='fdor')e.target.value=e.target.value.replace(/\D/g,'');if(e.target.closest('#ficha'))avisoFicha()});
+$('#pbody').addEventListener('click',e=>{let b;
+  if(b=e.target.closest('[data-fj]'))return verFicha(+b.dataset.fj);
+  if(e.target.closest('[data-volver]'))return verPlantilla(FICHA);
+  if(b=e.target.closest('[data-quita]')){const p=ALL.find(x=>x.n===FICHA);if(!p)return verPlantilla();
+    if(!b.dataset.seguro){b.dataset.seguro=1;b.textContent=`Toca otra vez para quitar a ${p.name}`;return}
+    guardaPlan(listaP().filter(x=>x[0]!==p.n));verPlantilla()}});
 PRS.addEventListener('click',e=>{
   if(e.target.closest('#fj'))abrir('Jornada',`<div class="temps">${['all',...JORS().reverse()].map(k=>`<button data-rj="${k}" aria-pressed="${RJ===k}"><span>${k==='all'?'Todas':'Jornada '+k}</span>${RJ===k?'✓':''}</button>`).join('')}</div>`);
   if(e.target.closest('#fe'))abrir('Equipo',`<div class="temps">${['all',...TABLE.map(x=>x[0])].map(k=>`<button data-re="${esc(k)}" aria-pressed="${RE===k}"><span class="selt">${k==='all'?'Todos':escu(k)+esc(k)}</span>${RE===k?'✓':''}</button>`).join('')}</div>`)});
@@ -920,7 +950,7 @@ P[0].addEventListener('click',e=>{const tq=e.target.closest('.tr-eq');if(tq){tog
 });
 pager.addEventListener('click',e=>{let b;
   if(b=e.target.closest('[data-me]')){ME_N=+b.dataset.me;try{localStorage.setItem('yo',ME_N)}catch(x){}saluda();paintAsis();return}
-  if(e.target.closest('[data-editplan]')){abrir('Plantilla',`<div class="who-am">${formPlan(ALL.map(p=>(p.d!=null?p.d+' ':'')+p.name).join('\n'))}</div>`);return}
+  if(e.target.closest('[data-editplan]')){verPlantilla();return}
   if(b=e.target.closest('[data-m]')){const antes=MSEL;MSEL=b.dataset.m;paintAsis();P[1].scrollTop=0;const f=P[1].querySelector(MSEL?'.cvb':`[data-m="${antes}"]`);if(f)f.focus({preventScroll:true});return}
   if(e.target.closest('[data-mas]')){TODOS=true;paintAsis();return}
   if(b=e.target.closest('[data-ap]')){const k=b.dataset.ap;setHora(k,(HORAS[k]||{}).ap?null:{ap:1});return}
@@ -973,11 +1003,13 @@ const pbox=panel.querySelector('.pbox');
 function abrir(tit,html,etq){const ya=!panel.hidden;if(tit)pbox.setAttribute('aria-labelledby','ptitle'),pbox.removeAttribute('aria-label');else pbox.removeAttribute('aria-labelledby'),pbox.setAttribute('aria-label',etq||'');lastFocus=ya?lastFocus:document.activeElement;$('#ptitle').textContent=tit;$('#pbody').innerHTML=html;pbox.style.transform='';pbox.scrollTop=0;panel.hidden=false;
   if(!ya)try{history.pushState({panel:1},'')}catch(e){}$('#pclose').focus()}
 /* cerrar: deslizando hacia abajo; si se abrió con una entrada en el historial, se quita (botón atrás del móvil) */
-function cerrar(desdeAtras){if(panel.hidden)return;
+function cerrar(desdeAtras){if(panel.hidden)return;FICHA=null;
   const fin=()=>{panel.hidden=true;pbox.style.transform='';pbox.style.transition='';if(lastFocus&&document.contains(lastFocus))lastFocus.focus()};
   pbox.style.transition='transform .22s ease-in';pbox.style.transform='translateY(100%)';setTimeout(fin,220);
   if(!desdeAtras&&history.state&&history.state.panel)try{history.back()}catch(e){}}
-addEventListener('popstate',()=>{if(!panel.hidden)cerrar(true)});
+addEventListener('popstate',()=>{if(panel.hidden)return;
+  if(FICHA!=null){try{history.pushState({panel:1},'')}catch(e){}verPlantilla(FICHA);return} /* de la ficha se vuelve a la lista */
+  cerrar(true)});
 {let y0=null,dy=0,t0=0;
   pbox.addEventListener('touchstart',e=>{if(pbox.scrollTop>0){y0=null;return}y0=e.touches[0].clientY;dy=0;t0=Date.now();pbox.style.transition='none'},{passive:true});
   pbox.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=0){pbox.style.transform='';return}
