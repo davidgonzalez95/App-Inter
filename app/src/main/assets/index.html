@@ -892,7 +892,7 @@ $('#pclose').addEventListener('click',()=>cerrar());panel.addEventListener('clic
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)cerrar()});
 function temaHTML(){return `<div class="temas">${TEMAS.map(([k,n,c])=>`<button data-tema="${k}" aria-pressed="${k===TEMA}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>`}
 $('#ajustes').addEventListener('click',()=>abrir('Apariencia',temaHTML()));
-$('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-tema]');if(b){TEMA=b.dataset.tema;try{localStorage.setItem('tema',TEMA)}catch(x){}aplicaTema();$('#pbody').innerHTML=temaHTML();$('#pbody').querySelector(`[data-tema="${TEMA}"]`).focus()}
+$('#pbody').addEventListener('click',e=>{/* .temas: <html> también lleva data-tema */const b=e.target.closest('.temas [data-tema]');if(b){TEMA=b.dataset.tema;try{localStorage.setItem('tema',TEMA)}catch(x){}aplicaTema();$('#pbody').innerHTML=temaHTML();$('#pbody').querySelector(`[data-tema="${TEMA}"]`).focus()}
   const rj=e.target.closest('[data-rj]');if(rj){RJ=rj.dataset.rj==='all'?'all':+rj.dataset.rj;cerrar();PRS.innerHTML=resultados();return}
   const rq=e.target.closest('[data-re]');if(rq){RE=rq.dataset.re;cerrar();PRS.innerHTML=resultados();return}
   const sc=e.target.closest('[data-scope]');if(sc){SS.scope=sc.dataset.scope;cerrar();PST.innerHTML=stats();$('#scope').focus({preventScroll:true});return}
