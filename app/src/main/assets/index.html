@@ -227,10 +227,15 @@ button.row{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .mine-card{padding:14px}.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.mh small{display:block;color:var(--mute);font-size:12px}.mh b{font-size:18px}
 .mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .mrow .what b{font-size:15px}
-.conv{padding:12px 14px}.cres{display:flex;gap:16px;padding-bottom:10px;font-size:14px;color:var(--mute)}.cres b{font-size:18px;color:var(--ink)}.cres .si b{color:var(--gr)}.cres .nn b{color:var(--rd)}
-.conv .mrow{padding:6px 0}.cnom{flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere}
-.dorsal{flex:none;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font:700 19px 'Barlow Condensed',Inter,sans-serif;background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.dorsal.si{background:var(--gr);color:#141414}.dorsal.no{opacity:.5}
+.conv{padding:14px}.cres{display:flex;align-items:baseline;gap:6px;font-size:15px;font-weight:600}.cres b{font:800 30px/1 "Barlow Condensed",sans-serif}.cres i{margin-left:auto;font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}
+.cbar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin:8px 0 6px;background:color-mix(in srgb,var(--ink) 12%,transparent)}.cbar i{flex-basis:0;transition:flex .25s}.cbar .v-si{background:var(--gr)}.cbar .v-no{background:var(--rd)}
+.conv .mrow{padding:7px 0;gap:12px}.cbar+.mrow{border-top:0}
+.cnom{flex:1;min-width:0}.cnom b{display:block;font-size:16px;overflow-wrap:anywhere}.cnom small{font-size:12px;color:var(--mute)}
+.cami{position:relative;flex:none;width:48px;height:44px;display:grid;place-items:center}.cami svg{position:absolute;inset:0;fill:color-mix(in srgb,var(--ink) 14%,transparent);transition:fill .2s}.cami b{position:relative;font:800 19px/1 "Barlow Condensed",sans-serif;padding-top:4px}
+.v-si .cami svg{fill:var(--gr)}.v-si .cami b{color:#141414}.v-no .cami,.v-no .cnom{opacity:.55}
+.vx{display:flex;gap:8px;flex:none}.vx button{width:44px;height:44px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 28%,transparent);background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer;padding:0;transition:background .15s,transform .1s}.vx button:active{transform:scale(.9)}
+.vx svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.vx [data-a=si][aria-pressed=true]{background:var(--gr);border-color:var(--gr);color:#141414}.vx [data-a=no][aria-pressed=true]{background:var(--rd);border-color:var(--rd);color:#fff}.vx button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .mchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px;overscroll-behavior-x:contain}
 .mchips button{flex:none;display:grid;text-align:left;gap:1px;min-width:132px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
 .mchips button b{font-size:14px}.mchips button span{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}.mchips i{font-style:normal;font-size:12px;color:#57d17f;font-weight:600}
@@ -506,13 +511,16 @@ function paintAsis(){
       ${UPCOMING.slice(0,5).map(m=>{const k=mkey(m),a=(ASIS[k]||{})[ME_N]||'';return `<div class="mrow"><div class="what"><b>${m.h?'Inter – '+esc(m.r):esc(m.r)+' – Inter'}</b><span>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}))} · ${esc(hm(m.d))}</span></div>
        <div class="yn" role="group" aria-label="¿Vas a la jornada ${m.j}?"><button data-a="si" data-k="${k}" aria-pressed="${a==='si'}">Voy</button><button data-a="no" data-k="${k}" aria-pressed="${a==='no'}">No</button></div></div>`}).join('')}
       <button class="cta alt" data-all="si" style="margin-top:10px">Voy a todos</button></div>`}
-  document.querySelectorAll('[data-cnt]').forEach(el=>{const r=ASIS[el.dataset.cnt]||{};el.textContent=ALL.filter(p=>r[p.n]==='si').length+' van'});
+  document.querySelectorAll('[data-cnt]').forEach(el=>{const r=ASIS[el.dataset.cnt]||{};el.textContent=(n=>n+(n===1?' convocado':' convocados'))(ALL.filter(p=>r[p.n]==='si').length)});
   document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===MSEL)));
   const c=$('#conv');if(c){const r=ASIS[MSEL]||{},cu=v=>ALL.filter(p=>(r[p.n]||'')===v).length;
     c.innerHTML=!ALL.length?'<p class="sample">Cuando añadas la plantilla, aquí apuntas a cada jugador.</p>'
-     :`<div class="card conv"><div class="cres" aria-live="polite"><span class="si"><b>${cu('si')}</b> van</span><span class="nn"><b>${cu('no')}</b> no van</span><span><b>${cu('')}</b> sin decir</span></div>
-      ${ALL.map(p=>{const v=r[p.n]||'';return `<div class="mrow"><span class="dorsal${v?' '+v:''}">${dor(p)}</span><b class="cnom">${esc(p.name)}</b>
-       <div class="yn" role="group" aria-label="${esc(p.name)}"><button data-a="si" data-n="${p.n}" data-k="${MSEL}" aria-pressed="${v==='si'}">Va</button><button data-a="no" data-n="${p.n}" data-k="${MSEL}" aria-pressed="${v==='no'}">No va</button></div></div>`}).join('')}
+     :`<div class="card conv"><div class="cres" aria-live="polite"><b>${cu('si')}</b><span>${cu('si')===1?'convocado':'convocados'}</span><i>${cu('no')} ${cu('no')===1?'baja':'bajas'} · ${cu('')} por confirmar</i></div>
+      <div class="cbar" aria-hidden="true"><i class="v-si" style="flex:${cu('si')}"></i><i class="v-no" style="flex:${cu('no')}"></i><i style="flex:${cu('')}"></i></div>
+      ${ALL.map(p=>{const v=r[p.n]||'',b=(a,t,d)=>`<button data-a="${a}" data-n="${p.n}" data-k="${MSEL}" aria-pressed="${v===a}" aria-label="${t}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg></button>`;
+       return `<div class="mrow ${v&&'v-'+v}"><span class="cami"><svg viewBox="0 0 48 44" aria-hidden="true"><path d="M16 3 4 9l4 11 5-2v23h22V18l5 2 4-11-12-6c-2 5-14 5-16 0z"/></svg><b>${dor(p)}</b></span>
+       <div class="cnom"><b>${esc(p.name)}</b><small>${v==='si'?'Convocado':v==='no'?'Baja':'Por confirmar'}</small></div>
+       <div class="vx" role="group" aria-label="${esc(p.name)}">${b('si','Convocado','m5 12.5 4.5 4.5L19 7.5')}${b('no','Baja','M7 7l10 10M17 7 7 17')}</div></div>`}).join('')}
       <button class="ghost" data-editplan>Editar plantilla y dorsales</button></div>`}
   const s=$('#syncnote');if(s)s.textContent=online?'Las respuestas se comparten con todo el equipo.':'Lo que apuntes se guarda en este móvil.'}
 function setAsis(k,n,a){
@@ -536,7 +544,7 @@ function directo(){
   <div id="ev"></div>
   <h2>Convocatoria</h2>
   <div id="yo"></div>
-  <h3 class="sub">Quién va a cada partido</h3>
+  <h3 class="sub">Convocados por partido</h3>
   <div class="mchips" role="group" aria-label="Partido">${UPCOMING.slice(0,5).map(m=>`<button data-m="${mkey(m)}" aria-pressed="${mkey(m)===MSEL}"><b>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}))}</b><span>vs ${esc(m.r)}</span><i data-cnt="${mkey(m)}"></i></button>`).join('')}</div>
   <div id="conv"></div>
   <p class="sample" id="syncnote" style="margin-top:10px"></p>
