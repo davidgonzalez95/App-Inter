@@ -12,7 +12,7 @@ gol(){ echo "{\"t\":\"$1\",\"id\":\"$2\",\"dev\":\"$3\",\"at\":$(ms),\"m\":12,\"
 parte(){ local gl=$1 gv=$2; shift 2; local IFS=,; put partidos/$K "{\"k\":\"$K\",\"rival\":\"CD La Sierra\",\"estado\":\"1T\",\"gl\":$gl,\"gv\":$gv,\"nom\":{\"3\":\"Pablo\"},\"ev\":[{\"t\":\"p\",\"id\":\"ini\"},$*]}" >/dev/null; }
 K=2027-01-10
 adb root >/dev/null; sleep 3; adb wait-for-device
-adb shell settings put global auto_time 0; adb shell setprop persist.sys.timezone Europe/Madrid
+adb shell settings put global auto_time 0; adb shell cmd alarm set-timezone Europe/Madrid; sleep 1; adb shell date
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 [ "$1" -ge 33 ] && adb shell pm grant $P android.permission.POST_NOTIFICATIONS
 adb logcat -c
@@ -43,8 +43,10 @@ echo "== API $1: app cerrada, llega la hora del partido"
 adb shell input keyevent HOME; sleep 1; adb shell am kill $P; sleep 1; adb shell pidof $P && echo "(proceso vivo todavía)" || echo "ok   app cerrada"
 adb shell input keyevent SLEEP; adb shell dumpsys deviceidle force-idle >/dev/null
 adb shell "date -u 011016542027.30" ; adb shell am broadcast -a android.intent.action.TIME_SET >/dev/null
+dump(){ adb shell dumpsys alarm | grep -B1 -A6 "$P" | grep -E "origWhen|tag=|whenElapsed" | head -4; adb shell dumpsys alarm | grep -m1 nowRTC; adb logcat -d | grep -iE "inter2011" | grep -vE "chromium|WebView|cr_" | tail -25; }
+echo "(alarma pendiente)"; dump | head -5
 espera "se conecta solo" "CD La Sierra" 200
-adb shell date; parte 1 0 "$(gol gol z otro 1-0)"; espera "gol con la app sin abrir" "Pablo 12' · Inter 1-0"
+adb shell date; [ $MAL = 1 ] && dump; parte 1 0 "$(gol gol z otro 1-0)"; espera "gol con la app sin abrir" "Pablo 12' · Inter 1-0"
 echo "== API $1: el sistema mata la app durante el partido"
 PID=$(adb shell pidof $P); adb shell kill -9 $PID; sleep 1
 espera "vuelve solo" "Inter 1-0 CD La Sierra" 60; sleep 3
@@ -52,4 +54,5 @@ parte 1 1 "$(gol gol z otro 1-0)" "$(gol golr y otro 1-1)"; espera "gol después
 adb shell dumpsys activity services $P | grep -iE "foreground|types=" | head -5
 adb logcat -d | grep -E "AndroidRuntime|ForegroundService.*NotAllowed|$P.*Exception" | head -20
 adb logcat -d > "$O/logcat-$1.txt"
+for i in bloqueo avisos; do ffmpeg -v error -y -i "$O/$i-$1.png" -vf scale=440:-1 -q:v 7 "$O/$i.jpg" || python3 -c "import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGB');im.thumbnail((440,1000));im.save(sys.argv[2],quality=60)" "$O/$i-$1.png" "$O/$i.jpg"; echo "IMG $i $(base64 -w0 "$O/$i.jpg")"; done
 exit $MAL

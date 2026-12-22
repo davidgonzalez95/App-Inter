@@ -108,6 +108,7 @@ public class MainActivity extends AppCompatActivity {
         raiz.addView(arriba, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
         raiz.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().getDecorView(); // en Android 11 y 12, sin esto la línea siguiente cierra la app al abrirla
         new WindowInsetsControllerCompat(getWindow(), raiz).setAppearanceLightStatusBars(claro);
         new WindowInsetsControllerCompat(getWindow(), raiz).setAppearanceLightNavigationBars(claro);
         getWindow().setNavigationBarColor(fondo);
