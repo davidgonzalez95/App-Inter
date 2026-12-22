@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Sin el icono por defecto de Android al abrir: solo el fondo, y luego la animación del escudo -->
+    <!-- Sin el icono por defecto de Android al abrir: solo el color del tema, y luego la animación del escudo -->
     <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
         <item name="android:windowBackground">@color/bg</item>
         <item name="android:statusBarColor">@color/bg</item>
@@ -8,5 +8,29 @@
         <item name="android:windowSplashScreenBackground">@color/bg</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/vacio</item>
         <item name="android:windowSplashScreenAnimationDuration">0</item>
+    </style>
+    <style name="Splash.Cielo" parent="AppTheme">
+        <item name="android:windowBackground">@color/bg_cielo</item>
+        <item name="android:statusBarColor">@color/bg_cielo</item>
+        <item name="android:navigationBarColor">@color/bg_cielo</item>
+        <item name="android:windowSplashScreenBackground">@color/bg_cielo</item>
+    </style>
+    <style name="Splash.Amarillo" parent="AppTheme">
+        <item name="android:windowBackground">@color/bg_amarillo</item>
+        <item name="android:statusBarColor">@color/bg_amarillo</item>
+        <item name="android:navigationBarColor">@color/bg_amarillo</item>
+        <item name="android:windowSplashScreenBackground">@color/bg_amarillo</item>
+    </style>
+    <style name="Splash.Verde" parent="AppTheme">
+        <item name="android:windowBackground">@color/bg_verde</item>
+        <item name="android:statusBarColor">@color/bg_verde</item>
+        <item name="android:navigationBarColor">@color/bg_verde</item>
+        <item name="android:windowSplashScreenBackground">@color/bg_verde</item>
+    </style>
+    <style name="Splash.Blanco" parent="AppTheme">
+        <item name="android:windowBackground">@color/bg_blanco</item>
+        <item name="android:statusBarColor">@color/bg_blanco</item>
+        <item name="android:navigationBarColor">@color/bg_blanco</item>
+        <item name="android:windowSplashScreenBackground">@color/bg_blanco</item>
     </style>
 </resources>

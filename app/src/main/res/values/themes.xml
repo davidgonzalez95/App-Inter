@@ -5,5 +5,13 @@
         <item name="android:statusBarColor">@color/bg</item>
         <item name="android:navigationBarColor">@color/bg</item>
     </style>
-    <color name="bg">#14050A</color>
+    <style name="Splash.Cielo" parent="AppTheme" />
+    <style name="Splash.Amarillo" parent="AppTheme" />
+    <style name="Splash.Verde" parent="AppTheme" />
+    <style name="Splash.Blanco" parent="AppTheme" />
+    <color name="bg">#4c0a17</color>
+    <color name="bg_cielo">#19487f</color>
+    <color name="bg_amarillo">#fcce00</color>
+    <color name="bg_verde">#175b32</color>
+    <color name="bg_blanco">#FFFFFF</color>
 </resources>

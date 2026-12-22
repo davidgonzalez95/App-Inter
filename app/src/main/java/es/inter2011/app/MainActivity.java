@@ -6,6 +6,8 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.content.SharedPreferences;
 import android.os.Build;
 import androidx.core.app.NotificationCompat;
 import androidx.core.app.NotificationManagerCompat;
@@ -40,16 +42,35 @@ public class MainActivity extends AppCompatActivity {
     private WebView web;
     // Franja detrás de la barra de estado: cambia de color con la apariencia elegida en la web.
     private View arriba;
+    // Color liso de la entrada de cada tema: se usa desde el primer instante para que no salga otro color antes de la animación.
+    static int fondoTema(String k) {
+        if ("cielo".equals(k)) return 0xFF19487f;
+        if ("amarillo".equals(k)) return 0xFFfcce00;
+        if ("verde".equals(k)) return 0xFF175b32;
+        if ("blanco".equals(k)) return 0xFFFFFFFF;
+        return 0xFF4c0a17;
+    }
+    static int splashTema(String k) {
+        if ("cielo".equals(k)) return R.style.Splash_Cielo;
+        if ("amarillo".equals(k)) return R.style.Splash_Amarillo;
+        if ("verde".equals(k)) return R.style.Splash_Verde;
+        if ("blanco".equals(k)) return R.style.Splash_Blanco;
+        return R.style.AppTheme;
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        final String tema = getSharedPreferences("inter", MODE_PRIVATE).getString("tema", "");
+        final int fondo = fondoTema(tema);
+        final boolean claro = "amarillo".equals(tema) || "blanco".equals(tema);
+        getWindow().setBackgroundDrawable(new ColorDrawable(fondo));
         prepararAvisos();
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .build();
         web = new WebView(this);
-        web.setBackgroundColor(0xFF14050A);
+        web.setBackgroundColor(fondo);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -75,13 +96,15 @@ public class MainActivity extends AppCompatActivity {
         });
         // La app no se mete debajo de la barra de estado ni de la de navegación.
         final FrameLayout raiz = new FrameLayout(this);
-        raiz.setBackgroundColor(0xFF0E0306);
+        raiz.setBackgroundColor(fondo);
         arriba = new View(this);
-        arriba.setBackgroundColor(0xFF14050A);
+        arriba.setBackgroundColor(fondo);
         raiz.addView(arriba, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
         raiz.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
-        new WindowInsetsControllerCompat(getWindow(), raiz).setAppearanceLightStatusBars(false);
+        new WindowInsetsControllerCompat(getWindow(), raiz).setAppearanceLightStatusBars(claro);
+        new WindowInsetsControllerCompat(getWindow(), raiz).setAppearanceLightNavigationBars(claro);
+        getWindow().setNavigationBarColor(fondo);
         ViewCompat.setOnApplyWindowInsetsListener(raiz, (v, ins) -> {
             Insets b = ins.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) web.getLayoutParams();
@@ -149,6 +172,21 @@ public class MainActivity extends AppCompatActivity {
                     .setAutoCancel(true)
                     .setContentIntent(pi);
             NotificationManagerCompat.from(MainActivity.this).notify(idAviso++, b.build());
+        }
+
+        // La web avisa del tema elegido: se guarda para pintar con su color la próxima apertura (también la pantalla de arranque de Android 13+).
+        @JavascriptInterface
+        public void tema(String k) {
+            final String key = k == null ? "" : k;
+            getSharedPreferences("inter", MODE_PRIVATE).edit().putString("tema", key).apply();
+            runOnUiThread(() -> {
+                int c = fondoTema(key);
+                getWindow().setBackgroundDrawable(new ColorDrawable(c));
+                getWindow().setNavigationBarColor(c);
+                if (Build.VERSION.SDK_INT >= 33) {
+                    try { getSplashScreen().setSplashScreenTheme(splashTema(key)); } catch (Exception e) { }
+                }
+            });
         }
 
         // La web avisa del color de su cabecera para pintar igual la barra de estado.

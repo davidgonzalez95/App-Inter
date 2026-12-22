@@ -37,8 +37,8 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:
 .fin-huella.on{opacity:1;pointer-events:auto}
 .fin-huella button{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;border:0;border-radius:14px;background:#ffffff1f;color:#fff;font:700 16px/1 system-ui,sans-serif;cursor:pointer}
 .fin-huella p{color:#ffffffb3;font:13px/1.35 system-ui,sans-serif;margin:0;padding:0 24px;text-align:center}
-:root[data-tema=blanco] .fin-huella button,:root[data-tema=amarillo] .fin-huella button,:root[data-tema=cielo] .fin-huella button{background:#0000000f;color:#141414}
-:root[data-tema=blanco] .fin-huella p,:root[data-tema=amarillo] .fin-huella p,:root[data-tema=cielo] .fin-huella p{color:#141414b3}
+:root[data-tema=blanco] .fin-huella button,:root[data-tema=amarillo] .fin-huella button{background:#0000000f;color:#141414}
+:root[data-tema=blanco] .fin-huella p,:root[data-tema=amarillo] .fin-huella p{color:#141414b3}
 .fp{position:absolute;left:50%;top:86.5%;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border:0;padding:0;background:rgba(0,0,0,.35);border-radius:50%;cursor:pointer;opacity:0;transition:opacity .35s;touch-action:none}
 .fp.on{opacity:1}
 .fp svg{width:100%;height:100%;display:block;overflow:visible}
@@ -386,6 +386,9 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 .gv{display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;border-top:1px solid var(--line);font-size:14px;color:var(--mute);cursor:pointer}
 .gn button:focus-visible,.gr button:focus-visible,.gv:focus-visible,.gj tr:focus-visible{outline:2px solid var(--rad);outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* entrada: un color liso por tema hasta los bordes (el vídeo tiene el mismo color de fondo) */
+#intro{background:#4c0a17!important}:root[data-tema=cielo] #intro{background:#19487f!important}:root[data-tema=amarillo] #intro{background:#fcce00!important}:root[data-tema=verde] #intro{background:#175b32!important}:root[data-tema=blanco] #intro{background:#fff!important}
+#intro::before,#intro::after{display:none!important}.stage{background:none!important}
 </style>
 </head>
 <body>
@@ -901,7 +904,7 @@ setTab(0);saluda();
 /* ---------- apariencia y avisos ---------- */
 const TEMAS=[['','Granate','#7a1530'],['cielo','Azul','#62b5ea'],['amarillo','Amarillo','#ffd200'],['verde','Verde','#1f8a4c'],['blanco','Blanco','#f2f2ef']];
 let TEMA='';try{TEMA=localStorage.getItem('tema')||''}catch(e){}
-function aplicaTema(){if(TEMA)document.documentElement.dataset.tema=TEMA;else delete document.documentElement.dataset.tema;
+function aplicaTema(){try{window.HuellaNativa&&HuellaNativa.tema&&HuellaNativa.tema(TEMA||'')}catch(e){}if(TEMA)document.documentElement.dataset.tema=TEMA;else delete document.documentElement.dataset.tema;
   try{window.HuellaNativa&&HuellaNativa.color&&HuellaNativa.color(getComputedStyle(document.documentElement).getPropertyValue('--bu').trim().replace(/^#(.)(.)(.)$/,'#$1$1$2$2$3$3'),TEMA==='amarillo'||TEMA==='blanco'||TEMA==='cielo')}catch(e){}}
 aplicaTema();
 const panel=$('#panel');let lastFocus=null;
@@ -997,7 +1000,7 @@ function conectaFB(){
 
 const v=$('#v'),fp=$('#fp'),hint=$('#hint'),intro=$('#intro'),prog=$('#prog');
 $('#replay').addEventListener('click',()=>location.reload());
-const C=2*Math.PI*47,HOLD=700,WAIT=1.0;
+const C=2*Math.PI*47,HOLD=700,WAIT=1.0,FIN=3.55;
 prog.style.strokeDasharray=C;prog.style.strokeDashoffset=C;
 let state='intro',t0=0,raf=0;
 const setP=p=>prog.style.strokeDashoffset=C*(1-p);
@@ -1006,7 +1009,7 @@ const hl=$('#hlogo');
 function enterApp(natural){
   if(state==='done')return;state='done';v.pause();
   const st=document.querySelector('.stage').getBoundingClientRect();
-  const sz=st.width*0.62,x0=st.left+(st.width-sz)/2,y0=st.top+(st.height-sz)/2;
+  const sz=st.width*0.67,x0=st.left+(st.width-sz)/2,y0=st.top+st.height*0.34-sz/2;
   Object.assign(fly.style,{left:x0+'px',top:y0+'px',width:sz+'px',height:sz+'px'});
   hl.style.visibility='hidden';
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1020,7 +1023,7 @@ function enterApp(natural){
 }
 /* En la APK: lector de huella real del móvil (BiometricPrompt), como en la app de Finanzas */
 const NAT=window.HuellaNativa||null;
-try{const F={'':'#370812',cielo:'#10365b',amarillo:'#dcac00',verde:'#113d22',blanco:'#ffffff'},k=localStorage.getItem('tema')||'';NAT&&NAT.color&&NAT.color(F[k]||F[''],k==='amarillo'||k==='blanco')}catch(e){}
+try{const F={'':'#4c0a17',cielo:'#19487f',amarillo:'#fcce00',verde:'#175b32',blanco:'#ffffff'},k=localStorage.getItem('tema')||'';NAT&&NAT.color&&NAT.color(F[k]||F[''],k==='amarillo'||k==='blanco');NAT&&NAT.tema&&NAT.tema(k)}catch(e){}
 function goEnter(){finh.classList.remove('on');fp.classList.remove('on');hint.classList.remove('on');state='enter';v.play().catch(()=>enterApp(false))}
 const finh=document.getElementById('finh'),finm=document.getElementById('finm');
 document.getElementById('finb').addEventListener('click',e=>{e.stopPropagation();if(state==='wait')pedirHuella()});
@@ -1035,7 +1038,8 @@ function waitNow(){v.pause();
   state='wait';fp.classList.add('on');hint.classList.add('on')}
 if(NAT){let fuera=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')fuera=Date.now();else if(fuera&&Date.now()-fuera>120000)location.reload()})}
 function watch(){
-  if(state==='enter'&&(v.ended||v.currentTime>=v.duration-0.06))enterApp(true);
+  /* el vídeo baja el escudo al centro a partir de FIN: se corta antes y vuela al logo desde donde está */
+  if(state==='enter'&&(v.ended||v.currentTime>=FIN))enterApp(true);
   if(state!=='done')requestAnimationFrame(watch)}
 let started=false;
 /* el escudo sube desde abajo de la pantalla; el vídeo avanza oculto hasta WAIT (sin saltos de tiempo) */
@@ -1044,7 +1048,7 @@ function start(){if(started)return;started=true;
   const fin=()=>{if(!subio||!listo||state!=='intro')return;if(v.classList.contains('sinvideo')){waitNow();return}v.classList.add('vis');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{s.remove();waitNow()},80)))};
   /* sale desde debajo del borde inferior de la pantalla, sea cual sea el tema o el tamaño */
   const dy=innerHeight-(s.parentElement.getBoundingClientRect().top+s.offsetTop)+8;
-  s.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:reduce?1:750,delay:reduce?0:250,easing:'cubic-bezier(.2,.9,.3,1.08)',fill:'both'}).finished.then(()=>{subio=true;fin()});
+  s.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:reduce?1:750,delay:reduce?0:250,easing:'cubic-bezier(.2,.9,.3,1)',fill:'both'}).finished.then(()=>{subio=true;fin()});
   const espera=()=>{if(v.currentTime>=WAIT||v.ended){v.pause();listo=true;fin()}else requestAnimationFrame(espera)};
   v.play().then(espera).catch(()=>{listo=true;v.classList.add('sinvideo');fin()})}
 function down(e){if(state!=='wait')return;e.preventDefault();if(NAT){pedirHuella();return}state='hold';t0=performance.now();loop()}
@@ -1061,6 +1065,9 @@ fp.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')up()});
 fp.addEventListener('contextmenu',e=>e.preventDefault());
 if(/[?&]test/.test(location.search))$('#skip').hidden=false;
 $('#skip').addEventListener('click',()=>enterApp(false));
+/* el fondo liso de la entrada toma el color exacto con que el móvil pinta el vídeo, para que no se vea el borde del vídeo */
+function igualaFondo(){try{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,24,24,0,0,1,1);const d=x.getImageData(0,0,1,1).data;if(d[3])intro.style.setProperty('background',`rgb(${d[0]},${d[1]},${d[2]})`,'important')}catch(e){}}
+v.addEventListener('loadeddata',igualaFondo);v.addEventListener('playing',()=>setTimeout(igualaFondo,50),{once:true});
 /* empieza en cuanto está la imagen del escudo; el vídeo se prepara a la vez sin retrasar la subida */
 const arranca=()=>requestAnimationFrame(start);
 if($('#sube').complete)arranca();else $('#sube').addEventListener('load',arranca,{once:true});
