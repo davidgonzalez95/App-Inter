@@ -136,13 +136,13 @@ td.pts{font-weight:700}
 .cy{display:inline-block;width:9px;height:12px;border-radius:2px;background:var(--ye);margin-right:4px;vertical-align:-1px}.cr{background:var(--rd)}
 #fly{position:fixed;transform-origin:0 0;z-index:6;pointer-events:none;opacity:0;will-change:transform,opacity}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
-#tabs{position:relative;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--nav);padding-bottom:env(safe-area-inset-bottom);--i:0}
-#tabs button{background:none;border:0;min-height:60px;padding:8px 0 10px;display:grid;justify-items:center;gap:3px;font-size:clamp(9.5px,2.95vw,12px);font-weight:600;color:var(--mute);cursor:pointer}
+#tabs{position:relative;display:grid;grid-template-columns:repeat(5,minmax(44px,auto));padding:0 4px;border-top:1px solid var(--line);background:var(--nav);padding-bottom:env(safe-area-inset-bottom);--i:0}
+#tabs button{background:none;border:0;min-height:60px;padding:8px 0 10px;display:grid;justify-items:center;gap:3px;font-size:clamp(9.5px,3vw,12px);font-weight:600;color:var(--mute);cursor:pointer}
 #tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #tabs .fillc{fill:currentColor;stroke:none}
 #tabs button[aria-selected=true]{color:var(--ink)}
 #tabs button[aria-selected=true] svg{stroke:var(--ye)}#tabs button[aria-selected=true] .fillc{fill:#ff3b30}
-#tabs::after{content:"";position:absolute;top:-1px;left:0;width:20%;height:3px;border-radius:3px;background:var(--ye);transform:translateX(calc(var(--i)*100%));transition:transform .25s}
+#tabs::after{content:"";position:absolute;top:-1px;left:0;width:var(--w,20%);height:3px;border-radius:3px;background:var(--ye);transform:translateX(var(--x,0));transition:transform .25s,width .25s}
 #tabs button:focus-visible{outline:2px solid var(--ye);outline-offset:-2px}
 #pager{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 #pager::-webkit-scrollbar{display:none}
@@ -348,14 +348,17 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .cvn{flex:none;width:32px;text-align:center;color:var(--mute)}.cvn b{display:block;font:800 26px/1 "Barlow Condensed",sans-serif}.cvn small{font-size:11px}.cvn.hay b{color:var(--gr)}
 .pane.pdet{padding-top:4px;padding-bottom:2px}.pdet #dconv{height:100%;display:flex;flex-direction:column}
 .cvd{display:flex;align-items:center;gap:10px;flex:none}.cvb{width:36px;height:48px;margin-left:-8px;flex:none;display:grid;place-items:center;background:none;border:0;cursor:pointer}
-.cres{display:flex;align-items:baseline;gap:6px;flex:none;margin:4px 0;font-size:14px;font-weight:600}.cres b{font:800 24px/1 "Barlow Condensed",sans-serif}.cres i{margin-left:auto;font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}
-.jgs{flex:1 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(44px,58px));grid-auto-rows:44px;gap:3px 8px;height:0;min-height:calc(var(--n)*47px - 3px)}
+.cres{display:flex;align-items:baseline;gap:6px;flex:none;margin:2px 0 3px;font-size:14px;font-weight:600}.cres b{font:800 24px/1 "Barlow Condensed",sans-serif}.cres i{margin-left:auto;font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}
+.jgs{flex:1 0 auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(var(--n),minmax(43px,58px));grid-auto-rows:43px;gap:3px 8px;height:0;min-height:calc(var(--n)*46px - 3px)}
 .jgc{display:flex;align-items:center;gap:8px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);text-align:left;cursor:pointer;min-width:0}
 .jgc i{width:28px;flex:none;text-align:center;font:800 22px/1 "Barlow Condensed",sans-serif;color:var(--ye)}
 .jgc span{min-width:0}.jgc b{display:block;font-size:15px;line-height:1.2;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jgc small{display:block;font-size:12px;line-height:1.25;color:var(--mute)}
 .jgc.v-si{background:#1b7a40;border-color:#1b7a40;color:#fff}.jgc.v-no{background:color-mix(in srgb,var(--rd) 16%,var(--panel));border-color:var(--rd)}.jgc.v-si :is(i,small),.jgc.v-no small{color:inherit}.jgc.v-no b{text-decoration:line-through}
 @media(max-width:350px){.list>.cvh{height:96px}}
-.cvp{display:flex;flex:none;justify-content:space-between}.cvp button{min-height:42px;padding:0 4px;background:none;border:0;color:var(--mute);font-size:14px;cursor:pointer}
+.cvp{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none;margin:6px 0 4px}.cvp button{min-height:44px;padding:0 6px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:8px;background:none;color:var(--ink);font-size:14px;font-weight:600;cursor:pointer}
+.cvm{flex:none;width:48px;height:48px;display:grid;justify-items:center;align-content:center;gap:1px;border-radius:8px;background:var(--panel);border:1px solid var(--line);color:var(--ink);text-decoration:none}.cvm small{font-size:11px;line-height:1.1}
+.dmap{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;margin-top:10px;padding:3px 10px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:8px;color:var(--ink);text-decoration:none}.dmap svg{flex:none;stroke:var(--ye)}.dmap b,.dmap small{display:block;line-height:1.3}.dmap b{font-size:14.5px;font-weight:600}.dmap small{font-size:12.5px;color:var(--mute)}
+:is(.cvm,.dmap):focus-visible{outline:2px solid var(--ye);outline-offset:-2px}
 :is(.cvh,.cvb,.jgc,.cvp button):focus-visible{outline:2px solid var(--ye);outline-offset:-2px}
 /* ---- Partido ---- */
 .msale{text-align:center;padding:0 6px}.msale b{display:block;font:800 44px/1 "Barlow Condensed",sans-serif}.msale small{font-size:13px;color:var(--mute)}
@@ -648,16 +651,19 @@ function pintaConv(){
   if(m){$('#dconv').innerHTML=detConv(m);return}
   c.innerHTML=UPCOMING.length?UPCOMING.slice(0,TODOS?99:6).map(filaConv).join(''):'<p class="sample" style="padding:0 14px">No quedan partidos en el calendario.</p>';
   const mas=$('#mas');mas.hidden=TODOS||UPCOMING.length<=6;mas.textContent=`Ver los ${UPCOMING.length} partidos`}
-const cuando=m=>`${aplazado(m)?'<em>Aplazado</em>':running(vivo(m))?'<em>En juego</em>':esc(m.d.toLocaleDateString('es-ES',{weekday:'short'}))+' '+esc(hm(new Date(hora(m))))} · J${m.j} · ${m.h?'Casa':'Fuera'}`;
+const cuando=(m,una)=>`${aplazado(m)?'<em>Aplazado</em>':running(vivo(m))?'<em>En juego</em>':esc(m.d.toLocaleDateString('es-ES',una?{weekday:'short',day:'numeric',month:'short'}:{weekday:'short'}).replace(',',''))+' '+esc(hm(new Date(hora(m))))} · J${m.j} · ${m.h?'Casa':'Fuera'}`;
 const campo=m=>esc(m.f.replace('F7 Sur','Sur'));
-const datosM=m=>`<span class="when"><b>${m.d.getDate()}</b><span>${esc(m.d.toLocaleDateString('es-ES',{month:'short'}))}</span></span>${escu(m.r,'md')}<span class="what"><b>${esc(m.r)}</b><span>${cuando(m)}</span><span>${campo(m)}</span></span>`;
+/* Direcciones del Ayuntamiento (lasrozas.es). La web de la liga sitúa La Dehesa a unos 2 km de donde está, así que no se usa su mapa. */
+const mapa=m=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(/Recinto Ferial/.test(m.f)?'40.509825,-3.893463':/Dehesa/.test(m.f)?'Polideportivo Dehesa de Navalcarbón, Avenida Nuestra Señora del Retamar 16, Las Rozas de Madrid':/Matas/.test(m.f)?'Polideportivo San José de Las Matas, Camino del Garzo 79, Las Rozas de Madrid':m.f+', Las Rozas de Madrid');
+const PIN='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.7" r="2.5"/></svg>';
+const datosM=(m,una)=>`${una?'':`<span class="when"><b>${m.d.getDate()}</b><span>${esc(m.d.toLocaleDateString('es-ES',{month:'short'}))}</span></span>`}${escu(m.r,'md')}<span class="what"><b>${esc(m.r)}</b><span>${cuando(m,una)}</span><span>${campo(m)}</span></span>`;
 function filaConv(m){const k=mkey(m),n=convocados(k).length;
   return `<button class="row cvh" data-m="${k}">${datosM(m)}<span class="cvn${n?' hay':''}"><b>${n}</b><small>conv.</small></span></button>`}
 const ESTC={si:'Convocado',no:'Baja','':'Por confirmar'},SIGC={'':'si',si:'no',no:''};
 /* todo el equipo a la vez: dos columnas que se reparten el alto que haya; cada toque cambia el estado */
 function detConv(m){
   const k=mkey(m),r=ASIS[k]||{},cu=v=>ALL.filter(p=>(r[p.n]||'')===v).length;
-  return `<div class="cvd"><button class="cvb" data-m="" aria-label="Volver a los partidos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>${datosM(m)}</div>
+  return `<div class="cvd"><button class="cvb" data-m="" aria-label="Volver a los partidos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>${datosM(m,1)}<a class="cvm" href="${mapa(m)}" target="_blank" rel="noopener" aria-label="Ver ${esc(m.f)} en Google Maps">${PIN}<small>Mapa</small></a></div>
   <div class="cres" aria-live="polite"><b>${cu('si')}</b><span>${cu('si')===1?'convocado':'convocados'}</span><i>${cu('no')} ${cu('no')===1?'baja':'bajas'} · ${cu('')} por confirmar</i></div>
   <div class="jgs" style="--n:${Math.ceil(ALL.length/2)}">${ALL.map(p=>{const v=r[p.n]||'';return `<button class="jgc ${v&&'v-'+v}" data-a="${SIGC[v]||v}" data-n="${p.n}" data-k="${k}"><i>${dor(p)}</i><span><b>${esc(p.name)}</b><small>${ESTC[v]}</small></span></button>`}).join('')||'<p class="sample">Cuando añadas la plantilla, aquí apuntas a cada jugador.</p>'}</div>
   <div class="cvp"><button data-editplan>Editar plantilla</button><button data-ap="${k}">${aplazado(m)?'Ya no está aplazado':'Marcar aplazado'}</button></div>`}
@@ -711,13 +717,13 @@ function paintLive(){
   const b=$('#board');if(!b)return;const nx=partido(),L=vivo(nx);
   if(!nx){b.innerHTML='<p class="sample" style="margin:0;text-align:center">No quedan partidos en el calendario.</p>';$('#ctrl').innerHTML=$('#ev').innerHTML='';return}
   const PV=L.estado==='previa',sale=new Date(hora(nx)),conv=convocados(L.k);
-  const st=L.estado==='previa'?'Previa':L.estado==='fin'?'Final':L.estado==='des'?'Descanso':'';
+  const st=L.estado==='previa'?'Empieza solo a las '+esc(hm(sale)):L.estado==='fin'?'Final':L.estado==='des'?'Descanso':'';
   const mine=L.ev.filter(e=>e.t==='gol'),theirs=L.ev.filter(e=>e.t==='golr');
   b.innerHTML=`<div class="mch"><span>Liga${nx?' · Jornada '+nx.j:''}</span>${running(L)?`<span class="live"><span class="ldot on"></span><b id="clock"></b></span>`:`<span class="stt">${st}${L.estado==='fin'||L.estado==='des'?' · <b id="clock"></b>':''}</span>`}</div>
    <div class="msc"><div class="mt"><img src="flat.png" alt=""><b>Inter</b></div>
    ${PV?`<div class="msale"><b>${esc(hm(sale))}</b><small>${esc(sale.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}))}</small></div>`:`<div class="mscore" aria-live="polite"><b>${L.gl}</b><span>-</span><b>${L.gv}</b></div>`}
    <div class="mt">${ESCUDOS[L.rival]?`<img class="crest-img" src="${ESCUDOS[L.rival]}" alt="">`:`<div class="crest">${esc(L.ini||'R')}</div>`}<b>${esc(L.rival)}</b></div></div>
-   ${mine.length||theirs.length?`<div class="mgs"><div>${mine.map(e=>`<span>${esc(e.n?pname(e.n):'Gol')}${mn(e,' ')}</span>`).join('')}</div><i class="ball" aria-hidden="true"></i><div>${theirs.map(e=>`<span>${mn(e)||'Gol'}</span>`).join('')}</div></div>`:''}${PV?`<p class="sample" style="margin:12px 0 0;text-align:center">${esc(nx.f)}<br>El partido empieza solo a esa hora.</p>`:''}`;
+   ${mine.length||theirs.length?`<div class="mgs"><div>${mine.map(e=>`<span>${esc(e.n?pname(e.n):'Gol')}${mn(e,' ')}</span>`).join('')}</div><i class="ball" aria-hidden="true"></i><div>${theirs.map(e=>`<span>${mn(e)||'Gol'}</span>`).join('')}</div></div>`:''}${PV?`<a class="dmap" href="${mapa(nx)}" target="_blank" rel="noopener">${PIN}<span><b>${esc(nx.f)}</b><small>Abrir en Google Maps</small></span></a>`:''}`;
   clock();
   const c=$('#ctrl'),E=L.estado;
   const pick=(title,attr,extra)=>`<div class="sheet"><div class="shh"><b>${title}</b><button class="lnk" data-x="cancel">Cancelar</button></div>${conv.length?'':'<p class="sample">No hay nadie convocado para este partido, así que sale toda la plantilla.</p>'}<div class="who">${(conv.length?conv:ALL).filter(p=>!(STEP.k==='asis'&&p.n===STEP.n)).map(p=>`<button ${attr}="${p.n}"><span>${dor(p)}</span>${esc(p.name)}</button>`).join('')}${extra||''}</div></div>`;
@@ -1018,7 +1024,10 @@ P[0].innerHTML=equipo();ajustaClasif();P[1].innerHTML=convocatoria();P[2].innerH
 try{ASIS=JSON.parse(localStorage.getItem('asis2')||'{}');LIVE=JSON.parse(localStorage.getItem('live')||'null')}catch(e){}
 refresca();paintAsis();paintLive();FIRMA=firma();setInterval(pulso,1000);document.addEventListener('visibilitychange',()=>document.hidden||pulso());
 let cur=0;
-function setTab(i){cur=i;tabs.forEach((b,j)=>b.setAttribute('aria-selected',String(j===i)));$('#tabs').style.setProperty('--i',i)}
+function setTab(i){cur=i;tabs.forEach((b,j)=>b.setAttribute('aria-selected',String(j===i)));rayaTab()}
+/* cada pestaña ocupa lo que pide su texto, con el mismo hueco entre todas; la raya sigue a la elegida */
+function rayaTab(){const b=tabs[cur],s=$('#tabs').style;if(!b.offsetWidth)return;s.setProperty('--x',b.offsetLeft+'px');s.setProperty('--w',b.offsetWidth+'px')}
+new ResizeObserver(rayaTab).observe($('#tabs'));document.fonts&&document.fonts.ready.then(rayaTab);
 function go(i){pager.scrollTo({left:i*pager.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});setTab(i)}
 tabs.forEach((b,i)=>b.addEventListener('click',()=>go(i)));
 pager.addEventListener('scroll',()=>{const i=Math.round(pager.scrollLeft/pager.clientWidth);if(i!==cur)setTab(i)},{passive:true});
