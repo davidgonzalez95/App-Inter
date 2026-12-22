@@ -4,6 +4,10 @@ App Android del Inter de Mitente (escudo Inter 2011). Es un WebView con la app w
 
 Cada push a `main` compila el APK con GitHub Actions. Descarga directa del último APK: https://github.com/davidgonzalez95/App-Inter/releases/latest/download/Inter2011.apk
 
+## Avisos de gol
+
+Sin servidor: a la hora de cada partido una alarma arranca `Directo.java`, un servicio en primer plano que sigue conectado a Firebase mientras se juega y pone una notificación por gol. Entre partidos, `Avisos.java` mira cada 15 o 30 minutos si alguien ha empezado uno a mano. Las reglas (qué partido se juega, qué gol es nuevo) están en `Marcador.java`, sin dependencias de Android.
+
 ## Datos compartidos
 
 La convocatoria, la plantilla y los partidos con sus goles se guardan en Firebase Realtime Database, bajo `equipos/inter`. Está abierta a propósito: no hay que identificarse. `firebase/database.rules.json` son las reglas recomendadas (limitan el formato e impiden borrarlo todo de golpe); se pegan a mano en la consola de Firebase, no se publican solas.

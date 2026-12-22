@@ -1,9 +1,6 @@
 package es.inter2011.app;
 
 import android.Manifest;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.media.AudioAttributes;
@@ -16,11 +13,12 @@ import android.os.Looper;
 import android.graphics.drawable.ColorDrawable;
 import android.content.SharedPreferences;
 import android.os.Build;
-import androidx.core.app.NotificationCompat;
-import androidx.core.app.NotificationManagerCompat;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -219,19 +217,40 @@ public class MainActivity extends AppCompatActivity {
             });
         }
 
+        // Avisos de gol (Avisos y Directo). La web pasa el calendario y qué móvil es este, para no avisarle de sus propios goles.
         @JavascriptInterface
-        public void notificar(String titulo, String texto) {
-            if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) return;
-            Intent abrir = new Intent(MainActivity.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            PendingIntent pi = PendingIntent.getActivity(MainActivity.this, 0, abrir, PendingIntent.FLAG_IMMUTABLE);
-            NotificationCompat.Builder b = new NotificationCompat.Builder(MainActivity.this, CANAL)
-                    .setSmallIcon(R.mipmap.ic_launcher)
-                    .setContentTitle(titulo)
-                    .setContentText(texto)
-                    .setPriority(NotificationCompat.PRIORITY_HIGH)
-                    .setAutoCancel(true)
-                    .setContentIntent(pi);
-            NotificationManagerCompat.from(MainActivity.this).notify(idAviso++, b.build());
+        public void partidos(String cal, String movil) {
+            Avisos.prefs(MainActivity.this).edit().putString("cal", cal).putString("movil", movil).commit();
+            revisa();
+        }
+        // Ha cambiado algo en un partido: por si hay que conectarse ya o cambiar la alarma.
+        @JavascriptInterface
+        public void revisa() {
+            final Context c = getApplicationContext();
+            new Thread(() -> Avisos.revisa(c)).start();
+        }
+        @JavascriptInterface
+        public String avisosEstado() {
+            boolean bateria = getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName());
+            return "{\"on\":" + Avisos.activados(MainActivity.this) + ",\"permiso\":" + Avisos.permiso(MainActivity.this) + ",\"bateria\":" + bateria + "}";
+        }
+        @JavascriptInterface
+        public void avisosPon(boolean on) {
+            Avisos.prefs(MainActivity.this).edit().putBoolean("on", on).remove("callado").commit();
+            revisa();
+        }
+        @JavascriptInterface
+        public void avisosPermiso() {
+            abreAjuste(Build.VERSION.SDK_INT >= 26
+                    ? new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName())
+                    : new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+        }
+        @JavascriptInterface
+        public void avisosBateria() {
+            abreAjuste(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+        }
+        private void abreAjuste(Intent i) {
+            runOnUiThread(() -> { try { startActivity(i); } catch (RuntimeException e) { } });
         }
 
         // La web avisa del tema elegido: se guarda para pintar con su color la próxima apertura (también la pantalla de arranque de Android 13+).
@@ -266,15 +285,11 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
-    private static final String CANAL = "goles";
-    private int idAviso = 1;
+    @Override protected void onResume() { super.onResume(); Avisos.appVisible = true; }
+    @Override protected void onPause() { Avisos.appVisible = false; super.onPause(); }
 
     private void prepararAvisos() {
-        if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel c = new NotificationChannel(CANAL, "Goles", NotificationManager.IMPORTANCE_HIGH);
-            c.setDescription("Aviso cuando alguien apunta un gol en Directo");
-            getSystemService(NotificationManager.class).createNotificationChannel(c);
-        }
+        Avisos.canales(this);
         if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
         }
