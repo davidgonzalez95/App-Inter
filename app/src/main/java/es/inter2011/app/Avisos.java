@@ -158,6 +158,7 @@ public class Avisos extends BroadcastReceiver {
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(texto))
                 .setPriority(NotificationCompat.PRIORITY_HIGH).setDefaults(NotificationCompat.DEFAULT_ALL)
                 .setCategory(NotificationCompat.CATEGORY_EVENT).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setGroup("gol-" + id) // cada gol suelto: si no, Android lo junta con el aviso fijo y no se lee entero
                 .setSilent(callado).setAutoCancel(true).setContentIntent(abrir(c)).build());
     }
 
@@ -173,7 +174,7 @@ public class Avisos extends BroadcastReceiver {
                 .setSmallIcon(R.drawable.ic_aviso).setColor(0xFF1f8a4c)
                 .setContentTitle(t).setContentText(x)
                 .setPriority(NotificationCompat.PRIORITY_LOW).setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
+                .setGroup(DIRECTO).setOngoing(true).setOnlyAlertOnce(true).setShowWhen(false)
                 .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
                 .setContentIntent(abrir(c)).addAction(0, "No avisar de este partido", calla).build();
     }

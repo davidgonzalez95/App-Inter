@@ -53,6 +53,6 @@ espera "vuelve solo" "Inter 1-0 CD La Sierra" 60; sleep 3
 parte 1 1 "$(gol gol z otro 1-0)" "$(gol golr y otro 1-1)"; espera "gol después de revivir" "Gol de CD La Sierra" 60
 adb shell dumpsys activity services $P | grep -iE "foreground|types=" | head -5
 adb logcat -d | grep -E "AndroidRuntime|ForegroundService.*NotAllowed|$P.*Exception" | head -20
-adb logcat -d > "$O/logcat-$1.txt"
+adb logcat -d | grep -E "chromium.*CONSOLE" | grep -vE "Mixed|ERR_" | head -5 | sed "s/^/(consola) /"
 for i in bloqueo avisos; do ffmpeg -v error -y -i "$O/$i-$1.png" -vf scale=440:-1 -q:v 7 "$O/$i.jpg" || python3 -c "import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGB');im.thumbnail((440,1000));im.save(sys.argv[2],quality=60)" "$O/$i-$1.png" "$O/$i.jpg"; echo "IMG $i $(base64 -w0 "$O/$i.jpg")"; done
 exit $MAL

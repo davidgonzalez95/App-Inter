@@ -17,6 +17,8 @@ jobs:
           grep -rl 'inter-c03a6-default-rtdb' app/src/main | xargs sed -i 's#https://inter-c03a6-default-rtdb.europe-west1.firebasedatabase.app/equipos#http://10.0.2.2:9000#'
           ! grep -r 'firebasedatabase' app/src/main
           sed -i 's#<application#<application android:usesCleartextTraffic="true"#' app/src/main/AndroidManifest.xml
+      - name: El WebView del emulador de Android 12 es de 2021 y no tiene at(); en los móviles se actualiza solo
+        run: sed -i '0,/<script>/s//<script>if(![].at)Array.prototype.at=String.prototype.at=function(i){return this[i<0?this.length+i:i]};<\/script><script>/' app/src/main/assets/index.html
       - run: gradle :app:assembleDebug --no-daemon
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
