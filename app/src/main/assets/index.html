@@ -419,6 +419,34 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 .edr{margin:0 0 10px;font-size:16px}.edq{margin:0 0 10px;font-weight:600}.edg{display:flex;align-items:center;gap:8px;min-height:58px;border-top:1px solid var(--line)}.edg>div{flex:1;min-width:0}.edg b,.edg small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.edg small{font-size:13px;color:var(--mute)}.edm{flex:none;width:30px;font-size:13px;color:var(--mute)}.edg button{flex:none;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}.edl{margin-bottom:12px;border-bottom:1px solid var(--line)}.gj tbody tr:first-child td{border-top-color:var(--line)}.pt tbody tr:first-child td,.rc tbody tr:first-child td{border-top:0}
 .gv{display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;border-top:1px solid var(--line);font-size:14px;color:var(--mute);cursor:pointer}
 .gn button:focus-visible,.gr button:focus-visible,.gv:focus-visible,.gj tr:focus-visible{outline:2px solid var(--rad);outline-offset:-2px}
+/* ---- Ruleta de retos ---- */
+.pch h2{margin-right:auto!important}.brul{display:flex;align-items:center;gap:7px;min-height:40px;margin-right:16px;padding:0 14px 0 10px;border:0;border-radius:8px;background:var(--ye);color:#141414;font-size:15px;font-weight:700;cursor:pointer}.brul svg{width:20px;height:20px;flex:none}
+:root:is([data-tema=cielo],[data-tema=amarillo],[data-tema=blanco]) .brul{background:#ffd200}
+.brul.ancho{width:100%;min-height:44px;margin:8px 0 0;justify-content:center}
+:root{--g1:var(--bu);--t1:#fff;--g2:#f6efe6;--t2:#3a0a18;--g3:#c9a64a;--t3:#22080f;--aro:#f6efe6}
+:root[data-tema=verde]{--g1:var(--gr);--t1:#fff;--g2:#f3f7f0;--t2:#0a2414;--g3:#0c3a1f;--t3:#fff}
+:root[data-tema=cielo]{--t1:#06202f;--g2:#fff;--t2:#0c2233;--g3:#0c2f49;--t3:#fff;--aro:#0c2f49}
+:root[data-tema=amarillo]{--t1:#1a1600;--g2:#1d1a05;--t2:#ffe46b;--g3:#fffdf2;--t3:#1a1600;--aro:#1d1a05}
+:root[data-tema=blanco]{--g1:#fff;--t1:#141414;--g2:#141414;--t2:#fff;--g3:#cfcfcb;--t3:#141414;--aro:#141414}
+.pbox.rul{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px)}.rul .shh{margin-bottom:4px}
+.rul .gn{margin-bottom:12px}
+.rueda{position:relative;width:min(300px,100%,max(200px,100vh - 404px));aspect-ratio:1;margin:0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rueda>svg{display:block;width:100%;height:100%;overflow:visible}
+#rgira{will-change:transform;border-radius:50%}#rgira text{font:600 13px Inter,system-ui,sans-serif;dominant-baseline:central;text-anchor:end}#rgira.pocos text{font-size:15px}
+#rgira .aro{fill:none;stroke:var(--aro);stroke-width:7}#rgira .clavo{fill:var(--panel)}
+#rgira .sec{transition:opacity .3s}#rgira.ya .sec:not(.sale){opacity:.28}
+.rueda .lengua{position:absolute;left:50%;top:-9px;width:22px;height:32px;margin-left:-11px;transform-origin:50% 6px;overflow:visible}.lengua path{fill:var(--rd);stroke:var(--panel);stroke-width:2;stroke-linejoin:round}
+.reje{position:absolute;inset:32%;border-radius:50%;background:var(--panel);box-shadow:0 0 0 4px var(--aro);display:grid;place-items:center}
+.reje .cam{width:74%;height:auto;aspect-ratio:48/46}.reje .cam b{font-size:30px;padding-top:7px}
+.rnom{height:34px;margin-top:10px;text-align:center;font:800 32px/34px "Barlow Condensed",Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rque{margin:0;height:20px;text-align:center;font-size:13.5px;line-height:20px;color:var(--mute)}
+.rcinta{height:50px;overflow:hidden;margin:2px 0 12px}.rcinta p{margin:0;height:50px;display:grid;place-content:center;text-align:center;font-size:17px;line-height:23px;font-weight:600;overflow-wrap:anywhere;text-wrap:balance}
+.rul .cta:disabled{opacity:.55;cursor:default}
+.rpie{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.rpie button{min-height:44px;border:0;background:none;color:var(--ink);font-size:14.5px;text-decoration:underline;text-decoration-color:var(--mute);text-underline-offset:3px;cursor:pointer}.rpie button:only-child{grid-column:1/-1}
+.rlis{margin:0;padding:0;list-style:none}.rlis li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.rlis li:last-child{border-bottom:0}.rlis b,.rlis span{display:block;line-height:1.35}.rlis span{font-size:14px;color:var(--mute)}.rlis .cam{width:42px;height:40px}.rlis .cam b{font-size:18px}
+.plist .rt{font-size:15.5px;line-height:1.35}
+#freto label{display:block;font-size:13px;font-weight:600;color:var(--mute)}#freto textarea{display:block;width:100%;height:84px;margin-top:6px;padding:11px 12px;resize:none;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);background:var(--bg);color:var(--ink);font:600 17px/1.4 Inter,sans-serif}
+:is(.brul,.rueda,.rpie button,#freto textarea):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* entrada: un color liso por tema hasta los bordes (el vídeo tiene el mismo color de fondo) */
 #intro{background:#4c0a17!important}:root[data-tema=cielo] #intro{background:#19487f!important}:root[data-tema=amarillo] #intro{background:#fcce00!important}:root[data-tema=verde] #intro{background:#175b32!important}:root[data-tema=blanco] #intro{background:#fff!important}
@@ -750,10 +778,10 @@ function paintLive(){
   else c.innerHTML=PV?''
    :E==='fin'?`<button class="ghost" data-x="undo">Deshacer el final</button>`
    :`<div class="acts"><button data-x="gol"><i class="ball"></i>Gol Inter</button><button data-x="golr"><i class="ball r"></i>Gol rival</button><button data-x="tarjeta"><span class="cy big"></span>Tarjeta</button></div>
-     <div class="gbtn sm">${E==='1T'?'<button data-x="des">Descanso</button>':E==='des'?'<button data-x="seg">Empezar 2ª parte</button>':'<button data-x="fin">Final del partido</button>'}<button data-x="undo"${L.ev.length>1?'':' disabled'}>Deshacer</button></div>${E==='1T'&&L.ev.length<2&&!manual(L.k)?'<button class="ghost" data-hora>¿No ha empezado a su hora?</button>':''}`;
+     <div class="gbtn sm">${E==='1T'?'<button data-x="des">Descanso</button>':E==='des'?'<button data-x="seg">Empezar 2ª parte</button>':'<button data-x="fin">Final del partido</button>'}<button data-x="undo"${L.ev.length>1?'':' disabled'}>Deshacer</button></div>${ALL.length?`<button class="brul ancho" data-ruleta>${RICO}Ruleta</button>`:''}${E==='1T'&&L.ev.length<2&&!manual(L.k)?'<button class="ghost" data-hora>¿No ha empezado a su hora?</button>':''}`;
   if(!PV&&!STEP&&manual(L.k))c.innerHTML+=`<button class="ghost" data-cancela="${L.k}">Cancelar el partido</button>`;
   const ev=$('#ev');
-  ev.innerHTML=PV?`<div class="pch"><h2>${conv.length?conv.length+(conv.length===1?' convocado':' convocados'):'Convocados'}</h2><button class="lnk" data-vconv>${conv.length?'Cambiar':'Hacer la convocatoria'}</button></div><div class="card cpc">${conv.length?`<div class="pcl${conv.length>10?' muchos':''}">${conv.map(p=>`<span>${camiseta(dor(p))}<b>${esc(p.name)}</b></span>`).join('')}</div>`:'<p class="sample" style="margin:0">Aún no hay nadie convocado.</p>'}</div>`
+  ev.innerHTML=PV?`<div class="pch"><h2>${conv.length?conv.length+(conv.length===1?' convocado':' convocados'):'Convocados'}</h2>${ALL.length?`<button class="brul" data-ruleta>${RICO}Ruleta</button>`:''}<button class="lnk" data-vconv>${conv.length?'Cambiar':'Hacer la convocatoria'}</button></div><div class="card cpc">${conv.length?`<div class="pcl${conv.length>10?' muchos':''}">${conv.map(p=>`<span>${camiseta(dor(p))}<b>${esc(p.name)}</b></span>`).join('')}</div>`:'<p class="sample" style="margin:0">Aún no hay nadie convocado.</p>'}</div>`
    :L.ev.length?`<div class="tl">${[...L.ev].reverse().map(e=>{
      if(PER(e))return `<div class="tp"><span>${esc(PTXT(e))}${e.s?' · '+e.s:''}</span></div>`;
      const left=e.t!=='golr',ic=e.t==='gol'||e.t==='golr'?`<i class="ball${e.t==='golr'?' r':''}"></i>`:`<span class="cy${e.t==='roja'?' cr':''} big"></span>`;
@@ -1035,6 +1063,113 @@ $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-z]');if
     if(ED.q==='n'&&n)Object.assign(ED,{n,q:'as'});
     else{const g=ED.q==='n'?{n:0,as:0}:{n:ED.n,as:n},x=ED.i;edGuarda(R=>x<0?edMete(R,{t:'gol',...g}):Object.assign(R.ev[x],g));ED.q=null}}
   $('#pbody').innerHTML=edHTML();const f=$('#pbody').querySelector('button');if(f)f.focus({preventScroll:true})});
+/* ---------- ruleta: un convocado al azar y el reto que le toca ----------
+   c: calentamiento (para salir de titular) · p: durante el partido */
+const RETOS_APP={c:['Dar al larguero desde fuera del área','Dar diez toques sin que se caiga el balón','Dar cinco toques seguidos con la cabeza','Marcar un penalti con la pierna mala','Meterla por la escuadra desde fuera del área','Marcar de cabeza a centro de un compañero','Hacer un caño en el rondo','Aguantar un minuto en el rondo sin ir al medio','Bajar un balón llovido sin que bote','Marcar de vaselina desde el borde del área','Meter un gol olímpico desde el córner','Ponerse de portero y parar un penalti','Dar un pase de tacón que acabe en gol','Decir a qué palo va a dar, y darle','Dejar el balón parado en el punto de penalti desde el centro del campo','Marcar de volea sin que el balón toque el suelo','Dar diez toques solo con la pierna mala','Ir al cementerio a por los balones'],
+p:['Empezar de delantero','Empezar de defensa','Empezar de mediocentro','Jugar en la banda contraria a la suya','Ponerse de portero cinco minutos','Intentar rematar de cabeza','Sacar un córner al segundo palo','Tirar desde fuera del área en la primera parte','Tirar una vez con la pierna mala','Intentar un caño','Tirar la primera falta','Tirar el próximo penalti','Dar un pase de tacón','Intentar una vaselina','Buscarle un gol al que menos lleve','Inventarse la celebración del próximo gol','Dar la charla del descanso','Ir al cementerio a por los balones']};
+const RTIT={c:'Calentamiento',p:'Partido'},RQUE={c:'Para salir de titular',p:'En este partido'};
+let RET={},RUL={k:'',c:[],p:[]},RM='c',RV=null,RG=0,RRES=null; /* RET: retos cambiados en el móvil · RUL: lo que ha salido en este partido · RV: pantalla de la ruleta · RG: giro en marcha · RRES: último resultado */
+try{RET=JSON.parse(localStorage.getItem('retos')||'{}')||{};RUL={...RUL,...JSON.parse(localStorage.getItem('ruleta')||'{}')}}catch(e){}
+const retos=()=>Array.isArray(RET[RM])?RET[RM]:RETOS_APP[RM];
+const guardaRul=()=>{try{localStorage.setItem('ruleta',JSON.stringify(RUL))}catch(e){}};
+const guardaRet=l=>{RET[RM]=l;try{localStorage.setItem('retos',JSON.stringify(RET))}catch(e){}};
+const RICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4"/></svg>';
+const azar=l=>l[Math.floor(Math.random()*l.length)];
+/* los convocados (o toda la plantilla si no hay nadie) que aún no han salido */
+const rPool=()=>{const c=convocados(RUL.k);return c.length?c:ALL};
+const rFaltan=()=>rPool().filter(p=>!RUL[RM].some(x=>x[0]===p.n));
+function abreRuleta(){const m=partido(),k=m?mkey(m):'';if(RUL.k!==k){RUL={k,c:[],p:[]};guardaRul()}
+  RM=vivo(m).estado==='previa'?'c':'p';RRES=null;verRuleta()}
+/* rueda dibujada con los que quedan; el primero queda centrado bajo la lengüeta */
+function ruedaSVG(L){const n=L.length,a=2*Math.PI/n,pt=(r,t)=>`${(150+r*Math.sin(t)).toFixed(2)} ${(150-r*Math.cos(t)).toFixed(2)}`;
+  const col=i=>n>1&&n%2&&i===n-1?3:i%2+1,corto=s=>s.length>10?s.slice(0,9).trim()+'…':s;
+  return `<svg id="rgira" class="${n<9?'pocos':''}" viewBox="0 0 300 300" aria-hidden="true">${L.map((p,i)=>{const c=col(i),d=n===1?'M150 5a145 145 0 1 1-.01 0z':`M150 150L${pt(145,(i-.5)*a)}A145 145 0 ${n<2?1:0} 1 ${pt(145,(i+.5)*a)}z`;
+    return `<g class="sec" data-i="${i}"><path d="${d}" fill="var(--g${c})"/><text x="270" y="150" fill="var(--t${c})" transform="rotate(${(i*360/n-90).toFixed(3)} 150 150)">${esc(corto(p.name))}</text></g>`}).join('')}
+   <circle class="aro" cx="150" cy="150" r="145"/>${n>1?L.map((_,i)=>{const [x,y]=pt(145,(i+.5)*a).split(' ');return `<circle class="clavo" cx="${x}" cy="${y}" r="2.4"/>`}).join(''):''}</svg>`}
+function verRuleta(foco){RV='rueda';RG++;
+  const T=rPool(),L=rFaltan(),R=RRES,hay=RUL[RM].length,rueda=R?R.L:L.length?L:T;
+  abrir('Ruleta',!T.length?'<p class="sample">Añade antes a los jugadores en Convocatoria.</p>':`<div class="gn" role="tablist">${['c','p'].map(k=>`<button role="tab" aria-selected="${RM===k}" data-ru="modo" data-v="${k}">${RTIT[k]}</button>`).join('')}</div>
+   <div class="rueda" data-ru="gira">${ruedaSVG(rueda)}<svg class="lengua" id="rleng" viewBox="0 0 22 32" aria-hidden="true"><path d="M2 5a9 5 0 0 1 18 0L11 30z"/></svg><div class="reje">${camiseta(R?dor(R.p):'?')}</div></div>
+   <div class="rnom" id="rnom">${R?esc(R.p.name):L.length?'¿A quién le toca?':'Ya han salido todos'}</div>
+   <p class="rque" id="rque">${R?RQUE[RM]+':':L.length?`${L.length===T.length?'':'Quedan '}${L.length} ${convocados(RUL.k).length?(L.length===1?'convocado':'convocados'):(L.length===1?'jugador':'jugadores')} en la ruleta`:''}</p>
+   <div class="rcinta"><div id="rcin">${R?`<p>${esc(R.t)}</p>`:''}</div></div>
+   <span id="rvoz" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
+   <button class="cta" id="rgo" data-ru="${L.length?'gira':'cero'}">${L.length?(hay?'Girar otra vez':'Girar'):'Volver a empezar'}</button>
+   <div class="rpie">${hay?`<button data-ru="salidos">Han salido (${hay})</button>`:''}<button data-ru="retos">Cambiar los retos</button></div>`);
+  pbox.classList.add('rul');
+  if(R){$('#rgira').style.transform=`rotate(${R.g}deg)`;marcaSale(R.i)}
+  const b=foco&&$('#pbody').querySelector(foco);if(b)b.focus({preventScroll:true})}
+const marcaSale=i=>{const s=$('#rgira');s.querySelector(`[data-i="${i}"]`).classList.add('sale');s.classList.add('ya')};
+function gira(){
+  const L=rFaltan();if($('#rgo').disabled||!L.length)return;
+  if(!retos().length)return verRetos();
+  RRES=null;verRuleta('#rgo');
+  const yo=++RG,n=L.length,paso=360/n,i=Math.floor(Math.random()*n),p=L[i];
+  const usados=RUL[RM].map(x=>x[1]),libres=retos().filter(t=>!usados.includes(t)),t=azar(libres.length?libres:retos());
+  const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /* se para en cualquier punto del sector que ha salido, no siempre en el centro */
+  const fin=360*6-i*paso+(Math.random()-.5)*paso*(n>1?.76:.1),dur=quieto?1:4600;
+  const w=$('#rgira'),le=$('#rleng'),nu=$('.reje .cam b'),nom=$('#rnom'),go=$('#rgo');
+  go.disabled=true;go.textContent='Girando…';$('#rque').textContent='';
+  let t0=0,antes=0,ult=0,flex=0;
+  const cuadro=now=>{
+    if(yo!==RG||panel.hidden)return;
+    if(!t0)t0=ult=now;
+    const x=Math.min(1,(now-t0)/dur),g=fin*(1-Math.pow(1-x,3.4)),c=Math.floor(g/paso+.5);
+    w.style.transform=`rotate(${g}deg)`;
+    /* cada clavo que pasa empuja la lengüeta */
+    if(c!==antes){antes=c;flex=1}else flex*=Math.exp(-(now-ult)/70);ult=now;
+    le.style.transform=n>1?`rotate(${-24*flex}deg)`:'';
+    const q=L[((-c%n)+n)%n];if(nom.textContent!==q.name){nom.textContent=q.name;nu.textContent=dor(q)}
+    if(x<1)return requestAnimationFrame(cuadro);
+    le.style.transition='transform .2s';le.style.transform='';marcaSale(i);
+    if(!quieto)$('.reje .cam').animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});
+    $('#rque').textContent=RQUE[RM]+':';
+    /* después corre la cinta de retos hasta el suyo */
+    const cinta=$('#rcin'),N=quieto?0:16;
+    cinta.innerHTML=Array.from({length:N},()=>`<p>${esc(azar(retos()))}</p>`).join('')+`<p>${esc(t)}</p>`;
+    const an=cinta.animate([{transform:'translateY(0)'},{transform:`translateY(${-50*N}px)`}],{duration:quieto?1:1900,easing:'cubic-bezier(.12,.7,.2,1)',fill:'forwards'});
+    an.finished.then(()=>{if(yo!==RG||panel.hidden)return;
+      cinta.innerHTML=`<p>${esc(t)}</p>`;an.cancel();
+      RUL[RM].push([p.n,t,p.name]);guardaRul();
+      RRES={L,i,p,t,g:fin%360};
+      try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
+      verRuleta('#rgo');$('#rvoz').textContent=`${p.name}. ${RQUE[RM]}: ${t}`}).catch(()=>{})};
+  requestAnimationFrame(cuadro)}
+function verSalidos(){RV='salidos';RG++;
+  abrir('Ya han salido',`<ul class="rlis">${[...RUL[RM]].reverse().map(([n,t,nom])=>{const p=ALL.find(x=>x.n===n);return `<li>${camiseta(p?dor(p):'–')}<div><b>${esc(p?p.name:nom||'—')}</b><span>${esc(t)}</span></div></li>`}).join('')}</ul>
+   <button class="cta" data-ru="volver">Volver a la ruleta</button><button class="ghost" data-ru="cero">Empezar de nuevo con todos</button>`);pbox.classList.add('rul')}
+function verRetos(foco){RV='retos';RG++;const l=retos();
+  abrir('Retos: '+RTIT[RM].toLowerCase(),`<p class="sample">${l.length?`${l.length} ${l.length===1?'reto':'retos'}. Toca uno para cambiarlo o quitarlo.`:'No queda ningún reto. Añade alguno para poder girar.'}</p>
+   <button class="cta" data-ru="reto" data-v="-1">Añadir reto</button>
+   <div class="plist">${l.map((t,i)=>`<button data-ru="reto" data-v="${i}"><b class="rt">${esc(t)}</b><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>`).join('')}</div>
+   ${RET[RM]?'<button class="ghost" data-ru="fabrica">Recuperar los retos del principio</button>':''}<button class="ghost" data-ru="volver">Volver a la ruleta</button>`);
+  pbox.classList.add('rul');const b=foco!=null&&$(`#pbody [data-ru=reto][data-v="${foco}"]`);if(b){b.focus();b.scrollIntoView({block:'nearest'})}}
+function verReto(i){RV=i;const t=retos()[i];
+  abrir(t==null?'Añadir reto':'Cambiar reto',`<form id="freto" novalidate><label>${RQUE[RM]}, tiene que…<textarea id="rtxt" maxlength="70" autocapitalize="sentences" aria-describedby="ravi">${t==null?'':esc(t)}</textarea></label>
+   <p class="favi" id="ravi" role="status"></p><button class="cta">${t==null?'Añadir':'Guardar cambios'}</button>
+   ${t==null?'':'<button type="button" class="ghost quita" data-ru="quita">Quitar este reto</button>'}<button type="button" class="ghost" data-ru="retos">Volver a los retos</button></form>`);
+  pbox.classList.add('rul');if(t==null)$('#rtxt').focus()}
+function guardaReto(){const i=RV,l=[...retos()];let t=$('#rtxt').value.replace(/\s+/g,' ').trim();t=t.charAt(0).toUpperCase()+t.slice(1);
+  const mal=x=>{$('#ravi').textContent=x;$('#ravi').className='favi mal';$('#rtxt').focus()};
+  if(!t)return mal('Escribe el reto.');
+  if(l.some((x,j)=>j!==i&&llano(x)===llano(t)))return mal('Ese reto ya está en la lista.');
+  if(i<0)l.unshift(t);else l[i]=t;guardaRet(l);verRetos(i<0?0:i)}
+/* un paso atrás dentro de la ruleta; false si ya se está en la rueda */
+function atrasRul(){if(RV==null||RV==='rueda')return false;if(typeof RV==='number')verRetos(RV);else verRuleta();return true}
+$('#pbody').addEventListener('input',e=>{if(e.target.id==='rtxt')$('#ravi').textContent=''});
+$('#pbody').addEventListener('submit',e=>{if(e.target.id==='freto'){e.preventDefault();guardaReto()}});
+$('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-ru]');if(!b)return;const x=b.dataset.ru,v=b.dataset.v;
+  if(x==='gira')return gira();
+  if(x==='modo'){if(v!==RM){RM=v;RRES=null;verRuleta(`[data-v=${v}]`)}return}
+  if(x==='cero'){RUL[RM]=[];guardaRul();RRES=null;return verRuleta('#rgo')}
+  if(x==='volver')return verRuleta('#rgo');
+  if(x==='salidos')return verSalidos();
+  if(x==='retos')return verRetos(typeof RV==='number'?RV:null);
+  if(x==='reto')return verReto(+v);
+  if(x==='fabrica'){if(!b.dataset.seguro){b.dataset.seguro=1;b.textContent='Toca otra vez: se pierden tus cambios';return}
+    delete RET[RM];try{localStorage.setItem('retos',JSON.stringify(RET))}catch(e){}return verRetos()}
+  if(x==='quita'){const l=[...retos()];l.splice(RV,1);guardaRet(l);verRetos()}});
 /* ---------- montaje y deslizamiento ---------- */
 recalcula();
 P[0].innerHTML=equipo();ajustaClasif();P[1].innerHTML=convocatoria();P[2].innerHTML=directo();PRS.classList.add('pres');pintaRes();new ResizeObserver(ajustaRes).observe(PRS);PST.innerHTML=stats();
@@ -1082,6 +1217,7 @@ pager.addEventListener('click',e=>{let b;
 P[2].addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-part]'))return abreEd(b.dataset.part);
   if(T.closest('[data-empezar]'))return abrir('¿Empezar el partido?',empezarHTML(partido()));
+  if(T.closest('[data-ruleta]'))return abreRuleta();
   if(T.closest('[data-hora]'))return abrir('¿Cambia la hora?',horaHTML());
   if(T.closest('[data-vconv]')){MSEL=mkey(partido());paintAsis();P[1].scrollTop=0;return go(1)}
   if(b=T.closest('[data-g]'))return act('pick',+b.dataset.g);
@@ -1108,7 +1244,7 @@ const cierraFicha=()=>{SS.sel=null;PST.innerHTML=stats();PST.scrollTop=SS.y||0};
 /* botón de atrás de Android: deshace un paso y devuelve true; si no queda ninguno devuelve false y la app se cierra */
 window.atras=()=>{
   const i=$('#intro');if(i&&!i.classList.contains('gone'))return false;   /* bloqueada */
-  if(!panel.hidden){cerrar();return true}
+  if(!panel.hidden){if(!atrasRul())cerrar();return true}
   if(cur===1&&MSEL){MSEL='';paintAsis();return true}
   if(cur===4){
     if(SS.sel!=null){cierraFicha();return true}
@@ -1126,15 +1262,16 @@ function aplicaTema(){try{window.HuellaNativa&&HuellaNativa.tema&&HuellaNativa.t
 aplicaTema();
 const panel=$('#panel');let lastFocus=null;
 const pbox=panel.querySelector('.pbox');
-function abrir(tit,html,etq){const ya=!panel.hidden;if(tit)pbox.setAttribute('aria-labelledby','ptitle'),pbox.removeAttribute('aria-label');else pbox.removeAttribute('aria-labelledby'),pbox.setAttribute('aria-label',etq||'');lastFocus=ya?lastFocus:document.activeElement;$('#ptitle').textContent=tit;$('#pbody').innerHTML=html;pbox.style.transform='';pbox.scrollTop=0;panel.hidden=false;
+function abrir(tit,html,etq){const ya=!panel.hidden;if(tit)pbox.setAttribute('aria-labelledby','ptitle'),pbox.removeAttribute('aria-label');else pbox.removeAttribute('aria-labelledby'),pbox.setAttribute('aria-label',etq||'');lastFocus=ya?lastFocus:document.activeElement;$('#ptitle').textContent=tit;$('#pbody').innerHTML=html;pbox.classList.remove('rul');pbox.style.transform='';pbox.scrollTop=0;panel.hidden=false;
   if(!ya)try{history.pushState({panel:1},'')}catch(e){}$('#pclose').focus()}
 /* cerrar: deslizando hacia abajo; si se abrió con una entrada en el historial, se quita (botón atrás del móvil) */
-function cerrar(desdeAtras){if(panel.hidden)return;FICHA=null;
+function cerrar(desdeAtras){if(panel.hidden)return;FICHA=null;RV=null;RG++;
   const fin=()=>{panel.hidden=true;pbox.style.transform='';pbox.style.transition='';if(lastFocus&&document.contains(lastFocus))lastFocus.focus()};
   pbox.style.transition='transform .22s ease-in';pbox.style.transform='translateY(100%)';setTimeout(fin,220);
   if(!desdeAtras&&history.state&&history.state.panel)try{history.back()}catch(e){}}
 addEventListener('popstate',()=>{if(panel.hidden)return;
   if(FICHA!=null){try{history.pushState({panel:1},'')}catch(e){}verPlantilla(FICHA);return} /* de la ficha se vuelve a la lista */
+  if(atrasRul()){try{history.pushState({panel:1},'')}catch(e){}return}
   cerrar(true)});
 {let y0=null,dy=0,t0=0;
   pbox.addEventListener('touchstart',e=>{if(pbox.scrollTop>0){y0=null;return}y0=e.touches[0].clientY;dy=0;t0=Date.now();pbox.style.transition='none'},{passive:true});
