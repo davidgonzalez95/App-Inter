@@ -693,13 +693,14 @@ function guardaFicha(){
 function paintAsis(){
   const yo=$('#yo');
   if(yo&&!ALL.length)yo.innerHTML=`<div class="card who-am"><b>Añade la plantilla</b><span class="sample">Añade a los jugadores con su dorsal.</span><button class="cta" data-editplan>Añadir jugadores</button></div>`
+  else if(yo&&!db)yo.innerHTML=''; /* en el APK no se pregunta quién eres: se entra en el partido y se toca cada nombre */
   else if(yo){const me=ALL.find(p=>p.n===ME_N);
-    yo.innerHTML=!me?`<div class="card who-am"><b>¿Quién eres?</b><span class="sample">Elige tu nombre una vez y marca a qué partidos vas. Lo ve todo el equipo.</span>
+    yo.innerHTML=!me?`<div class="card who-am"><b>¿Quién eres?</b><span class="sample">Elige tu nombre una vez y luego marcas a qué partidos vas.</span>
       <div class="who">${ALL.map(p=>`<button data-me="${p.n}"><span>${dor(p)}</span>${esc(p.name)}</button>`).join('')}</div></div>`
      :`<div class="card mine-card"><div class="mh"><div><small>Tus partidos</small><b>${esc(me.name)}</b></div><button class="lnk" data-me="0">No soy yo</button></div>
-      ${UPCOMING.slice(0,3).map(m=>{const k=mkey(m),a=(ASIS[k]||{})[ME_N]||'';return `<div class="mrow"><div class="what"><b>${m.h?'Inter – '+esc(m.r):esc(m.r)+' – Inter'}</b><span>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}))} · ${esc(hm(m.d))}</span></div>
+      ${UPCOMING.slice(0,5).map(m=>{const k=mkey(m),a=(ASIS[k]||{})[ME_N]||'';return `<div class="mrow"><div class="what"><b>${m.h?'Inter – '+esc(m.r):esc(m.r)+' – Inter'}</b><span>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}))} · ${esc(hm(m.d))}</span></div>
        <div class="yn" role="group" aria-label="¿Vas a la jornada ${m.j}?"><button data-a="si" data-k="${k}" aria-pressed="${a==='si'}">Voy</button><button data-a="no" data-k="${k}" aria-pressed="${a==='no'}">No</button></div></div>`}).join('')}
-      <button class="cta alt" data-all="si" style="margin-top:10px">Voy a los ${Math.min(3,UPCOMING.length)}</button></div>`}
+      <button class="cta alt" data-all="si" style="margin-top:10px">Voy a todos</button></div>`}
   pintaConv();
   const s=$('#syncnote');if(s)s.textContent=online?'Lo que apuntes lo ve todo el equipo.':NB?'Sin conexión. Lo que apuntes se envía al equipo cuando vuelva.':'Lo que apuntes se guarda en este móvil.'}
 let TODOS=false;
@@ -1254,7 +1255,7 @@ pager.addEventListener('click',e=>{let b;
   if(e.target.closest('[data-mas]')){TODOS=true;paintAsis();return}
   if(b=e.target.closest('[data-cancela]')){const m=CAL.find(m=>mkey(m)===b.dataset.cancela);if(m)abrir('¿Cancelar el partido?',cancelaHTML(m));return}
   if(b=e.target.closest('[data-ap]')){const k=b.dataset.ap;setHora(k,(HORAS[k]||{}).ap?null:{ap:1});return}
-  if(b=e.target.closest('[data-all]')){UPCOMING.slice(0,3).forEach(m=>setAsis(mkey(m),ME_N,'si_all'));return}
+  if(b=e.target.closest('[data-all]')){UPCOMING.slice(0,5).forEach(m=>setAsis(mkey(m),ME_N,'si_all'));return}
   if(b=e.target.closest('[data-a]')){const n=b.dataset.n,k=b.dataset.k,a=b.dataset.a;setAsis(k,+(n||ME_N),a);const f=pager.querySelector(n?`.jgc[data-n="${n}"]`:`:not([data-n])[data-k="${k}"][data-a="${a}"]`);if(f)f.focus({preventScroll:true})}});
 P[2].addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-part]'))return abreEd(b.dataset.part);
@@ -1443,7 +1444,7 @@ function nube(){
     COLA[p]=v;guarda('nube_cola',COLA);envia()}}}
 (async()=>{
   try{
-    if(!window.claude){NB=nube();return}
+    if(!window.claude){ME_N=0;NB=nube();return}
     if(!window.claude||!claude.use)return;
     db=await claude.use('db');if(!db)return;
     db.collection('asis').onSnapshot(q=>{online=true;const A={};q.docs.forEach(d=>{const v=d.data();(A[v.match]||(A[v.match]={}))[v.n]=v.a});ASIS=A;paintAsis()},()=>{online=false;paintAsis()});
