@@ -6,6 +6,9 @@ import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.SoundPool;
 import android.graphics.drawable.ColorDrawable;
 import android.content.SharedPreferences;
 import android.os.Build;
@@ -66,6 +69,7 @@ public class MainActivity extends AppCompatActivity {
         final boolean claro = "amarillo".equals(tema) || "blanco".equals(tema);
         getWindow().setBackgroundDrawable(new ColorDrawable(fondo));
         prepararAvisos();
+        prepararClic();
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .build();
@@ -123,7 +127,26 @@ public class MainActivity extends AppCompatActivity {
         runOnUiThread(() -> web.evaluateJavascript(js, null));
     }
 
+    // Clic de la entrada (el mismo sonido que la app de Finanzas), precargado para que suene a tiempo.
+    private SoundPool sonidos;
+    private int clicId;
+    private boolean clicListo;
+    private void prepararClic() {
+        sonidos = new SoundPool.Builder().setMaxStreams(2).setAudioAttributes(new AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
+        sonidos.setOnLoadCompleteListener((sp, id, estado) -> clicListo = estado == 0);
+        clicId = sonidos.load(this, R.raw.clic, 1);
+    }
+
     private class Huella {
+        // Suena solo con el móvil en modo sonido (en silencio o vibración no hace nada).
+        @JavascriptInterface
+        public void clic() {
+            AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+            if (am == null || am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) return;
+            if (sonidos != null && clicListo) sonidos.play(clicId, 0.7f, 0.7f, 1, 0, 1f);
+        }
         private boolean reintentado = false;
         @JavascriptInterface
         public boolean disponible() {

@@ -422,7 +422,7 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 /* ---- Ruleta de retos ---- */
 .pch h2{margin-right:auto!important}.brul{display:flex;align-items:center;gap:7px;min-height:40px;margin-right:16px;padding:0 14px 0 10px;border:0;border-radius:8px;background:var(--ye);color:#141414;font-size:15px;font-weight:700;cursor:pointer}.brul svg{width:20px;height:20px;flex:none}
 :root:is([data-tema=cielo],[data-tema=amarillo],[data-tema=blanco]) .brul{background:#ffd200}
-.pacc{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none;width:min(220px,58%)}.pacc.uno{grid-template-columns:1fr;width:auto}
+.pch:has(.pacc){margin-bottom:10px}.pacc{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex:none;width:min(220px,58%)}.pacc.uno{grid-template-columns:1fr;width:auto}
 .pacc .brul,.pacc .bconv{margin:0;min-height:40px;height:40px;justify-content:center;border-radius:12px;font:700 15px/1.1 Inter,sans-serif;padding:0 10px;text-align:center}
 .bconv{display:flex;align-items:center;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
 .brul.ancho{width:100%;min-height:44px;margin:8px 0 0;justify-content:center}
@@ -431,9 +431,7 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 :root[data-tema=cielo]{--t1:#06202f;--g2:#fff;--t2:#0c2233;--g3:#0c2f49;--t3:#fff;--aro:#0c2f49}
 :root[data-tema=amarillo]{--t1:#1a1600;--g2:#1d1a05;--t2:#ffe46b;--g3:#fffdf2;--t3:#1a1600;--aro:#1d1a05}
 :root[data-tema=blanco]{--g1:#fff;--t1:#141414;--g2:#141414;--t2:#fff;--g3:#cfcfcb;--t3:#141414;--aro:#141414}
-/* con número impar, el último gajo repite el color del anterior; una raya fina separa todos los gajos para que ninguno parezca marcado */
 .sec path{stroke:var(--aro);stroke-width:1.2;stroke-linejoin:round}
-:root .sec path[fill="var(--g3)"]{fill:color-mix(in srgb,var(--g1) 30%,var(--g2))}:root .sec text[fill="var(--t3)"]{fill:var(--t2)}
 .pbox.rul{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px)}.rul .shh{margin-bottom:4px}
 .rul .gn{margin-bottom:12px}
 .rueda{position:relative;width:min(300px,100%,max(200px,100vh - 404px));aspect-ratio:1;margin:0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -1087,10 +1085,12 @@ const rFaltan=()=>rPool().filter(p=>!RUL[RM].some(x=>x[0]===p.n));
 function abreRuleta(){const m=partido(),k=m?mkey(m):'';if(RUL.k!==k){RUL={k,c:[],p:[]};guardaRul()}
   RM=vivo(m).estado==='previa'?'c':'p';RRES=null;verRuleta()}
 /* rueda dibujada con los que quedan; el primero queda centrado bajo la lengüeta */
-function ruedaSVG(L){const n=L.length,a=2*Math.PI/n,pt=(r,t)=>`${(150+r*Math.sin(t)).toFixed(2)} ${(150-r*Math.cos(t)).toFixed(2)}`;
-  const col=i=>n>1&&n%2&&i===n-1?2:i%2+1,corto=s=>s.length>10?s.slice(0,9).trim()+'…':s;
+/* con número impar de jugadores cada uno sale dos veces (enfrente): así los colores siempre alternan */
+const doble=L=>L.length>1&&L.length%2?[...L,...L]:L;
+function ruedaSVG(L0){const L=doble(L0),n=L.length,n0=L0.length,a=2*Math.PI/n,pt=(r,t)=>`${(150+r*Math.sin(t)).toFixed(2)} ${(150-r*Math.cos(t)).toFixed(2)}`;
+  const col=i=>i%2+1,corto=s=>s.length>10?s.slice(0,9).trim()+'…':s;
   return `<svg id="rgira" class="${n<9?'pocos':''}" viewBox="0 0 300 300" aria-hidden="true">${L.map((p,i)=>{const c=col(i),d=n===1?'M150 5a145 145 0 1 1-.01 0z':`M150 150L${pt(145,(i-.5)*a)}A145 145 0 ${n<2?1:0} 1 ${pt(145,(i+.5)*a)}z`;
-    return `<g class="sec" data-i="${i}"><path d="${d}" fill="var(--g${c})"/><text x="270" y="150" fill="var(--t${c})" transform="rotate(${(i*360/n-90).toFixed(3)} 150 150)">${esc(corto(p.name))}</text></g>`}).join('')}
+    return `<g class="sec" data-i="${i}" data-p="${i%n0}"><path d="${d}" fill="var(--g${c})"/><text x="270" y="150" fill="var(--t${c})" transform="rotate(${(i*360/n-90).toFixed(3)} 150 150)">${esc(corto(p.name))}</text></g>`}).join('')}
    <circle class="aro" cx="150" cy="150" r="145"/>${n>1?L.map((_,i)=>{const [x,y]=pt(145,(i+.5)*a).split(' ');return `<circle class="clavo" cx="${x}" cy="${y}" r="2.4"/>`}).join(''):''}</svg>`}
 function verRuleta(foco){RV='rueda';RG++;
   const T=rPool(),L=rFaltan(),R=RRES,hay=RUL[RM].length,rueda=R?R.L:L.length?L:T;
@@ -1105,12 +1105,12 @@ function verRuleta(foco){RV='rueda';RG++;
   pbox.classList.add('rul');
   if(R){$('#rgira').style.transform=`rotate(${R.g}deg)`;marcaSale(R.i)}
   const b=foco&&$('#pbody').querySelector(foco);if(b)b.focus({preventScroll:true})}
-const marcaSale=i=>{const s=$('#rgira');s.querySelector(`[data-i="${i}"]`).classList.add('sale');s.classList.add('ya')};
+const marcaSale=i=>{const s=$('#rgira'),g=s.querySelector(`[data-i="${i}"]`);s.querySelectorAll(`[data-p="${g.dataset.p}"]`).forEach(x=>x.classList.add('sale'));s.classList.add('ya')};
 function gira(){
   const L=rFaltan();if($('#rgo').disabled||!L.length)return;
   if(!retos().length)return verRetos();
   RRES=null;verRuleta('#rgo');
-  const yo=++RG,n=L.length,paso=360/n,i=Math.floor(Math.random()*n),p=L[i];
+  const yo=++RG,W=doble(L),n=W.length,paso=360/n,i=Math.floor(Math.random()*n),p=W[i];
   const usados=RUL[RM].map(x=>x[1]),libres=retos().filter(t=>!usados.includes(t)),t=azar(libres.length?libres:retos());
   const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* se para en cualquier punto del sector que ha salido, no siempre en el centro */
@@ -1126,7 +1126,7 @@ function gira(){
     /* cada clavo que pasa empuja la lengüeta */
     if(c!==antes){antes=c;flex=1}else flex*=Math.exp(-(now-ult)/70);ult=now;
     le.style.transform=n>1?`rotate(${-24*flex}deg)`:'';
-    const q=L[((-c%n)+n)%n];if(nom.textContent!==q.name){nom.textContent=q.name;nu.textContent=dor(q)}
+    const q=W[((-c%n)+n)%n];if(nom.textContent!==q.name){nom.textContent=q.name;nu.textContent=dor(q)}
     if(x<1)return requestAnimationFrame(cuadro);
     le.style.transition='transform .2s';le.style.transform='';marcaSale(i);
     if(!quieto)$('.reje .cam').animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});
@@ -1365,7 +1365,7 @@ function conectaFB(){
 
 const v=$('#v'),fp=$('#fp'),hint=$('#hint'),intro=$('#intro'),prog=$('#prog');
 $('#replay').addEventListener('click',()=>location.reload());
-const C=2*Math.PI*47,HOLD=700,WAIT=0,FIN=2.55;
+const C=2*Math.PI*47,HOLD=700,WAIT=0,FIN=2.55,CLIC=1.55;let clicado=false;
 prog.style.strokeDasharray=C;prog.style.strokeDashoffset=C;
 let state='intro',t0=0,raf=0;
 const setP=p=>prog.style.strokeDashoffset=C*(1-p);
@@ -1404,6 +1404,8 @@ function waitNow(){v.pause();
 if(NAT){let fuera=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')fuera=Date.now();else if(fuera&&Date.now()-fuera>120000)location.reload()})}
 function watch(){
   /* el vídeo baja el escudo al centro a partir de FIN: se corta antes y vuela al logo desde donde está */
+  /* clic cuando las letras terminan de colocarse (el pequeño golpe del escudo) */
+  if(state==='enter'&&!clicado&&v.classList.contains('vis')&&v.currentTime>=CLIC){clicado=true;try{NAT&&NAT.clic&&NAT.clic()}catch(e){}}
   if(state==='enter'&&(v.ended||v.currentTime>=FIN))enterApp(true);
   if(state!=='done')requestAnimationFrame(watch)}
 let started=false;
