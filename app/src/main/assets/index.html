@@ -1455,7 +1455,7 @@ function nube(){
 
 const v=$('#v'),fp=$('#fp'),hint=$('#hint'),intro=$('#intro'),prog=$('#prog');
 $('#replay').addEventListener('click',()=>location.reload());
-const C=2*Math.PI*47,HOLD=700,WAIT=0,FIN=2.55,CLIC=1.50;let clicado=false;
+const C=2*Math.PI*47,HOLD=700,WAIT=0,FIN=2.55,CLIC=2.35;let clicado=false;
 prog.style.strokeDasharray=C;prog.style.strokeDashoffset=C;
 let state='intro',t0=0,raf=0;
 const setP=p=>prog.style.strokeDashoffset=C*(1-p);
