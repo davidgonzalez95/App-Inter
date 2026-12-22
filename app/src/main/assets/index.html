@@ -199,7 +199,7 @@ td.pts{font-weight:700}
 .chips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;font-size:14px;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 .frow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.frow input[type=search],#cod{flex:1;min-width:150px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px;font:15px Inter,sans-serif}
+.frow input[type=search]{flex:1;min-width:150px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px;font:15px Inter,sans-serif}
 .tg{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);min-height:44px}
 .tg input{width:18px;height:18px;accent-color:var(--ye)}
 tr.pr{cursor:pointer}tr.pr:focus-visible{outline:2px solid var(--ye);outline-offset:-2px}
@@ -227,6 +227,10 @@ button.row{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .mine-card{padding:14px}.mh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.mh small{display:block;color:var(--mute);font-size:12px}.mh b{font-size:18px}
 .mrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
 .mrow .what b{font-size:15px}
+.conv{padding:12px 14px}.cres{display:flex;gap:16px;padding-bottom:10px;font-size:14px;color:var(--mute)}.cres b{font-size:18px;color:var(--ink)}.cres .si b{color:var(--gr)}.cres .nn b{color:var(--rd)}
+.conv .mrow{padding:6px 0}.cnom{flex:1;min-width:0;font-size:15px;overflow-wrap:anywhere}
+.dorsal{flex:none;width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font:700 19px 'Barlow Condensed',Inter,sans-serif;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.dorsal.si{background:var(--gr);color:#141414}.dorsal.no{opacity:.5}
 .mchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px;overscroll-behavior-x:contain}
 .mchips button{flex:none;display:grid;text-align:left;gap:1px;min-width:132px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel);cursor:pointer}
 .mchips button b{font-size:14px}.mchips button span{font-size:12px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}.mchips i{font-style:normal;font-size:12px;color:#57d17f;font-weight:600}
@@ -393,9 +397,14 @@ const MATCHES=MY.filter(m=>m.s).sort((a,b)=>b.j-a.j).map(m=>({j:m.j,d:m.dt.toLoc
 const TABLE=LGT;
 const LASTJ=Math.max(...LGM.filter(m=>m[6]!=null).map(m=>m[0]));
 let JSEL=LASTJ;
-/* La plantilla NO va en el código (el repo es público): llega de la base de datos del equipo y se guarda en el móvil */
-let SQUAD=[['Plantilla',[]]];
-try{const c=JSON.parse(localStorage.getItem('plantilla')||'null');if(Array.isArray(c))SQUAD=[['Plantilla',c.map(x=>[x[0],x[1],'',0])]]}catch(e){}
+/* Cada jugador: [id fijo, nombre, dorsal]. El id no cambia aunque cambie el dorsal: las respuestas van por id */
+/* de fábrica: solo apodos y dorsales de la 26-27 (el repo es público) */
+const PLANTILLA_APP=[[1,'Juancar',1],[2,'Edu',2],[3,'Pablo',3],[4,'Castillo',4],[6,'Dolado',6],[9,'Jose',9],[10,'Kico',10],[11,'Simi',11],[12,'Fernando',12],[15,'Jerome',15],[17,'Comu',17],[20,'Sufi',20],[23,'Jorgito',23],[33,'Pereza',33],[66,'Sevi',66],[94,'Norte',94]];
+const normP=l=>l.filter(Boolean).map(x=>x[2]==null||x[2]===''?[+x[0],String(x[1])]:[+x[0],String(x[1]),+x[2]]).sort((a,b)=>(a[2]??999)-(b[2]??999)||a[1].localeCompare(b[1],'es'));
+const aSquad=l=>[['Plantilla',normP(l).map(x=>[x[0],x[1],'',x[2]])]];
+const aAll=()=>SQUAD.flatMap(([g,ps])=>ps.map(p=>({n:p[0],name:p[1],pos:p[2],d:p[3]})));
+let SQUAD=aSquad(PLANTILLA_APP);
+try{const c=JSON.parse(localStorage.getItem('plantilla')||'null');if(Array.isArray(c)&&c.length)SQUAD=aSquad(c)}catch(e){}
 /* estadísticas de la temporada: datos de ejemplo hasta que se apunten desde Directo */
 const ST=new Proxy({},{get:(o,n)=>{n=+n;let s=n*9301+49297;const r=()=>(s=(s*233280+49297)%1e6)/1e6;return o[n]||(o[n]=[4+Math.floor(r()*5),0,Math.floor(r()*6),Math.floor(r()*5),Math.floor(r()*3),0])}});
 const COLS=[['pj','PJ','Partidos jugados'],['min','Min','Minutos'],['g','G','Goles'],['a','A','Asistencias'],['ta','TA','Tarjetas amarillas'],['tr','TR','Tarjetas rojas']];
@@ -414,7 +423,8 @@ const mkey=m=>m.d.getFullYear()+'-'+String(m.d.getMonth()+1).padStart(2,'0')+'-'
 let MSEL=UPCOMING[0]?mkey(UPCOMING[0]):'';
 let ME_N=0;try{ME_N=+(localStorage.getItem('yo')||0)}catch(e){}
 const saluda=()=>{const h=document.getElementById('hola');if(h){const p=ME_N&&SQUAD[0][1].find(x=>x[0]===ME_N);h.textContent=p?'Hola, '+p[1]:'Hola'}};
-let ALL=SQUAD.flatMap(([g,ps])=>ps.map(p=>({n:p[0],name:p[1],pos:p[2]})));
+let ALL=aAll();
+const dor=p=>p.d??ini(p.name);
 const pname=n=>{const p=ALL.find(p=>p.n===n);return p?p.name:'—'};
 let ASIS={}, LIVE=null, db=null, online=false, picking=false;
 const FB_URL='https://inter-c03a6-default-rtdb.europe-west1.firebasedatabase.app';
@@ -464,28 +474,47 @@ function resultados(){
   <div id="lres">${listaRes()}</div>
   <a class="extl" href="${FUENTE}/results" target="_blank" rel="noopener">Ver los resultados en la web oficial ↗</a>
 `}
+const formPlan=v=>`<form id="fplan"><span class="sample">Un jugador por línea, con el dorsal delante. Se guarda en este móvil${CODIGO?' y les sale a todos los del equipo':''}.</span>
+  <textarea id="plan" rows="8" aria-label="Plantilla: dorsal y nombre, un jugador por línea" placeholder="1 Nombre&#10;2 Nombre&#10;3 Nombre">${esc(v)}</textarea><button class="cta">Guardar plantilla</button></form>`;
+/* "10 Nombre", "10. Nombre" o "Nombre 10". Quien ya estaba conserva su id y, con él, sus respuestas */
+function leePlan(t){
+  const vis=new Set(),L=[];
+  t.split(/\n|,/).forEach(l=>{l=l.replace(/[\u2060\u200b]/g,'').replace(/\(.*?\)/g,'').replace(/^\s*[-•*]\s*/,'').trim();
+    const m=l.match(/^(?:n\.?º\s*)?(\d{1,2})\s*[.):-]?\s+(.+)$/i)||(x=>x&&[0,x[2],x[1]])(l.match(/^(.+?)\s+(\d{1,2})$/));
+    let n=(m?m[2]:l).trim(),k=n.toLowerCase();if(!n||n.length>29||/^\d+$/.test(n)||vis.has(k))return;vis.add(k);
+    L.push({n:n.charAt(0).toUpperCase()+n.slice(1),k,d:m?+m[1]:null})});
+  const ids=new Set();L.forEach(p=>{const y=ALL.find(a=>a.name.toLowerCase()===p.k);if(y){p.id=y.n;ids.add(y.n)}});
+  /* ids de antiguos jugadores: no se reutilizan, para no heredar sus respuestas */
+  ALL.forEach(a=>ids.add(a.n));Object.values(ASIS).forEach(r=>Object.keys(r).forEach(n=>r[n]&&ids.add(+n)));
+  L.forEach(p=>{if(p.id)return;let i=p.d;if(!i||ids.has(i)){i=100;while(ids.has(i))i++}p.id=i;ids.add(i)});
+  return L.map(p=>[p.id,p.n,p.d])}
+function guardaPlan(t){const l=normP(leePlan(t));if(!l.length)return false;
+  if(FB)FB.put('plantilla',l);else if(db)db.doc('plantilla/lista').set({l:l.map(x=>({n:x[0],name:x[1],d:x[2]??null}))}).catch(()=>{});
+  if(document.activeElement)document.activeElement.blur();
+  if(ME_N&&!l.some(x=>x[0]===ME_N)){ME_N=0;try{localStorage.setItem('yo',0)}catch(e){}}
+  setPlantilla(l);return true}
 function paintAsis(){
   const yo=$('#yo');
-  const escribiendo=document.activeElement&&['plan','cod'].includes(document.activeElement.id);
+  const escribiendo=document.activeElement&&document.activeElement.id==='plan';
   if(yo&&!ALL.length&&escribiendo){}
-  else if(yo&&!ALL.length){yo.innerHTML=`<div class="card who-am"><b>Conecta con tu equipo</b><span class="sample">Escribe el código del equipo que se ha pasado por el grupo. Solo hace falta una vez.</span>
-      <form class="frow" id="fcod" style="margin-top:10px"><input id="cod" autocomplete="off" autocapitalize="none" placeholder="Código del equipo" aria-label="Código del equipo" value="${esc(CODIGO)}"><button class="cta" style="width:auto;padding:0 18px">Entrar</button></form>
-      ${CODIGO?(`<span class="sample" style="display:block;margin-top:8px">${online?'Conectado con el equipo.':'Sin conexión con la base de datos todavía: lo que hagas se guarda en este móvil y se sube al conectar.'}</span>`+`<form id="fplan" style="margin-top:14px"><b>Este equipo aún no tiene plantilla</b><span class="sample" style="display:block">Pega los nombres, uno por línea. Lo haces una vez y les sale a todos.</span>
-        <textarea id="plan" rows="8" aria-label="Plantilla, un nombre por línea" placeholder="Norte&#10;Pablo&#10;Edu…"></textarea><button class="cta">Guardar plantilla</button></form>`
-):''}</div>`}
+  else if(yo&&!ALL.length)yo.innerHTML=`<div class="card who-am"><b>Añade la plantilla</b>${formPlan('')}</div>`
+  else if(yo&&!CODIGO&&!db)yo.innerHTML=''; /* sin compartir, basta con la lista de abajo */
   else if(yo){const me=ALL.find(p=>p.n===ME_N);
     yo.innerHTML=!me?`<div class="card who-am"><b>¿Quién eres?</b><span class="sample">Elige tu nombre una vez y luego marcas a qué partidos vas.</span>
-      <div class="who">${ALL.map(p=>`<button data-me="${p.n}"><span>${ini(p.name)}</span>${esc(p.name)}</button>`).join('')}</div></div>`
+      <div class="who">${ALL.map(p=>`<button data-me="${p.n}"><span>${dor(p)}</span>${esc(p.name)}</button>`).join('')}</div></div>`
      :`<div class="card mine-card"><div class="mh"><div><small>Tus partidos</small><b>${esc(me.name)}</b></div><button class="lnk" data-me="0">No soy yo</button></div>
       ${UPCOMING.slice(0,5).map(m=>{const k=mkey(m),a=(ASIS[k]||{})[ME_N]||'';return `<div class="mrow"><div class="what"><b>${m.h?'Inter – '+esc(m.r):esc(m.r)+' – Inter'}</b><span>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}))} · ${esc(hm(m.d))}</span></div>
        <div class="yn" role="group" aria-label="¿Vas a la jornada ${m.j}?"><button data-a="si" data-k="${k}" aria-pressed="${a==='si'}">Voy</button><button data-a="no" data-k="${k}" aria-pressed="${a==='no'}">No</button></div></div>`}).join('')}
       <button class="cta alt" data-all="si" style="margin-top:10px">Voy a todos</button></div>`}
-  document.querySelectorAll('[data-cnt]').forEach(el=>{const r=ASIS[el.dataset.cnt]||{};el.textContent=Object.values(r).filter(v=>v==='si').length+' van'});
+  document.querySelectorAll('[data-cnt]').forEach(el=>{const r=ASIS[el.dataset.cnt]||{};el.textContent=ALL.filter(p=>r[p.n]==='si').length+' van'});
   document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===MSEL)));
-  const c=$('#conv');if(c){const r=ASIS[MSEL]||{},si=ALL.filter(p=>r[p.n]==='si'),no=ALL.filter(p=>r[p.n]==='no'),nr=ALL.filter(p=>!r[p.n]);
-    const grp=(t,l,cl)=>`<div class="cg"><div class="cgh ${cl}"><b>${l.length}</b> ${t}</div>${l.length?`<div class="names">${l.map(p=>`<button data-who="${p.n}" aria-label="${esc(p.name)}: ${t}. Toca para cambiar"><i>${ini(p.name)}</i>${esc(p.name)}</button>`).join('')}</div>`:''}</div>`;
-    c.innerHTML=`<div class="card">${grp('van',si,'si')}${grp('no van',no,'nn')}${grp('sin responder',nr,'')}</div>`}
-  const s=$('#syncnote');if(s)s.textContent=online?'Las respuestas se comparten con todo el equipo.':'Sin conexión con el equipo: las respuestas solo se guardan en este móvil.'}
+  const c=$('#conv');if(c){const r=ASIS[MSEL]||{},cu=v=>ALL.filter(p=>(r[p.n]||'')===v).length;
+    c.innerHTML=!ALL.length?'<p class="sample">Cuando añadas la plantilla, aquí apuntas a cada jugador.</p>'
+     :`<div class="card conv"><div class="cres" aria-live="polite"><span class="si"><b>${cu('si')}</b> van</span><span class="nn"><b>${cu('no')}</b> no van</span><span><b>${cu('')}</b> sin decir</span></div>
+      ${ALL.map(p=>{const v=r[p.n]||'';return `<div class="mrow"><span class="dorsal${v?' '+v:''}">${dor(p)}</span><b class="cnom">${esc(p.name)}</b>
+       <div class="yn" role="group" aria-label="${esc(p.name)}"><button data-a="si" data-n="${p.n}" data-k="${MSEL}" aria-pressed="${v==='si'}">Va</button><button data-a="no" data-n="${p.n}" data-k="${MSEL}" aria-pressed="${v==='no'}">No va</button></div></div>`}).join('')}
+      <button class="ghost" data-editplan>Editar plantilla y dorsales</button></div>`}
+  const s=$('#syncnote');if(s)s.textContent=online?'Las respuestas se comparten con todo el equipo.':'Lo que apuntes se guarda en este móvil.'}
 function setAsis(k,n,a){
   const r=ASIS[k]||(ASIS[k]={});if(r[n]===a&&a!=='si_all')a='';
   if(a==='si_all')a='si';r[n]=a;paintAsis();
@@ -510,7 +539,6 @@ function directo(){
   <h3 class="sub">Quién va a cada partido</h3>
   <div class="mchips" role="group" aria-label="Partido">${UPCOMING.slice(0,5).map(m=>`<button data-m="${mkey(m)}" aria-pressed="${mkey(m)===MSEL}"><b>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}))}</b><span>vs ${esc(m.r)}</span><i data-cnt="${mkey(m)}"></i></button>`).join('')}</div>
   <div id="conv"></div>
-  <p class="sample" style="margin-top:6px">Toca un nombre para apuntarle: va, no va o sin responder.</p>
   <p class="sample" id="syncnote" style="margin-top:10px"></p>
   <h2>Próximos partidos</h2>
   <div class="list">${UPCOMING.slice(0,4).map((m,i)=>`<div class="row${i?'':' nx'}"><div class="when"><b>${m.d.getDate()}</b><span>${esc(m.d.toLocaleDateString('es-ES',{month:'short'}))}</span></div>${escu(m.r,'md')}<div class="what"><b>${vsName(m)}</b><span>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{weekday:'short'}))} ${esc(hm(m.d))} · ${esc(m.f)}</span></div><span class="pill">${m.h?'Casa':'Fuera'}</span></div>`).join('')}</div>`}
@@ -528,7 +556,7 @@ function paintLive(){
    ${mine.length||theirs.length?`<div class="mgs"><div>${mine.map(e=>`<span>${esc(e.n?pname(e.n):'Gol')} ${e.m}'</span>`).join('')}</div><i class="ball" aria-hidden="true"></i><div>${theirs.map(e=>`<span>${e.m}'</span>`).join('')}</div></div>`:''}`;
   clock();
   const c=$('#ctrl'),E=L.estado;
-  const pick=(title,attr,extra)=>`<div class="sheet"><div class="shh"><b>${title}</b><button class="lnk" data-x="cancel">Cancelar</button></div><div class="who">${ALL.map(p=>`<button ${attr}="${p.n}"><span>${ini(p.name)}</span>${esc(p.name)}</button>`).join('')}${extra||''}</div></div>`;
+  const pick=(title,attr,extra)=>`<div class="sheet"><div class="shh"><b>${title}</b><button class="lnk" data-x="cancel">Cancelar</button></div><div class="who">${ALL.map(p=>`<button ${attr}="${p.n}"><span>${dor(p)}</span>${esc(p.name)}</button>`).join('')}${extra||''}</div></div>`;
   if(STEP&&STEP.k==='gol')c.innerHTML=pick('¿Quién ha marcado?','data-g','<button data-g="0">Sin asignar</button>');
   else if(STEP&&STEP.k==='asis')c.innerHTML=pick('¿Asistencia de…?','data-as','<button data-as="0">Sin asistencia</button>');
   else if(STEP&&STEP.k==='tarjeta')c.innerHTML=pick('¿A quién le han sacado tarjeta?','data-tj','');
@@ -601,9 +629,9 @@ const buildH=()=>{
 };
 let H=buildH();
 function setPlantilla(list){
-  if(!Array.isArray(list))return;list=list.filter(Boolean);
+  if(!Array.isArray(list))return;list=normP(list);
   const key=JSON.stringify(list);try{if(localStorage.getItem('plantilla')===key&&ALL.length)return;localStorage.setItem('plantilla',key)}catch(e){}
-  SQUAD=[['Plantilla',list.map(x=>[x[0],x[1],'',0])]];ALL=SQUAD.flatMap(([g,ps])=>ps.map(p=>({n:p[0],name:p[1],pos:p[2]})));H=buildH();
+  SQUAD=aSquad(list);ALL=aAll();H=buildH();
   saluda();paintAsis();if(!STEP)paintLive();rerenderStats()}
 const scopeName=s=>s==='all'?`Histórico ${H.SE[0].slice(0,4)}–${+H.SE[H.CUR].slice(0,4)+1}`:H.SE[+s]+(+s===H.CUR?' (actual)':'');
 let SS={scope:'all',sub:'jug',pos:'',q:'',sort:'g',only:false,sel:null,cat:'g',full:false};
@@ -647,7 +675,7 @@ function jugadores(){
   return `<div class="seg cat" role="group" aria-label="Clasificar por">${CATS.map(([c,l])=>`<button data-cat="${c}" aria-pressed="${k===c}">${l}</button>`).join('')}</div>
   <div class="fil">
   <div class="frow"><input id="q" type="search" placeholder="Buscar jugador" aria-label="Buscar jugador" value="${esc(SS.q)}" autocomplete="off"></div></div>
-  <div class="card rlist">${ranking||`<p class="sample" style="margin:6px 0">${ALL.length?'Nadie con ese nombre.':'Aún no hay plantilla: conecta con tu equipo en la pestaña Partidos.'}</p>`}</div>
+  <div class="card rlist">${ranking||`<p class="sample" style="margin:6px 0">${ALL.length?'Nadie con ese nombre.':'Aún no hay plantilla: añádela en la pestaña Partidos.'}</p>`}</div>
   ${R.length>10?`<button class="ghost" data-full>${SS.full?'Ver solo los 10 primeros':'Ver los '+R.length+' jugadores'}</button>`:''}
   <h2>Tabla completa</h2>
   <div class="card tw"><table class="st"><thead><tr><th>#</th><th>Jugador</th>${cols.map(c=>`<th${c[0]===SS.sort?' aria-sort="descending"':''}><button data-s="${c[0]}" aria-label="Ordenar por ${c[2]}">${c[1]}${c[0]===SS.sort?' ▾':''}</button></th>`).join('')}</tr></thead><tbody>
@@ -726,12 +754,8 @@ function histEq(n){
 function toggleEq(tr){const n=tr.dataset.eq,i=TABLE.findIndex(x=>x[0]===n),x=TABLE[i];
   abrir('',`<div style="display:flex;justify-content:center;margin:-4px 0 8px">${escu(n,'xl')}</div><h3 class="eq-nom">${esc(n)}</h3><p class="sample" style="margin-top:0;text-align:center">${i+1}º · ${x[2]} puntos · ${x[5]}G ${x[6]}E ${x[7]}P · goles ${x[3]}-${x[4]}</p>${histEq(n)}`,n)}
 P[0].addEventListener('keydown',e=>{const tr=e.target.closest('.tr-eq');if(tr&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleEq(tr)}});
-pager.addEventListener('submit',e=>{if(e.target.id==='fcod'){e.preventDefault();if(setCodigo($('#cod').value))paintAsis()}
-  if(e.target.id==='fplan'){e.preventDefault();
-    const nombres=[...new Set($('#plan').value.split(/\n|,|\s+y\s+/).map(s=>s.replace(/^\s*[-•*\d]+[.)-]?\s*/,'').replace(/\(.*?\)/g,'').replace(/[\u2060\u200b]/g,'').trim()).filter(s=>s&&s.length<30))];
-    if(!nombres.length)return;const l=nombres.map((n,i)=>[i+1,n.charAt(0).toUpperCase()+n.slice(1)]);
-    if(FB)FB.put('plantilla',l);else if(db)db.doc('plantilla/lista').set({l:l.map(x=>({n:x[0],name:x[1]}))}).catch(()=>{});
-    setPlantilla(l)}});
+pager.addEventListener('submit',e=>{if(e.target.id==='fplan'){e.preventDefault();guardaPlan($('#plan').value)}});
+$('#pbody').addEventListener('submit',e=>{if(e.target.id==='fplan'){e.preventDefault();if(guardaPlan(e.target.querySelector('textarea').value))$('#pclose').click()}});
 PRS.addEventListener('click',e=>{
   if(e.target.closest('#fj'))abrir('Jornada',`<div class="temps">${['all',...JORS().reverse()].map(k=>`<button data-rj="${k}" aria-pressed="${RJ===k}"><span>${k==='all'?'Todas':'Jornada '+k}</span>${RJ===k?'✓':''}</button>`).join('')}</div>`);
   if(e.target.closest('#fe'))abrir('Equipo',`<div class="temps">${['all',...TABLE.map(x=>x[0])].map(k=>`<button data-re="${esc(k)}" aria-pressed="${RE===k}"><span class="selt">${k==='all'?'Todos':escu(k)+esc(k)}</span>${RE===k?'✓':''}</button>`).join('')}</div>`)});
@@ -739,10 +763,10 @@ P[0].addEventListener('click',e=>{const tq=e.target.closest('.tr-eq');if(tq){tog
 });
 pager.addEventListener('click',e=>{let b;
   if(b=e.target.closest('[data-me]')){ME_N=+b.dataset.me;try{localStorage.setItem('yo',ME_N)}catch(x){}saluda();paintAsis();return}
-  if(b=e.target.closest('[data-who]')){const n=b.dataset.who,a=(ASIS[MSEL]||{})[n]||'',nx=a===''?'si':a==='si'?'no':'';const r=ASIS[MSEL]||(ASIS[MSEL]={});r[n]=nx;paintAsis();try{localStorage.setItem('asis2',JSON.stringify(ASIS))}catch(x){}if(FB)FB.put('asis/'+MSEL+'/'+n,nx||null);else if(online)db.doc('asis/'+MSEL+'-'+n).set({match:MSEL,n:+n,a:nx,at:Date.now()}).catch(()=>{});return}
+  if(e.target.closest('[data-editplan]')){abrir('Plantilla',`<div class="who-am">${formPlan(ALL.map(p=>(p.d!=null?p.d+' ':'')+p.name).join('\n'))}</div>`);return}
   if(b=e.target.closest('[data-m]')){MSEL=b.dataset.m;paintAsis();return}
   if(b=e.target.closest('[data-all]')){UPCOMING.slice(0,5).forEach(m=>setAsis(mkey(m),ME_N,'si_all'));return}
-  if(b=e.target.closest('[data-a]'))setAsis(b.dataset.k,ME_N,b.dataset.a)});
+  if(b=e.target.closest('[data-a]')){const n=b.dataset.n,k=b.dataset.k,a=b.dataset.a;setAsis(k,+(n||ME_N),a);const f=pager.querySelector(`${n?`[data-n="${n}"]`:':not([data-n])'}[data-k="${k}"][data-a="${a}"]`);if(f)f.focus({preventScroll:true})}});
 P[1].addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-g]'))return act('pick',+b.dataset.g);
   if(b=T.closest('[data-as]'))return act('asis',+b.dataset.as);
@@ -822,7 +846,7 @@ function toast(a,b){const d=document.createElement('div');d.className='toast';d.
   setTimeout(()=>d.classList.add('out'),4200);setTimeout(()=>d.remove(),4700)}
 /* ---------- datos compartidos ---------- */
 /* APK: Firebase Realtime Database por REST (sin SDK). Todo va bajo equipos/<código del equipo>,
-   y ese código no está en el código fuente: cada jugador lo mete una vez. */
+   que no está en el código fuente. Ya no se pide: solo se usa en los móviles que lo tenían guardado. */
 const normLive=L=>L?Object.assign({ev:[]},L,{ev:(L.ev||[]).filter(Boolean)}):null;
 const normAsis=A=>{const o={};Object.entries(A||{}).forEach(([k,r])=>{o[k]={};Object.entries(r||{}).forEach(([n,v])=>{if(v)o[k][n]=v})});return o};
 function conectaFB(){
@@ -833,8 +857,13 @@ function conectaFB(){
     const ks=path.split('/').filter(Boolean);let o=tree;ks.slice(0,-1).forEach(k=>{if(typeof o[k]!=='object'||!o[k])o[k]={};o=o[k]});
     if(data===null)delete o[ks.at(-1)];else o[ks.at(-1)]=data};
   const aplica=()=>{online=true;
-    if(!tree.plantilla&&ALL.length&&FB)FB.put('plantilla',ALL.map(p=>[p.n,p.name]));
-    if(tree.plantilla)setPlantilla(Object.values(tree.plantilla).filter(Boolean).map(x=>[+x[0],String(x[1])]));
+    if(!tree.plantilla&&ALL.length&&FB){FB.put('plantilla',normP(ALL.map(p=>[p.n,p.name,p.d])));
+      /* lo apuntado en este móvil antes de conectar */
+      if(first&&!tree.asis&&Object.keys(ASIS).length){tree.asis=normAsis(ASIS);FB.put('asis',tree.asis)}}
+    if(tree.plantilla){let l=normP(Object.values(tree.plantilla));
+      /* plantilla del equipo de antes de los dorsales: se completa con los de este móvil */
+      if(first&&!l.some(x=>x[2]!=null)&&ALL.some(p=>p.d!=null)){l=normP(l.map(x=>[x[0],x[1],(ALL.find(p=>p.name.toLowerCase()===x[1].toLowerCase())||{}).d]));if(l.some(x=>x[2]!=null)&&FB)FB.put('plantilla',l)}
+      setPlantilla(l)}
     ASIS=normAsis(tree.asis);paintAsis();
     const nl=normLive(tree.live);if(!first)avisaGol(LIVE,nl);LIVE=nl;first=false;if(!STEP)paintLive();else clock();pintaDot()};
   const abre=()=>{es=new EventSource(base+'.json');
@@ -844,8 +873,6 @@ function conectaFB(){
     es.onerror=()=>{online=false;paintAsis();es.close();setTimeout(abre,Math.min(30000,1000*2**retry++))}};
   FB={put:(path,v)=>fetch(base+'/'+path+'.json',{method:'PUT',body:JSON.stringify(v)}).catch(()=>{}),close:()=>es&&es.close()};
   abre()}
-function setCodigo(c){c=String(c||'').trim().toLowerCase().replace(/[^a-z0-9-]/g,'');if(!c)return false;
-  CODIGO=c;try{localStorage.setItem('codigo',c)}catch(e){}if(FB){FB.close();FB=null}conectaFB();return true}
 (async()=>{
   try{
     if(FB_URL&&!window.claude){conectaFB();return}
@@ -853,7 +880,7 @@ function setCodigo(c){c=String(c||'').trim().toLowerCase().replace(/[^a-z0-9-]/g
     db=await claude.use('db');if(!db)return;
     db.collection('asis').onSnapshot(q=>{online=true;const A={};q.docs.forEach(d=>{const v=d.data();(A[v.match]||(A[v.match]={}))[v.n]=v.a});ASIS=A;paintAsis()},()=>{online=false;paintAsis()});
     db.doc('live/actual').onSnapshot(s=>{online=true;if(s.exists){avisaGol(LIVE,s.data());LIVE=s.data()}else if(!s.metadata||!s.metadata.fromCache)LIVE=null;if(!STEP)paintLive();else clock()},()=>{});
-    db.doc('plantilla/lista').onSnapshot(s=>{if(s.exists){const l=s.data().l;if(Array.isArray(l))setPlantilla(l.map(x=>[x.n,x.name]))}},()=>{});
+    db.doc('plantilla/lista').onSnapshot(s=>{if(s.exists){const l=s.data().l;if(Array.isArray(l))setPlantilla(l.map(x=>[x.n,x.name,x.d]))}},()=>{});
   }catch(e){online=false;paintAsis()}
 })();
 
