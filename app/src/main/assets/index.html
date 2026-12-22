@@ -30,8 +30,7 @@ h1,h2,.big{font-family:"Barlow Condensed",Inter,sans-serif;letter-spacing:.01em}
 #intro::before,#intro::after{content:"";position:absolute;z-index:0;left:calc(50% - var(--S)/2);width:var(--S);height:calc(50% - var(--S)/2 + 2px);pointer-events:none}
 #intro::before{top:0;background:var(--fondo) center top/100% 72000% no-repeat}
 #intro::after{bottom:0;background:var(--fondo) center bottom/100% 72000% no-repeat}
-#v{opacity:0;visibility:hidden}#v.vis{opacity:1;visibility:visible}
-#sube{position:absolute;left:16.39%;top:.28%;width:67.22%;height:auto;will-change:transform;transform:translateY(300vh)}
+#cv{position:absolute;left:0;top:0;width:100%;height:auto;aspect-ratio:720/490;will-change:transform;transform:translateY(300vh);transform-origin:50% 49.8%}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .fin-huella{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:3;display:grid;justify-items:center;gap:10px;opacity:0;pointer-events:none;transition:opacity .3s ease-out}
 .fin-huella.on{opacity:1;pointer-events:auto}
@@ -469,9 +468,8 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 <body>
 <div id="intro">
   <div class="stage">
-    <video id="v" muted playsinline preload="auto"></video>
-    <script>(function(){var k="";try{k=localStorage.getItem("tema")||""}catch(e){}if(k)document.documentElement.dataset.tema=k;document.getElementById("v").src=k?"escudo_"+k+".mp4":"escudo.mp4"})()</script>
-    <img id="sube" src="sube.png" alt="">
+    <script>(function(){var k="";try{k=localStorage.getItem("tema")||""}catch(e){}if(k)document.documentElement.dataset.tema=k})()</script>
+    <canvas id="cv" width="720" height="490"></canvas>
     <div class="fin-huella" id="finh"><button type="button" id="finb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg> Entrar con huella</button><p id="finm"></p></div>
     <button class="fp" id="fp" aria-label="Mantén pulsado para entrar">
       <svg viewBox="0 0 100 100">
@@ -1502,23 +1500,33 @@ function nube(){
   }catch(e){online=false;paintAsis()}
 })();
 
-const v=$('#v'),fp=$('#fp'),hint=$('#hint'),intro=$('#intro'),prog=$('#prog');
+const cv=$('#cv'),cx=cv.getContext('2d'),fp=$('#fp'),hint=$('#hint'),intro=$('#intro'),prog=$('#prog');
 $('#replay').addEventListener('click',()=>location.reload());
 const C=2*Math.PI*47,HOLD=700,WAIT=0,FIN=2.55,CLIC=2.35;let clicado=false;
+/* La animación de la entrada son fotogramas con fondo transparente pintados en un canvas sobre el color liso del tema:
+   no hay vídeo, así que no hay relevo entre imagen y vídeo ni dos fondos que igualar.
+   intro/base.webp = escudo quieto; FR[i] = [trozo, x, y] que cambia en el fotograma i (30 por segundo), null = el escudo quieto. */
+const FR=[null,null,null,null,null,null,null,null,[0,0,366],[1,0,366],[2,26,366],[3,0,169],[4,30,169],[5,110,169],[6,183,169],[7,245,169],[8,297,172],[9,315,171],[10,315,171],[11,315,169],[12,315,130],[13,315,130],[14,260,131],[15,241,131],[16,245,131],[17,246,131],[18,0,131],[19,0,130],[20,5,131],[21,91,131],[22,173,130],[23,245,130],[24,245,130],[25,245,130],[26,245,130],[27,0,130],[28,0,130],[29,0,130],[30,18,130],[31,100,130],[32,173,130],[33,234,130],[34,245,130],[35,245,130],[36,245,130],[37,245,130],[38,245,130],[39,245,130],[39,245,130],[39,245,130],[40,245,130],[41,245,130],[42,245,130],[43,245,130],[44,245,130],[45,245,130],[46,245,130],[47,245,130],[48,245,130],[49,245,130],[49,245,130]];
+const carga=src=>new Promise(r=>{const im=new Image();im.onload=()=>{const ok=()=>r(im);(im.decode?im.decode():Promise.resolve()).then(()=>window.createImageBitmap?createImageBitmap(im).then(r,ok):ok(),ok)};im.onerror=()=>r(null);im.src=src});
+const ESC0=carga('intro/base.webp');
+const ESCP=ESC0.then(()=>Promise.all(Array.from({length:50},(_,i)=>carga('intro/p'+i+'.webp'))));
+let escB=null,escT=null,pintado=-1,tAnim=0;
+function pinta(i){if(i===pintado||!escB)return;pintado=i;cx.clearRect(0,0,720,490);cx.drawImage(escB,0,0);
+  const f=FR[i];if(f&&escT&&escT[f[0]]){const t=escT[f[0]];cx.clearRect(f[1],f[2],t.width,t.height);cx.drawImage(t,f[1],f[2])}}
 prog.style.strokeDasharray=C;prog.style.strokeDashoffset=C;
 let state='intro',t0=0,raf=0;
 const setP=p=>prog.style.strokeDashoffset=C*(1-p);
 const fly=document.createElement('img');fly.id='fly';fly.src='flat.png';fly.alt='';document.body.append(fly);try{fly.decode().catch(()=>{})}catch(e){}
 const hl=$('#hlogo');
 function enterApp(natural){
-  if(state==='done')return;state='done';v.pause();
+  if(state==='done')return;state='done';
   const st=document.querySelector('.stage').getBoundingClientRect();
   const sz=st.width*0.67,x0=st.left+(st.width-sz)/2,y0=st.top+st.height*0.34-sz/2;
   Object.assign(fly.style,{left:x0+'px',top:y0+'px',width:sz+'px',height:sz+'px'});
   hl.style.visibility='hidden';
   const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pop=fly.animate([{opacity:natural?1:0,transform:natural?'scale(1)':'scale(1.12)'},{opacity:1,transform:'scale(1)'}],{duration:(reduce||natural)?1:450,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
-  pop.finished.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{v.classList.remove('vis');v.style.visibility='hidden'}))).then(()=>new Promise(r=>setTimeout(r,(reduce||natural)?0:450))).then(()=>{
+  pop.finished.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{cv.style.visibility='hidden'}))).then(()=>new Promise(r=>setTimeout(r,(reduce||natural)?0:450))).then(()=>{
     intro.classList.add('gone');
     const h=hl.getBoundingClientRect(),s=h.width/sz,dx=h.left-x0,dy=h.top-y0;
     return fly.animate([{opacity:1,transform:'translate(0,0) scale(1)'},{opacity:1,transform:`translate(${dx}px,${dy}px) scale(${s})`}],{duration:reduce?1:700,easing:'cubic-bezier(.6,0,.2,1)',fill:'forwards'}).finished;
@@ -1535,49 +1543,47 @@ function pedirHuella(){state='native';fp.classList.remove('on');hint.classList.r
 window.huellaResultado=(ok,err)=>{
   if(ok){finh.classList.remove('on');goEnter();return}
   state='wait';finm.textContent=err||'';finh.classList.add('on')};
-function waitNow(){v.pause();
+function waitNow(){
   if(NAT){let d=false;try{d=NAT.disponible()}catch(e){}
     if(d){pedirHuella();return}
     goEnter();return}
   state='wait';fp.classList.add('on');hint.classList.add('on')}
 if(NAT){let fuera=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')fuera=Date.now();else if(fuera&&Date.now()-fuera>120000)location.reload()})}
 function watch(){
-  /* el vídeo baja el escudo al centro a partir de FIN: se corta antes y vuela al logo desde donde está */
-  /* clic cuando las letras terminan de colocarse (el pequeño golpe del escudo) */
-  if(state==='enter'&&!clicado&&v.classList.contains('vis')&&v.currentTime>=CLIC){clicado=true;try{NAT&&NAT.clic&&NAT.clic()}catch(e){}}
-  if(state==='enter'&&(v.ended||v.currentTime>=FIN))enterApp(true);
+  /* reloj propio: t en segundos desde la huella. Golpe del escudo (crece y se coloca) entre 2,25 y 2,55 s */
+  if(state==='enter'&&tAnim){const t=(performance.now()-tAnim)/1000;
+    pinta(Math.min(FR.length-1,Math.floor(t*30)));
+    const k=Math.min(1,Math.max(0,(t-2.25)/.3));cv.style.transform=k>0&&k<1?`scale(${1+.02*Math.sin(Math.PI*k)})`:'none';
+    /* campana cuando el escudo está en su punto más grande (2,40 s); el móvil tarda unos 50 ms en hacerla sonar */
+    if(!clicado&&t>=CLIC){clicado=true;try{NAT&&NAT.clic&&NAT.clic()}catch(e){}}
+    if(t>=FIN){cv.style.transform='none';enterApp(true)}}
   if(state!=='done')requestAnimationFrame(watch)}
 let started=false;
 /* el escudo sube desde abajo de la pantalla (una sola imagen); el vídeo, ya recortado para empezar con el escudo arriba, entra tras la huella */
+/* el escudo sube desde abajo de la pantalla y se queda quieto hasta la huella; es el mismo canvas que luego anima las letras */
 function start(){if(started)return;started=true;
-  const s=$('#sube'),st=document.querySelector('.stage'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let subio=false,listo=false;
-  /* el escudo que sube se queda quieto hasta la huella: el vídeo solo aparece cuando ya está avanzando tras entrar */
-  const fin=()=>{if(!subio||!listo||state!=='intro')return;waitNow()};
-  /* el vídeo empieza ya con el escudo arriba y no se reproduce hasta la huella: durante la subida solo se mueve la imagen */
-  listo=true;v.addEventListener('error',()=>v.classList.add('sinvideo'),{once:true});try{v.load()}catch(e){}
+  const st=document.querySelector('.stage'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let subio=false;
+  const fin=()=>{if(!subio||state!=='intro')return;waitNow()};
   /* espera a que el alto de la pantalla deje de cambiar y fija la posición del escudo en píxeles:
      si Android cambia luego las barras del sistema (al pedir la huella, por ejemplo), no se mueve nada */
   let h=innerHeight,w=innerWidth;const t0=performance.now();let quieto=t0;
   const estable=()=>{const n=performance.now();if(innerHeight!==h||innerWidth!==w){h=innerHeight;w=innerWidth;quieto=n}
     if(n-quieto>=150||n-t0>800)listoSubir();else requestAnimationFrame(estable)};
-  /* antes de subir: imagen ya decodificada y vídeo cargado, para que no se salten los primeros fotogramas de la subida */
-  let yaSube=false;const listoSubir=()=>{const go=()=>{if(yaSube)return;yaSube=true;requestAnimationFrame(()=>requestAnimationFrame(sube))};
-    Promise.all([s.decode?s.decode().catch(()=>{}):0,new Promise(r=>{if(v.readyState>=2)r();else{v.addEventListener('loadeddata',r,{once:true});v.addEventListener('error',r,{once:true})}})]).then(go);setTimeout(go,1200)};
+  /* no se mueve nada hasta tener todos los fotogramas cargados y decodificados */
+  let yaSube=false;const listoSubir=()=>{const go=()=>{if(yaSube)return;yaSube=true;pinta(0);requestAnimationFrame(()=>requestAnimationFrame(sube))};
+    ESCP.then(go);setTimeout(()=>{if(escB)go()},4000)};
   requestAnimationFrame(estable);
   function sube(){
     const r=st.getBoundingClientRect();
     Object.assign(st.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0'});
-    const dy=innerHeight-(r.top+s.offsetTop)+8;
-    s.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:reduce?1:750,delay:reduce?0:100,easing:'cubic-bezier(.2,.9,.3,1)',fill:'both'}).finished.then(()=>{subio=true;fin()})}}
-/* tras la huella: el vídeo sigue desde donde se quedó y sustituye al escudo fijo en cuanto pinta un fotograma nuevo */
-function muestraVideo(){state='enter';try{NAT&&NAT.preparar&&NAT.preparar()}catch(e){}const s=$('#sube');
-  if(v.classList.contains('sinvideo')||v.readyState<2){enterApp(false);return}
-  /* el primer fotograma del vídeo es idéntico al escudo fijo: se enseña encima y luego se quita la imagen */
-  v.currentTime=0;v.classList.add('vis');
-  let hecho=false;const quita=()=>{if(hecho)return;hecho=true;if(s)s.remove()};
-  if('requestVideoFrameCallback' in v)v.requestVideoFrameCallback(()=>requestAnimationFrame(quita));
-  v.addEventListener('timeupdate',quita,{once:true});setTimeout(quita,500);
-  v.play().catch(()=>enterApp(false))}
+    const dy=innerHeight-(r.top+r.height*3/720)+8;
+    const a=cv.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:reduce?1:750,delay:reduce?0:100,easing:'cubic-bezier(.2,.9,.3,1)',fill:'both'});
+    a.finished.then(()=>{cv.style.transform='none';a.cancel();subio=true;fin()})}}
+/* tras la huella: las letras se animan en el mismo canvas, sin cambiar de imagen */
+function muestraVideo(){state='enter';try{NAT&&NAT.preparar&&NAT.preparar()}catch(e){}
+  if(!escB){enterApp(false);return}
+  const va=()=>{if(state==='enter'&&!tAnim)tAnim=performance.now()};
+  if(escT)va();else{ESCP.then(va);setTimeout(()=>{if(state==='enter'&&!tAnim)enterApp(false)},1500)}}
 function down(e){if(state!=='wait')return;e.preventDefault();if(NAT){pedirHuella();return}state='hold';t0=performance.now();loop()}
 function loop(){
   if(state!=='hold')return;
@@ -1592,13 +1598,9 @@ fp.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')up()});
 fp.addEventListener('contextmenu',e=>e.preventDefault());
 if(/[?&]test/.test(location.search))$('#skip').hidden=false;
 $('#skip').addEventListener('click',()=>enterApp(false));
-/* el fondo liso de la entrada toma el color exacto con que el móvil pinta el vídeo, para que no se vea el borde del vídeo */
-function igualaFondo(){try{const c=document.createElement('canvas');c.width=c.height=1;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(v,0,0,24,24,0,0,1,1);const d=x.getImageData(0,0,1,1).data;if(d[3])intro.style.setProperty('background',`rgb(${d[0]},${d[1]},${d[2]})`,'important')}catch(e){}}
-v.addEventListener('loadeddata',igualaFondo);v.addEventListener('playing',()=>setTimeout(igualaFondo,50),{once:true});
-/* empieza en cuanto está la imagen del escudo; el vídeo se prepara a la vez sin retrasar la subida */
-const arranca=()=>requestAnimationFrame(start);
-if($('#sube').complete)arranca();else $('#sube').addEventListener('load',arranca,{once:true});
-setTimeout(start,3000);
+/* empieza en cuanto está el escudo quieto; si no carga, se entra directamente */
+ESC0.then(b=>{escB=b;if(b)requestAnimationFrame(start);else enterApp(false)});
+ESCP.then(t=>{escT=t});
 requestAnimationFrame(watch);
 }
 </script>
