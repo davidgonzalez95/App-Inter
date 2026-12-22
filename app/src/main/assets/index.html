@@ -287,11 +287,12 @@ button.row{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .tr-eq{cursor:pointer}.tr-eq td:nth-child(2){padding-right:6px}
 
 .tr-det td{padding:0 4px 10px!important;background:rgba(0,0,0,.18)}
-.cam{position:relative;flex:none;width:52px;height:50px;display:grid;place-items:center}.cam svg{position:absolute;inset:0;width:100%;height:100%}.cam b{position:relative;font:800 21px/1 "Barlow Condensed",sans-serif;color:#fff;padding-top:9px;-webkit-text-stroke:3px #0d4a26;paint-order:stroke fill}
+.cam{position:relative;flex:none;width:48px;height:46px;display:grid;place-items:center}.cam svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--bu);stroke:var(--bu);stroke-width:3;stroke-linejoin:round}.cam b{position:relative;font:800 20px/1 "Barlow Condensed",sans-serif;color:var(--hink);padding-top:5px}
+:root[data-tema=blanco] .cam svg{stroke:var(--ink);stroke-width:2}
 .yn [data-a=si][aria-pressed=true]{color:#fff}
 .plist{margin-top:10px}.plist button{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:6px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer}.plist button:last-child{border-bottom:0}
 .plist button>b{flex:1;min-width:0;font:600 16px Inter,sans-serif;overflow-wrap:anywhere}.chev{width:20px;height:20px;flex:none;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.fcam{display:flex;justify-content:center;margin:2px 0 14px}.fcam .cam{width:124px;height:120px}.fcam .cam b{font-size:52px;padding-top:20px;-webkit-text-stroke-width:6px}
+.fcam{display:flex;justify-content:center;margin:2px 0 14px}.fcam .cam{width:116px;height:111px}.fcam .cam b{font-size:48px;padding-top:12px}
 .fcol{display:grid;grid-template-columns:92px 1fr;gap:12px}.fcol label{font:600 13px Inter,sans-serif;color:var(--mute);min-width:0}.fcol input{display:block;width:100%;margin-top:6px;min-height:50px;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);background:var(--bg);color:var(--ink);padding:0 12px;font:600 17px Inter,sans-serif}#fdor{text-align:center}
 .fcol input:focus-visible,.plist button:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
 .favi{min-height:20px;margin:8px 0 10px;font-size:14px;color:var(--ink)}.favi.mal{color:var(--rd);font-weight:600}.ghost.quita{color:var(--rd);font-weight:600}
@@ -437,13 +438,6 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
   </div>
 </div>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <linearGradient id="camg" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".26"/><stop offset=".22" stop-color="#fff" stop-opacity=".1"/><stop offset=".55" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".26"/></linearGradient>
-  <clipPath id="camt"><path d="M22 6.5Q32 13 42 6.5L49 9.5Q46.5 19 47.5 30L48.5 57Q32 61 15.5 57L16.5 30Q17.5 19 15 9.5Z"/></clipPath>
-  <symbol id="cam" viewBox="0 0 64 62"><path d="M15 9.5Q9.5 11.5 6.8 17.5L2 30.5Q7.5 35 15 35.2L16.6 29Q17.4 19 15 9.5Z" fill="#2a9a55"/><path d="M15 9.5Q9.5 11.5 6.8 17.5L2 30.5Q7.5 35 15 35.2L16.6 29Q17.4 19 15 9.5Z" fill="#2a9a55" transform="matrix(-1 0 0 1 64 0)"/><path d="M3.2 27.3L2 30.5Q7.5 35 15 35.2L15.9 31.8Q8.8 31.4 3.2 27.3Z" fill="#15181a"/><path d="M3.2 27.3L2 30.5Q7.5 35 15 35.2L15.9 31.8Q8.8 31.4 3.2 27.3Z" fill="#15181a" transform="matrix(-1 0 0 1 64 0)"/>
-   <path d="M22 6.5Q32 13 42 6.5L49 9.5Q46.5 19 47.5 30L48.5 57Q32 61 15.5 57L16.5 30Q17.5 19 15 9.5Z" fill="#2a9a55"/><path d="M3.9 25.6Q9.4 29.7 16.4 30.1" fill="none" stroke="#f7d417" stroke-width="1.3"/><path d="M3.9 25.6Q9.4 29.7 16.4 30.1" fill="none" stroke="#f7d417" stroke-width="1.3" transform="matrix(-1 0 0 1 64 0)"/><path d="M18 8.4Q32 19.6 46 8.4" fill="none" stroke="#f7d417" stroke-width="1.3"/><path d="M22 6.5Q32 13 42 6.5L49 9.5Q46.5 19 47.5 30L48.5 57Q32 61 15.5 57L16.5 30Q17.5 19 15 9.5Z" fill="url(#camg)"/><path d="M22 6.5Q32 13 42 6.5L44.6 7.6Q32 17.5 19.4 7.6Z" fill="#15181a"/>
-   <g fill="none" stroke="#0d4a26" stroke-width="1.1" stroke-linejoin="round"><path d="M15 9.5Q9.5 11.5 6.8 17.5L2 30.5Q7.5 35 15 35.2L16.6 29Q17.4 19 15 9.5Z"/><path d="M15 9.5Q9.5 11.5 6.8 17.5L2 30.5Q7.5 35 15 35.2L16.6 29Q17.4 19 15 9.5Z" transform="matrix(-1 0 0 1 64 0)"/><path d="M22 6.5Q32 13 42 6.5L49 9.5Q46.5 19 47.5 30L48.5 57Q32 61 15.5 57L16.5 30Q17.5 19 15 9.5Z"/></g></symbol>
-</defs></svg>
 <div id="app">
   <header>
     <button class="replay" id="replay" aria-label="Ver otra vez la entrada"><img id="hlogo" src="flat.png" alt="Escudo del Inter 2011"></button>
@@ -592,7 +586,7 @@ function resultados(){
   <div id="lres">${listaRes()}</div>
 `}
 /* ---------- panel de plantilla: lista y ficha de cada jugador ---------- */
-const camiseta=t=>`<span class="cam"><svg viewBox="0 0 64 62" aria-hidden="true"><use href="#cam"/></svg><b>${t}</b></span>`;
+const camiseta=t=>`<span class="cam"><svg viewBox="0 0 48 46" aria-hidden="true"><path d="M17 5C19.5 9.5 28.5 9.5 31 5L40 8.5 45.5 19 38.5 23 36 20V41H12V20L9.5 23 2.5 19 8 8.5z"/></svg><b>${t}</b></span>`;
 let FICHA=null; /* null: lista · 0: jugador nuevo · id: ese jugador */
 function verPlantilla(foco){FICHA=null;
   abrir('Plantilla',`<p class="sample">${ALL.length} ${ALL.length===1?'jugador':'jugadores'}. Toca uno para cambiar su dorsal o su nombre, o para quitarlo.</p>
