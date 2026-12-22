@@ -288,9 +288,9 @@ button.row{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
 
 .tr-det td{padding:0 4px 10px!important;background:rgba(0,0,0,.18)}
 .cam{position:relative;flex:none;width:48px;height:46px;display:grid;place-items:center}.cam svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--bu);stroke:var(--bu);stroke-width:3;stroke-linejoin:round}.cam b{position:relative;font:800 20px/1 "Barlow Condensed",sans-serif;color:var(--hink);padding-top:5px}
-.cpc{padding:12px 16px;margin-bottom:-14px}.pcl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}.pcl>span{display:flex;align-items:center;gap:10px;min-width:0;height:42px}.pcl>span>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 16px Inter,sans-serif}
+.cpc{padding:10px 16px;margin-bottom:-22px}.pcl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}.pcl>span{display:flex;align-items:center;gap:10px;min-width:0;height:42px}.pcl>span>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 16px Inter,sans-serif}
 .pcl .cam{width:42px;height:40px}.pcl .cam b{font-size:18px}
-.pcl.muchos{row-gap:2px}.pcl.muchos>span{height:34px}.pcl.muchos>span>b{font-size:15px}.pcl.muchos .cam{width:35px;height:33.5px}.pcl.muchos .cam b{font-size:15px;padding-top:4px}
+.pcl.muchos{row-gap:1px}.pcl.muchos>span{height:31px}.pcl.muchos>span>b{font-size:15px}.pcl.muchos .cam{width:32px;height:30.5px}.pcl.muchos .cam b{font-size:14px;padding-top:4px}
 :root[data-tema=blanco] .pcl .cam b{font-size:16px}:root[data-tema=blanco] .pcl.muchos .cam b{font-size:13.5px}
 /* móviles bajitos: tres columnas para que los 15 quepan sin deslizar */
 @media(max-height:690px){.pcl.muchos{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:6px}.pcl.muchos>span{gap:5px}.pcl.muchos>span>b{font-size:12.5px}.cpc{padding:10px 12px}}
@@ -370,6 +370,8 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 :is(.cvm,.dmap):focus-visible{outline:2px solid var(--ye);outline-offset:-2px}
 :is(.cvh,.cvb,.jgc,.cvp button):focus-visible{outline:2px solid var(--ye);outline-offset:-2px}
 /* ---- Partido ---- */
+.emp{position:relative;margin:-5px 0;min-height:32px;padding:0 12px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:8px;background:none;color:var(--ink);font-size:13px;font-weight:600;cursor:pointer}.emp::after{content:"";position:absolute;inset:-7px}.emp:focus-visible{outline:2px solid var(--ye);outline-offset:2px}
+.ptx{margin:0 0 16px;font-size:15px;line-height:1.45}.cta.red{color:#fff}
 .msale{text-align:center;padding:0 6px}.msale b{display:block;font:800 44px/1 "Barlow Condensed",sans-serif}.msale small{font-size:13px;color:var(--mute)}
 .pch{display:flex;align-items:center;justify-content:space-between;margin-top:8px}.pch h2{margin:0}.pch .lnk{min-height:44px}
 .acts button:first-child{color:#fff}
@@ -486,16 +488,22 @@ const escu=(n,c='')=>ESCUDOS[n]?`<img class="eq-esc ${c}" src="${ESCUDOS[n]}" al
 const D=(f,h)=>{const [y,m,dd]=f.split('-').map(Number),[hh,mi]=h.split(':').map(Number);return new Date(y,m-1,dd,hh,mi)};
 const INI=s=>s.replace(/\b(FC|F\.C\.|C\.F\.|CF|CD|de|De|Las)\b/g,'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const MY=LGM.filter(m=>m[4]===ME||m[5]===ME).map(m=>({j:m[0],dt:D(m[1],m[2]),f:m[3],h:m[4]===ME,r:m[4]===ME?m[5]:m[4],ini:INI(m[4]===ME?m[5]:m[4]),s:m[6]==null?null:[m[6],m[7]]}));
-/* HORAS: cambios apuntados en este móvil para un partido: {t: hora real} si se retrasa, {ap: 1} si se aplaza.
+/* HORAS: cambios apuntados en este móvil para un partido: {t: hora real} si se retrasa, {t, man: 1} si se empieza a mano, {ap: 1} si se aplaza.
    La clave es la fecha: cuando la app trae la fecha nueva, el aplazamiento deja de contar solo. */
+/* JUG: lo apuntado en cada partido, por fecha */
+let JUG={};try{JUG=JSON.parse(localStorage.getItem('partidos')||'{}')||{}}catch(e){}
 let HORAS={};try{HORAS=JSON.parse(localStorage.getItem('horas')||'{}')||{}}catch(e){}
 const FKEY=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const mkey=m=>FKEY(m.d);
 const CAL=MY.filter(m=>!m.s).sort((a,b)=>a.dt-b.dt).map(m=>({j:m.j,d:m.dt,r:m.r,ini:m.ini,h:m.h,f:m.f}));
 const aplazado=m=>!!(HORAS[mkey(m)]||{}).ap;
-const hora=m=>(HORAS[mkey(m)]||{}).t||+m.d;
+const manual=k=>!!(HORAS[k]||{}).man; /* empezado a mano */
+/* si se empezó a mano y a las dos horas nadie había apuntado nada, vuelve a contar la hora del calendario */
+const horaK=(k,cal)=>{const h=HORAS[k]||{};return h.t&&!(h.man&&!JUG[k]&&Date.now()>=h.t+DURA)?h.t:cal};
+const hora=m=>horaK(mkey(m),+m.d);
 const DURA=2*36e5; /* a las dos horas, un partido que nadie ha cerrado se da por acabado */
-const proximos=()=>CAL.filter(m=>aplazado(m)||hora(m)>Date.now()-DURA);
+const proximos=()=>CAL.filter(m=>aplazado(m)||hora(m)>Date.now()-DURA||manual(mkey(m))&&m.d>Date.now());
+const siguiente=()=>UPCOMING.find(m=>!aplazado(m)&&hora(m)>Date.now()-DURA);
 let UPCOMING=proximos();
 const MATCHES=MY.filter(m=>m.s).sort((a,b)=>b.j-a.j).map(m=>({j:m.j,d:m.dt.toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.',''),r:m.r,h:m.h,s:m.s}));
 /* nombre, PJ, Pts, GF, GC, G, E, P, sanción */
@@ -653,7 +661,7 @@ function pintaConv(){
   if(m){$('#dconv').innerHTML=detConv(m);return}
   c.innerHTML=UPCOMING.length?UPCOMING.slice(0,TODOS?99:6).map(filaConv).join(''):'<p class="sample" style="padding:0 14px">No quedan partidos en el calendario.</p>';
   const mas=$('#mas');mas.hidden=TODOS||UPCOMING.length<=6;mas.textContent=`Ver los ${UPCOMING.length} partidos`}
-const cuando=(m,una)=>`${aplazado(m)?'<em>Aplazado</em>':running(vivo(m))?'<em>En juego</em>':esc(m.d.toLocaleDateString('es-ES',una?{weekday:'short',day:'numeric',month:'short'}:{weekday:'short'}).replace(',',''))+' '+esc(hm(new Date(hora(m))))} · J${m.j} · ${m.h?'Casa':'Fuera'}`;
+const cuando=(m,una)=>`${aplazado(m)?'<em>Aplazado</em>':running(vivo(m))?'<em>En juego</em>':manual(mkey(m))&&JUG[mkey(m)]?'<em>Ya jugado</em>':esc(m.d.toLocaleDateString('es-ES',una?{weekday:'short',day:'numeric',month:'short'}:{weekday:'short'}).replace(',',''))+' '+esc(hm(new Date(hora(m))))} · J${m.j} · ${m.h?'Casa':'Fuera'}`;
 const campo=m=>esc(m.f.replace('F7 Sur','Sur'));
 /* Direcciones del Ayuntamiento (lasrozas.es). La web de la liga sitúa La Dehesa a unos 2 km de donde está, así que no se usa su mapa. */
 const mapa=m=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(/Recinto Ferial/.test(m.f)?'40.509825,-3.893463':/Dehesa/.test(m.f)?'Polideportivo Dehesa de Navalcarbón, Avenida Nuestra Señora del Retamar 16, Las Rozas de Madrid':/Matas/.test(m.f)?'Polideportivo San José de Las Matas, Camino del Garzo 79, Las Rozas de Madrid':m.f+', Las Rozas de Madrid');
@@ -668,9 +676,9 @@ function detConv(m){
   return `<div class="cvd"><button class="cvb" data-m="" aria-label="Volver a los partidos"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg></button>${datosM(m,1)}<a class="cvm" href="${mapa(m)}" target="_blank" rel="noopener" aria-label="Ver ${esc(m.f)} en Google Maps">${PIN}<small>Mapa</small></a></div>
   <div class="cres" aria-live="polite"><b>${cu('si')}</b><span>${cu('si')===1?'convocado':'convocados'}</span><i>${cu('no')} ${cu('no')===1?'baja':'bajas'} · ${cu('')} por confirmar</i></div>
   <div class="jgs" style="--n:${Math.ceil(ALL.length/2)}">${ALL.map(p=>{const v=r[p.n]||'';return `<button class="jgc ${v&&'v-'+v}" data-a="${SIGC[v]||v}" data-n="${p.n}" data-k="${k}"><i>${dor(p)}</i><span><b>${esc(p.name)}</b><small>${ESTC[v]}</small></span></button>`}).join('')||'<p class="sample">Cuando añadas la plantilla, aquí apuntas a cada jugador.</p>'}</div>
-  <div class="cvp"><button data-editplan>Editar plantilla</button><button data-ap="${k}">${aplazado(m)?'Ya no está aplazado':'Marcar aplazado'}</button></div>`}
+  <div class="cvp"><button data-editplan>Editar plantilla</button>${manual(k)&&(JUG[k]||hora(m)<+m.d)?`<button data-cancela="${k}">Volver a programarlo</button>`:`<button data-ap="${k}">${aplazado(m)?'Ya no está aplazado':'Marcar aplazado'}</button>`}</div>`}
 function setHora(k,v){if(v)HORAS[k]=v;else delete HORAS[k];try{localStorage.setItem('horas',JSON.stringify(HORAS))}catch(e){}
-  UPCOMING=proximos();STEP=null;paintAsis();paintLive();pintaDot()}
+  UPCOMING=proximos();STEP=null;FIRMA=firma();paintAsis();paintLive();pintaDot()}
 function setAsis(k,n,a){
   const r=ASIS[k]||(ASIS[k]={});if(r[n]===a&&a!=='si_all')a='';
   if(a==='si_all')a='si';r[n]=a;paintAsis();if(!STEP)paintLive();
@@ -687,7 +695,6 @@ const PARTE=30; /* dos partes de 30 minutos */
 const minute=L=>{const m=Math.floor(elapsed(L)/60000)+1;return L.estado==='2T'||(L.estado==='fin'&&L.p2)?PARTE+m:m};
 const minTxt=L=>{const m=Math.floor(elapsed(L)/60000)+1,base=(L.estado==='2T'||(L.estado==='fin'&&L.p2))?PARTE:0;return m>PARTE?(base+PARTE)+'+'+(m-PARTE):String(base+m)};
 /* lo apuntado en cada partido se guarda por fecha, para no perderlo al llegar el siguiente */
-let JUG={};try{JUG=JSON.parse(localStorage.getItem('partidos')||'{}')||{}}catch(e){}
 const convocados=k=>ALL.filter(p=>(ASIS[k]||{})[p.n]==='si');
 const tocado=L=>!!L&&L.estado!=='previa'&&(L.ev.length>1||L.estado!=='1T');
 /* lo apuntado de un partido, si lo hay. Sin clave es de una versión anterior: solo vale si empezó a su hora o después */
@@ -709,6 +716,13 @@ function partido(){
   return C.find(m=>hora(m)>now)||null}
 let STEP=null; /* null | {k:'gol'} | {k:'asis',n} | {k:'tarjeta'} | {k:'tarjeta2',n} */
 function directo(){return `<section class="mc" id="board"></section><div id="ctrl"></div><div id="ev"></div>`}
+/* empezar antes de la hora, y dar marcha atrás: el partido vuelve a su hora del calendario y no cuenta en Estadísticas */
+const cuandoCal=m=>esc(m.d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}))+' a las '+esc(hm(m.d));
+function empezarHTML(m){return `<p class="ptx">El partido contra ${esc(m.r)} está puesto para el ${cuandoCal(m)}, y a esa hora empieza solo. Si lo empiezas ahora, el minuto cuenta desde este momento. Luego puedes cancelarlo.</p><button class="cta" data-empieza="${mkey(m)}">Empezar ahora</button>`}
+function cancelaHTML(m){const L=apuntado(m);return `<p class="ptx">${L&&L.ev.length>1?`Se borra lo que has apuntado (Inter ${L.gl}, ${esc(m.r)} ${L.gv}) y no cuenta en Estadísticas. `:''}El partido vuelve a quedar para el ${cuandoCal(m)}. Los convocados no se tocan.</p><button class="cta red" data-sicancela="${mkey(m)}">Cancelar el partido</button>`}
+function cancelaInicio(k){delete JUG[k];if(LIVE&&LIVE.k===k){LIVE=null;if(FB)FB.put('live',null)}
+  try{localStorage.setItem('partidos',JSON.stringify(JUG));if(!LIVE)localStorage.removeItem('live')}catch(e){}
+  setHora(k,null);refresca()}
 function horaHTML(){const m=partido(),b=(v,t)=>`<button data-sale="${v}"><span>${t}</span></button>`;if(!m)return '';
   return `<div class="temps">${b(0,'Acaba de empezar')+[5,10,15].map(n=>b(n,`Empieza dentro de ${n} minutos`)).join('')}${b('ap','Se ha aplazado')}</div>`}
 /* un gol añadido con el partido ya terminado no tiene minuto */
@@ -719,7 +733,7 @@ function paintLive(){
   const b=$('#board');if(!b)return;const nx=partido(),L=vivo(nx);
   if(!nx){b.innerHTML='<p class="sample" style="margin:0;text-align:center">No quedan partidos en el calendario.</p>';$('#ctrl').innerHTML=$('#ev').innerHTML='';return}
   const PV=L.estado==='previa',sale=new Date(hora(nx)),conv=convocados(L.k);
-  const st=L.estado==='previa'?'Empieza solo a las '+esc(hm(sale)):L.estado==='fin'?'Final':L.estado==='des'?'Descanso':'';
+  const st=L.estado==='previa'?'<button class="emp" data-empezar>Empezar ahora</button>':L.estado==='fin'?'Final':L.estado==='des'?'Descanso':'';
   const mine=L.ev.filter(e=>e.t==='gol'),theirs=L.ev.filter(e=>e.t==='golr');
   b.innerHTML=`<div class="mch"><span>Liga${nx?' · Jornada '+nx.j:''}</span>${running(L)?`<span class="live"><span class="ldot on"></span><b id="clock"></b></span>`:`<span class="stt">${st}${L.estado==='fin'||L.estado==='des'?' · <b id="clock"></b>':''}</span>`}</div>
    <div class="msc"><div class="mt"><img src="flat.png" alt=""><b>Inter</b></div>
@@ -736,7 +750,8 @@ function paintLive(){
   else c.innerHTML=PV?''
    :E==='fin'?`<button class="ghost" data-x="undo">Deshacer el final</button>`
    :`<div class="acts"><button data-x="gol"><i class="ball"></i>Gol Inter</button><button data-x="golr"><i class="ball r"></i>Gol rival</button><button data-x="tarjeta"><span class="cy big"></span>Tarjeta</button></div>
-     <div class="gbtn sm">${E==='1T'?'<button data-x="des">Descanso</button>':E==='des'?'<button data-x="seg">Empezar 2ª parte</button>':'<button data-x="fin">Final del partido</button>'}<button data-x="undo"${L.ev.length>1?'':' disabled'}>Deshacer</button></div>${E==='1T'&&L.ev.length<2?'<button class="ghost" data-hora>¿No ha empezado a su hora?</button>':''}`;
+     <div class="gbtn sm">${E==='1T'?'<button data-x="des">Descanso</button>':E==='des'?'<button data-x="seg">Empezar 2ª parte</button>':'<button data-x="fin">Final del partido</button>'}<button data-x="undo"${L.ev.length>1?'':' disabled'}>Deshacer</button></div>${E==='1T'&&L.ev.length<2&&!manual(L.k)?'<button class="ghost" data-hora>¿No ha empezado a su hora?</button>':''}`;
+  if(!PV&&!STEP&&manual(L.k))c.innerHTML+=`<button class="ghost" data-cancela="${L.k}">Cancelar el partido</button>`;
   const ev=$('#ev');
   ev.innerHTML=PV?`<div class="pch"><h2>${conv.length?conv.length+(conv.length===1?' convocado':' convocados'):'Convocados'}</h2><button class="lnk" data-vconv>${conv.length?'Cambiar':'Hacer la convocatoria'}</button></div><div class="card cpc">${conv.length?`<div class="pcl${conv.length>10?' muchos':''}">${conv.map(p=>`<span>${camiseta(dor(p))}<b>${esc(p.name)}</b></span>`).join('')}</div>`:'<p class="sample" style="margin:0">Aún no hay nadie convocado.</p>'}</div>`
    :L.ev.length?`<div class="tl">${[...L.ev].reverse().map(e=>{
@@ -798,7 +813,7 @@ const delCal=k=>LGM.find(m=>m[1]===k&&(m[4]===ME||m[5]===ME));
 const tempDe=k=>{const [y,m]=k.split('-').map(Number);return Math.min(CUR,y-2011-(m<8?1:0))};
 /* si el Excel ya trae ese partido manda el Excel y lo de la app no se suma: así nada cuenta dos veces */
 const enExcel=(k,j)=>{const t=tempDe(k);return BASE.m.some(m=>m[1]===k||(j&&m[0]===t&&+m[3]===+j))};
-const saleA=k=>{const c=delCal(k);return (HORAS[k]||{}).t||(c?+D(c[1],c[2]):0)};
+const saleA=k=>{const c=delCal(k);return horaK(k,c?+D(c[1],c[2]):0)};
 const cerrado=(k,R)=>R.estado==='fin'||Date.now()>=(R.hasta||saleA(k)+DURA);
 /* partidos ya pasados de los que no hay goleadores, ni en el Excel ni en la app */
 const sinApuntar=()=>MY.filter(m=>{const k=mkey({d:m.dt});return Date.now()>=saleA(k)+DURA&&!(HORAS[k]||{}).ap&&!JUG[k]&&!enExcel(k,m.j)});
@@ -1060,11 +1075,13 @@ pager.addEventListener('click',e=>{let b;
   if(e.target.closest('[data-editplan]')){verPlantilla();return}
   if(b=e.target.closest('[data-m]')){const antes=MSEL;MSEL=b.dataset.m;paintAsis();P[1].scrollTop=0;const f=P[1].querySelector(MSEL?'.cvb':`[data-m="${antes}"]`);if(f)f.focus({preventScroll:true});return}
   if(e.target.closest('[data-mas]')){TODOS=true;paintAsis();return}
+  if(b=e.target.closest('[data-cancela]')){const m=CAL.find(m=>mkey(m)===b.dataset.cancela);if(m)abrir('¿Cancelar el partido?',cancelaHTML(m));return}
   if(b=e.target.closest('[data-ap]')){const k=b.dataset.ap;setHora(k,(HORAS[k]||{}).ap?null:{ap:1});return}
   if(b=e.target.closest('[data-all]')){UPCOMING.slice(0,5).forEach(m=>setAsis(mkey(m),ME_N,'si_all'));return}
   if(b=e.target.closest('[data-a]')){const n=b.dataset.n,k=b.dataset.k,a=b.dataset.a;setAsis(k,+(n||ME_N),a);const f=pager.querySelector(n?`.jgc[data-n="${n}"]`:`:not([data-n])[data-k="${k}"][data-a="${a}"]`);if(f)f.focus({preventScroll:true})}});
 P[2].addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-part]'))return abreEd(b.dataset.part);
+  if(T.closest('[data-empezar]'))return abrir('¿Empezar el partido?',empezarHTML(partido()));
   if(T.closest('[data-hora]'))return abrir('¿Cambia la hora?',horaHTML());
   if(T.closest('[data-vconv]')){MSEL=mkey(partido());paintAsis();P[1].scrollTop=0;return go(1)}
   if(b=T.closest('[data-g]'))return act('pick',+b.dataset.g);
@@ -1133,10 +1150,12 @@ $('#pbody').addEventListener('click',e=>{/* .temas: <html> también lleva data-t
   const rj=e.target.closest('[data-rj]');if(rj){RJ=rj.dataset.rj==='all'?'all':+rj.dataset.rj;cerrar();pintaRes();return}
   const rq=e.target.closest('[data-re]');if(rq){RE=rq.dataset.re;cerrar();pintaRes();return}
   const sc=e.target.closest('[data-scope]');if(sc){SS.scope=sc.dataset.scope;cerrar();PST.innerHTML=stats();$('#scope').focus({preventScroll:true});return}
+  const em=e.target.closest('[data-empieza]');if(em){cerrar();setHora(em.dataset.empieza,{t:Date.now(),man:1});return}
+  const cx=e.target.closest('[data-sicancela]');if(cx){cerrar();cancelaInicio(cx.dataset.sicancela);return}
   const sl=e.target.closest('[data-sale]');if(sl){const m=partido(),x=sl.dataset.sale;cerrar();if(m)setHora(mkey(m),x==='ap'?{ap:1}:{t:Date.now()+x*6e4});return}
-  const g=e.target.closest('[data-goto]');if(g){const i=+g.dataset.goto,m=UPCOMING.find(m=>!aplazado(m));cerrar();if(i===1&&m){MSEL=mkey(m);paintAsis();P[1].scrollTop=0}go(i)}});
+  const g=e.target.closest('[data-goto]');if(g){const i=+g.dataset.goto,m=siguiente();cerrar();if(i===1&&m){MSEL=mkey(m);paintAsis();P[1].scrollTop=0}go(i)}});
 function avisos(){
-  const L=[],nx=UPCOMING.find(m=>!aplazado(m)),dd=d=>{d=new Date(d);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5},dias=nx?dd(hora(nx))-dd(Date.now()):0,vv=vivo();
+  const L=[],nx=siguiente(),dd=d=>{d=new Date(d);return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5},dias=nx?dd(hora(nx))-dd(Date.now()):0,vv=vivo();
   if(nx){const r=ASIS[mkey(nx)]||{},si=convocados(mkey(nx)).length,yo=ME_N&&r[ME_N];
     L.push(['var(--gr)',`Próximo partido ${dias<=0?'hoy':dias===1?'mañana':'en '+dias+' días'}`,`${nx.h?'Inter – '+esc(nx.r):esc(nx.r)+' – Inter'} · ${esc(fmt(nx.d))}, ${esc(hm(new Date(hora(nx))))} · ${esc(nx.f)}`,1]);
     L.push([si<7?'var(--rd)':'var(--gr)',`${si} ${si===1?'confirmado':'confirmados'} para la jornada ${nx.j}`,si<7?'En fútbol 7 hacen falta al menos 7. Toca para ver quién falta.':'Toca para ver la convocatoria.',1]);
