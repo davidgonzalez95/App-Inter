@@ -6,4 +6,4 @@ Cada push a `main` compila el APK con GitHub Actions. Descarga directa del últi
 
 ## Datos compartidos
 
-La convocatoria y la plantilla se guardan en Firebase Realtime Database, bajo `equipos/inter`. Está abierta a propósito: no hay que identificarse. `firebase/database.rules.json` son las reglas recomendadas (limitan el formato e impiden borrarlo todo de golpe); se pegan a mano en la consola de Firebase, no se publican solas.
+La convocatoria, la plantilla y los partidos con sus goles se guardan en Firebase Realtime Database, bajo `equipos/inter`. Está abierta a propósito: no hay que identificarse. `firebase/database.rules.json` son las reglas recomendadas (limitan el formato e impiden borrarlo todo de golpe); se pegan a mano en la consola de Firebase, no se publican solas.

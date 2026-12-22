@@ -4,4 +4,4 @@ Inter 2011 – proyecto Android
 3. Menú Build > Build App Bundle(s) / APK(s) > Build APK(s).
 4. Al acabar, pulsa "locate": el archivo es app/build/outputs/apk/debug/app-debug.apk.
 5. Pásalo al móvil (WhatsApp, Drive o cable), ábrelo y permite "instalar apps desconocidas".
-Nota: la convocatoria y la plantilla se comparten entre todos los móviles (Firebase). Los partidos y goles aún se guardan solo en cada móvil.
+Nota: la convocatoria, la plantilla, los partidos y los goles se comparten entre todos los móviles (Firebase).
