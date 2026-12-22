@@ -379,6 +379,8 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 .gj td:first-child,.gj th:first-child{width:26px}.gj th.on{color:var(--ink);font-weight:600}.gj td.on{font-weight:600}
 .gj small{display:block;font-size:12px;line-height:1.35;color:var(--mute);font-weight:400}
 .eqt td:first-child,.eqt th:first-child,.rc td:first-child{width:0;padding-left:0;padding-right:0}.eqt .ps{font-size:12.5px}
+.lg7 th,.lg7 td{padding-left:3px;padding-right:3px;white-space:nowrap}
+@media (max-width:340px){.lg7{font-size:13px}.lg7 th,.lg7 td{padding-left:2px;padding-right:2px}}
 .rc td:last-child{white-space:nowrap}
 .pt td:first-child{width:44px;font-size:13px}.pt td:last-child{white-space:nowrap;font-weight:600}
 .r0{color:#31a354}.r1{color:var(--mute)}.r2{color:#f04a52}
@@ -802,7 +804,7 @@ function equipoTodo(){
   +seccion('Goles',null,radios([[0,'A favor'],[1,'En contra']],SS.eqg,'eqg','Goles')
     +barras({d:V.map(v=>[v]),col:[con?ROJO_M:VERDE_M],et,det:EQ.map(t=>`<b>${temp(t.k)}</b> · ${con?t.gc:t.gf} goles ${con?'en contra':'a favor'}, ${f2((con?t.gc:t.gf)/t.pj)} por partido`),acum:true,nom:'Goles por temporada'})
     +dato('A favor',`${gf.toLocaleString('es-ES',{useGrouping:'always'})} (${f2(gf/pj)} de media)`)+dato('En contra',`${gc.toLocaleString('es-ES',{useGrouping:'always'})} (${f2(gc/pj)} de media)`)+dato('Temporada con más',`${temp(mx.k)} (${mx.gf})`))
-  +seccion('Ligas','Toca una temporada para ver sus partidos.',`<div class="tw2"><table class="gj eqt"><thead><tr><th></th><th>Temporada</th><th>Pos</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th></tr></thead><tbody>${[...EQ].reverse().map(t=>{const L=t.liga?[t.liga]:t.c;return L.map(l=>`<tr data-k="${t.k}" tabindex="0"><td></td><td>${temp(t.k)}<small>${esc(l[1])}</small></td><td>${String(l[3]).split('/')[0]}</td><td>${l[4]}</td><td>${l[5]}</td><td>${l[6]}</td><td>${l[7]}</td><td>${l[8]}</td></tr>`).join('')}).join('')}</tbody></table></div>`)}
+  +seccion('Ligas','Toca una temporada para ver sus partidos.',`<div class="tw2"><table class="gj eqt lg7"><thead><tr><th></th><th>Temporada</th><th>Pos</th><th>Pts</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th></tr></thead><tbody>${[...EQ].reverse().map(t=>{const L=t.liga?[t.liga]:t.c;return L.map(l=>`<tr data-k="${t.k}" tabindex="0"><td></td><td>${temp(t.k)}<small>${esc(l[1])}</small></td><td>${String(l[3]).split('/')[0]}</td><td class="on">${l[9]??l[4]*3+l[5]}</td><td>${l[4]}</td><td>${l[5]}</td><td>${l[6]}</td><td>${l[7]}</td><td>${l[8]}</td></tr>`).join('')}).join('')}</tbody></table></div><p class="gx ch">Los puntos de las fases juveniles están calculados: 3 por victoria y 1 por empate.</p>`)}
 const resul=m=>m[4]>m[5]?0:m[4]===m[5]?1:2;
 const rival=s=>/[a-záéíóúñ]/.test(s)?s:s.toLowerCase().replace(/(^|[\s.])([a-záéíóúñäöü])/g,(x,a,b)=>a+b.toUpperCase()).replace(/\b(Fc|Cf|Cd|Cde|Ca|Sr|Ud|Tgc|Bdp|Ntr|Pgx|Hpl|Bsg|Cbd|Ppg|Fck)\b/g,x=>x.toUpperCase()).replace(/ (De|Del|La|Las|Los|No|Nos|Do)(?= )/g,x=>x.toLowerCase());
 const filaP=m=>`<tr><td>${fechaC(m[1]).replace(/\/\d{4}$/,'')}</td><td>${esc(rival(m[2]))}<small>${m[6].map(([i,n])=>esc(J[i].n)+(n>1?' '+n:'')).join(', ')}</small></td><td class="r${resul(m)}">${m[4]}–${m[5]}</td></tr>`;
