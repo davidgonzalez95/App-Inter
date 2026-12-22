@@ -136,7 +136,7 @@ public class MainActivity extends AppCompatActivity {
     private int clicId;
     private boolean clicListo;
     private void prepararClic() {
-        sonidos = new SoundPool.Builder().setMaxStreams(2).setAudioAttributes(new AudioAttributes.Builder()
+        sonidos = new SoundPool.Builder().setMaxStreams(6).setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(AudioAttributes.USAGE_GAME)
                 .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).build();
         sonidos.setOnLoadCompleteListener((sp, id, estado) -> clicListo = estado == 0);
@@ -167,6 +167,11 @@ public class MainActivity extends AppCompatActivity {
     private class Huella {
                 @JavascriptInterface
         public void preparar() { despertarAudio(); }
+        // Tic de la ruleta: el mismo clic, más flojo y algo más agudo, cada vez que la lengüeta pasa un clavo.
+        @JavascriptInterface
+        public void tic() {
+            if (sonidos != null && clicListo) sonidos.play(clicId, 0.55f, 0.55f, 1, 0, 1.35f);
+        }
         // Mismo clic y mismo volumen (el multimedia) que en Finanzas.
         @JavascriptInterface
         public void clic() {

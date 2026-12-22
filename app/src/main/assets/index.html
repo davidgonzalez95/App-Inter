@@ -1106,6 +1106,7 @@ function verRuleta(foco){RV='rueda';RG++;
   if(R){$('#rgira').style.transform=`rotate(${R.g}deg)`;marcaSale(R.i)}
   const b=foco&&$('#pbody').querySelector(foco);if(b)b.focus({preventScroll:true})}
 const marcaSale=i=>{const s=$('#rgira'),g=s.querySelector(`[data-i="${i}"]`);s.querySelectorAll(`[data-p="${g.dataset.p}"]`).forEach(x=>x.classList.add('sale'));s.classList.add('ya')};
+const NATR=window.HuellaNativa||null;
 function gira(){
   const L=rFaltan();if($('#rgo').disabled||!L.length)return;
   if(!retos().length)return verRetos();
@@ -1116,6 +1117,7 @@ function gira(){
   /* se para en cualquier punto del sector que ha salido, no siempre en el centro */
   const fin=360*6-i*paso+(Math.random()-.5)*paso*(n>1?.76:.1),dur=quieto?1:4600;
   const w=$('#rgira'),le=$('#rleng'),nu=$('.reje .cam b'),nom=$('#rnom'),go=$('#rgo');
+  try{NATR&&NATR.preparar&&NATR.preparar()}catch(e){}
   go.disabled=true;go.textContent='Girando…';$('#rque').textContent='';
   let t0=0,antes=0,ult=0,flex=0;
   const cuadro=now=>{
@@ -1124,7 +1126,7 @@ function gira(){
     const x=Math.min(1,(now-t0)/dur),g=fin*(1-Math.pow(1-x,3.4)),c=Math.floor(g/paso+.5);
     w.style.transform=`rotate(${g}deg)`;
     /* cada clavo que pasa empuja la lengüeta */
-    if(c!==antes){antes=c;flex=1}else flex*=Math.exp(-(now-ult)/70);ult=now;
+    if(c!==antes){antes=c;flex=1;try{NATR&&NATR.tic&&NATR.tic()}catch(e){}}else flex*=Math.exp(-(now-ult)/70);ult=now;
     le.style.transform=n>1?`rotate(${-24*flex}deg)`:'';
     const q=W[((-c%n)+n)%n];if(nom.textContent!==q.name){nom.textContent=q.name;nu.textContent=dor(q)}
     if(x<1)return requestAnimationFrame(cuadro);
