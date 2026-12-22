@@ -880,7 +880,7 @@ function jugadores(){
   /* si esa temporada no tiene el dato elegido, se ordena por goles; si tampoco los tiene, sale la plantilla */
   const k=ops.length<2?null:hay(SS.cat)?SS.cat:'g',todos=jugaron(s);
   const quien=s==='all'&&SS.only?todos.filter(x=>activo(x.p)):todos,L=[...quien].sort((a,b)=>(b[k]||0)-(a[k]||0)||(b.pj||0)-(a.pj||0)||(b.g||0)-(a.g||0)||(b.po||0)-(a.po||0)||a.p.n.localeCompare(b.p.n)).filter(x=>k==null||k==='pj'||x[k]>0);
-  const ex={g:'Goles de cada jugador en todas las competiciones.',a:'Pases de gol. Se apuntan desde enero de 2024.',pj:'Partidos jugados con el equipo.',po:'Partidos que jugó cada uno de portero.'}[k];
+  const ex={g:s==='all'?'Goles de cada jugador en liga, copa y torneos.':'Goles de la temporada en liga, copa y torneos.',a:'Pases de gol. Se apuntan desde enero de 2024.',pj:'Partidos jugados con el equipo.',po:'Partidos que jugó cada uno de portero.'}[k];
   const no=[['g','los goles'],['pj','los partidos'],['a','las asistencias']].filter(([c])=>!hay(c)).map(x=>x[1]),lista=no.length>1?no.slice(0,-1).join(', ')+' ni '+no.at(-1):no[0];
   const falta=no.length?`<p class="gx ch">De la ${temp(+s)} no están ${no.length===1&&!hay('a')?'apuntadas':'apuntados'} ${lista} de cada jugador.</p>`:'';
   let n=0,ant=null;L.forEach((x,i)=>{if(k!=null&&x[k]!==ant){n=i+1;ant=x[k]}x.n=k==null||x[k]==null?'':n});
@@ -896,7 +896,7 @@ function jugadores(){
       const cc=[VERDE_M,VERDE_J,AZUL_N,NARANJA,ROJO_M,GRIS_R],tit={g:'Reparto de goles',a:'Reparto de asistencias',po:'Porteros'}[k];
       h+=seccion(tit,null,tarta(v,cc,tit)+leyenda([...nn,'Total'],cc.slice(0,v.length),[...v,t].map(cifra),[...v.map(x=>pct(x/t)),'']))}}
   return h}
-const LOGROS=[['Temporadas',p=>p.t.length,[3,7,10,15]],['Partidos',p=>p.tp,[100,200,300,400]],['Goles',p=>p.tg,[50,100,200,500]],['Goles en un año',p=>Math.max(0,...Object.values(p.y)),[10,20,30,50]],['De portero',p=>suma(p.po),[10,50,100,200]]];
+const LOGROS=[['Temporadas',p=>p.t.length,[3,7,10,15]],['Partidos',p=>p.tp,[100,200,300,400]],['Goles',p=>p.tg,[50,100,200,500]],['Goles en un año natural',p=>Math.max(0,...Object.values(p.y)),[10,20,30,50]],['De portero',p=>suma(p.po),[10,50,100,200]]];
 const NIVEL=['Bronce','Plata','Oro','Esmeralda'];
 const enPartidos=p=>E.m.map(m=>({m,n:(m[6].find(x=>x[0]===p.id)||[0,0])[1]})).filter(x=>x.n);
 const fechaC=f=>{const [y,m,d]=f.split('-');return `${+d}/${+m}/${y}`};
@@ -907,9 +907,9 @@ function ficha(p){
   let g='';
   if(p.tg){const ks=E.se.map((_,i)=>i).filter(k=>k>=DESDE.g),V=porT?ks.map(k=>p.g[k]||0):ys.map(y=>p.y[y]||0),L=porT?ks.map(k=>`Temporada ${temp(k)}`):ys.map(String);
     const mej=Math.max(...V),q=enPartidos(p),mp=q.reduce((a,b)=>b.n>a.n?b:a,{n:0});
-    g=seccion('Goles',null,radios([[0,'Por año'],[1,'Por temporada']],SS.gol,'gol','Agrupar goles')
-     +barras({d:V.map(v=>[v]),col:[VERDE_M],et:porT?ks.map(k=>k%2?corta(k):null):ys.map((y,i)=>i%2?null:String(y)),det:V.map((v,i)=>`<b>${L[i]}</b> · ${v} ${v===1?'gol':'goles'}`),acum:true,nom:'Goles de '+p.n+(porT?' por temporada':' por año')})
-     +dato('Total',`${p.tg} goles`)+(p.tp?dato('Promedio',`${f2(p.tg/p.tp)} por partido`):'')+dato(porT?'Mejor temporada':'Mejor año',`${L[V.indexOf(mej)].replace('Temporada ','')} (${mej})`)
+    g=seccion('Goles',porT?'De agosto a junio, desde la 2014/15, con liga, copa y torneos.':'De enero a diciembre, con liga, copa y torneos.',radios([[0,'Por año natural'],[1,'Por temporada']],SS.gol,'gol','Agrupar goles')
+     +barras({d:V.map(v=>[v]),col:[VERDE_M],et:porT?ks.map(k=>k%2?corta(k):null):ys.map((y,i)=>i%2?null:String(y)),det:V.map((v,i)=>`<b>${L[i]}</b> · ${v} ${v===1?'gol':'goles'}`),acum:true,nom:'Goles de '+p.n+(porT?' por temporada':' por año natural')})
+     +dato(porT?'Total desde 2011':'Total',`${p.tg} goles`)+(p.tp?dato('Promedio',`${f2(p.tg/p.tp)} por partido`):'')+dato(porT?'Mejor temporada':'Mejor año natural',`${L[V.indexOf(mej)].replace('Temporada ','')} (${mej})`)
      +(q.length?dato('Dobletes',q.filter(x=>x.n===2).length)+dato('Tripletes o más',q.filter(x=>x.n>2).length)+dato('Más en un partido',`${mp.n} (${fechaC(mp.m[1])})`)+'<p class="gx ch">Dobletes y tripletes desde la 2015/16, que es cuando empieza el registro partido a partido.</p>':''))}
   const f=E.se.map((_,k)=>k).filter(k=>p.t.includes(k)||p.pj[k]).reverse(),por=suma(p.po)>0;
   const tb=f.length?seccion('Temporadas',null,`<div class="tw2"><table class="gj"><thead><tr><th></th><th>Temporada</th><th>Partidos</th><th>Goles</th><th>Asist.</th>${por?'<th>Portero</th>':''}</tr></thead><tbody>${f.map(k=>{const x=dj(p,k);return `<tr><td></td><td>${temp(k)}</td><td>${cifra(x.pj)}</td><td>${cifra(x.g)}</td><td>${cifra(x.a)}</td>${por?`<td>${cifra(x.po)}</td>`:''}</tr>`}).join('')}</tbody></table></div><p class="gx ch">El guion es que ese dato no está apuntado.${por?' Portero: partidos que jugó de portero.':''}</p>`):'';
@@ -925,10 +925,10 @@ function equipoTodo(){
   const mx=EQ.reduce((a,b)=>b.gf>a.gf?b:a);
   return seccion('Resultados','Partidos de cada temporada, con liga, copas y torneos.',barraRes(EQ.map(t=>[t.w,t.d,t.l]),et,EQ.map(t=>`<b>${temp(t.k)}</b> · ${t.pj} partidos<br>Ganados <b>${cifra(t.w)}</b> · Empatados <b>${t.d}</b> · Perdidos <b>${cifra(t.l)}</b>`),'Partidos ganados, empatados y perdidos por temporada')
     +dato('Partidos',pj)+dato('Ganados',`${cifra(z('w'))} (${pct(z('w')/pj)})`)+dato('Empatados',`${z('d')} (${pct(z('d')/pj)})`)+dato('Perdidos',`${cifra(z('l'))} (${pct(z('l')/pj)})`))
-  +seccion('Goles',null,radios([[0,'A favor'],[1,'En contra']],SS.eqg,'eqg','Goles')
+  +seccion('Goles','Goles de cada temporada, con liga, copas y torneos.',radios([[0,'A favor'],[1,'En contra']],SS.eqg,'eqg','Goles')
     +barras({d:V.map(v=>[v]),col:[con?ROJO_M:VERDE_M],et,det:EQ.map(t=>`<b>${temp(t.k)}</b> · ${con?t.gc:t.gf} goles ${con?'en contra':'a favor'}, ${f2((con?t.gc:t.gf)/t.pj)} por partido`),acum:true,nom:'Goles por temporada'})
     +dato('A favor',`${gf.toLocaleString('es-ES',{useGrouping:'always'})} (${f2(gf/pj)} de media)`)+dato('En contra',`${gc.toLocaleString('es-ES',{useGrouping:'always'})} (${f2(gc/pj)} de media)`)+dato('Temporada con más',`${temp(mx.k)} (${mx.gf})`))
-  +seccion('Ligas','Toca una temporada para ver sus partidos.',`<div class="tw2"><table class="gj eqt lg7"><thead><tr><th></th><th>Temporada</th><th>Pos</th><th>Pts</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th></tr></thead><tbody>${[...EQ].reverse().map(t=>{const L=t.liga?[t.liga]:t.c;return L.map(l=>`<tr data-k="${t.k}" tabindex="0"><td></td><td>${temp(t.k)}<small>${esc(l[1])}</small></td><td>${String(l[3]).split('/')[0]}</td><td class="on">${l[9]??l[4]*3+l[5]}</td><td>${l[4]}</td><td>${l[5]}</td><td>${l[6]}</td><td>${l[7]}</td><td>${l[8]}</td></tr>`).join('')}).join('')}</tbody></table></div><p class="gx ch">Los puntos de las fases juveniles están calculados: 3 por victoria y 1 por empate.</p>`)}
+  +seccion('Ligas','Solo partidos de liga. Toca una temporada para verla entera.',`<div class="tw2"><table class="gj eqt lg7"><thead><tr><th></th><th>Temporada</th><th>Pos</th><th>Pts</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th></tr></thead><tbody>${[...EQ].reverse().map(t=>{const L=t.liga?[t.liga]:t.c;return L.map(l=>`<tr data-k="${t.k}" tabindex="0"><td></td><td>${temp(t.k)}<small>${esc(l[1])}</small></td><td>${String(l[3]).split('/')[0]}</td><td class="on">${l[9]??l[4]*3+l[5]}</td><td>${l[4]}</td><td>${l[5]}</td><td>${l[6]}</td><td>${l[7]}</td><td>${l[8]}</td></tr>`).join('')}).join('')}</tbody></table></div><p class="gx ch">Los puntos de las fases juveniles están calculados: 3 por victoria y 1 por empate.</p>`)}
 const resul=m=>m[4]>m[5]?0:m[4]===m[5]?1:2;
 const rival=s=>/[a-záéíóúñ]/.test(s)?s:s.toLowerCase().replace(/(^|[\s.])([a-záéíóúñäöü])/g,(x,a,b)=>a+b.toUpperCase()).replace(/\b(Fc|Cf|Cd|Cde|Ca|Sr|Ud|Tgc|Bdp|Ntr|Pgx|Hpl|Bsg|Cbd|Ppg|Fck)\b/g,x=>x.toUpperCase()).replace(/ (De|Del|La|Las|Los|No|Nos|Do)(?= )/g,x=>x.toLowerCase());
 const filaP=m=>`<tr${m[7]?` data-part="${m[7]}" tabindex="0"`:''}><td>${fechaC(m[1]).replace(/\/\d{4}$/,'')}</td><td>${esc(rival(m[2]))}<small>${m[6].map(([i,n])=>esc(J[i].n)+(n>1?' '+n:'')).join(', ')}</small>${m[7]?'<small class="cor">Corregir</small>':''}</td><td class="r${resul(m)}">${m[4]}–${m[5]}</td></tr>`;
@@ -954,7 +954,7 @@ function records(){
   const de=r=>`Del ${fechaC(r.a)} al ${fechaC(r.z)}`,tab=h=>`<div class="tw2"><table class="gj rc"><tbody>${h}</tbody></table></div>`;
   const P=E.prem[SS.prem]||{};
   return seccion('Jugadores',null,tab(jug('Más goles',p=>p.tg,v=>v)+jug('Más partidos',p=>p.tp,v=>v)+jug('Más asistencias',p=>suma(p.a),v=>v)+jug('Más partidos de portero',p=>suma(p.po),v=>v)
-    +fila('Más goles en un año',`${esc(pa.p.n)}, ${pa.y}`,pa.n,pa.p.id)+fila('Más goles en una temporada',`${esc(pt.p.n)}, ${temp(pt.k)}`,pt.n,pt.p.id)+fila('Más asistencias en una temporada',`${esc(at.p.n)}, ${temp(at.k)}`,at.n,at.p.id)
+    +fila('Más goles en un año natural',`${esc(pa.p.n)}, ${pa.y}`,pa.n,pa.p.id)+fila('Más goles en una temporada',`${esc(pt.p.n)}, ${temp(pt.k)}`,pt.n,pt.p.id)+fila('Más asistencias en una temporada',`${esc(at.p.n)}, ${temp(at.k)}`,at.n,at.p.id)
     +jug('Mejor promedio de gol (mínimo 30 partidos)',p=>p.tp>=30?p.tg/p.tp:0,f2)+fila('Más goles en un partido',pmq.join(' y '),pm)))
   +seccion('Equipo','Los récords de partidos cuentan desde la 2015/16.',tab((cam.length?fila('Ligas ganadas',cam.map(t=>`${esc(t.liga[1])} ${temp(t.k)}`).join(', '),cam.length):'')+fila('Más puntos en una liga',temp(pu.k),pu.liga[9])+fila('Más goles en una temporada',temp(gl.k),gl.gf)
     +fila('Mayor victoria',`${esc(rival(G[2]))}, ${fechaC(G[1])}`,`${G[4]}–${G[5]}`)+fila('Mayor derrota',`${esc(rival(L[2]))}, ${fechaC(L[1])}`,`${L[4]}–${L[5]}`)+fila('Victorias seguidas',de(rg),rg.n)+fila('Partidos seguidos sin perder',de(ri),ri.n)+fila('Derrotas seguidas',de(rp),rp.n)))
