@@ -567,9 +567,8 @@ let ALL=aAll();
 const dor=p=>p.d??ini(p.name);
 const pname=n=>{const p=ALL.find(p=>p.n===n);return p?p.name:'—'};
 let ASIS={}, LIVE=null, db=null, online=false, picking=false;
-const FB_URL='https://inter-c03a6-default-rtdb.europe-west1.firebasedatabase.app';
-let CODIGO='';try{CODIGO=localStorage.getItem('codigo')||''}catch(e){}
-let FB=null;
+const NUBE='https://inter-c03a6-default-rtdb.europe-west1.firebasedatabase.app/equipos/inter';
+let NB=null; /* convocatoria compartida (solo en el APK) */
 
 const P=[...document.querySelectorAll('.pane')], pager=$('#pager'), tabs=[...document.querySelectorAll('#tabs button')], PRS=P[3], PST=P[4];
 /* ---------- pestaña 1: equipo ---------- */
@@ -656,7 +655,7 @@ function idNuevo(d){const u=new Set(ALL.map(a=>a.n));Object.values(ASIS).forEach
   ((LIVE&&LIVE.ev)||[]).forEach(e=>[e.n,e.a,e.as].forEach(n=>n&&u.add(+n)));
   if(d&&!u.has(d))return d;let i=100;while(u.has(i))i++;return i}
 function guardaPlan(l){l=normP(l);if(!l.length)return;
-  if(FB)FB.put('plantilla',l);else if(db)db.doc('plantilla/lista').set({l:l.map(x=>({n:x[0],name:x[1],d:x[2]??null}))}).catch(()=>{});
+  if(NB)NB.pon('plantilla',l);else if(db)db.doc('plantilla/lista').set({l:l.map(x=>({n:x[0],name:x[1],d:x[2]??null}))}).catch(()=>{});
   if(ME_N&&!l.some(x=>x[0]===ME_N)){ME_N=0;try{localStorage.setItem('yo',0)}catch(e){}}
   setPlantilla(l)}
 const listaP=()=>ALL.map(p=>[p.n,p.name,p.d]);
@@ -674,16 +673,15 @@ function guardaFicha(){
 function paintAsis(){
   const yo=$('#yo');
   if(yo&&!ALL.length)yo.innerHTML=`<div class="card who-am"><b>Añade la plantilla</b><span class="sample">Añade a los jugadores con su dorsal.</span><button class="cta" data-editplan>Añadir jugadores</button></div>`
-  else if(yo&&!CODIGO&&!db)yo.innerHTML=''; /* sin compartir, basta con la lista de abajo */
   else if(yo){const me=ALL.find(p=>p.n===ME_N);
-    yo.innerHTML=!me?`<div class="card who-am"><b>¿Quién eres?</b><span class="sample">Elige tu nombre una vez y luego marcas a qué partidos vas.</span>
+    yo.innerHTML=!me?`<div class="card who-am"><b>¿Quién eres?</b><span class="sample">Elige tu nombre una vez y marca a qué partidos vas. Lo ve todo el equipo.</span>
       <div class="who">${ALL.map(p=>`<button data-me="${p.n}"><span>${dor(p)}</span>${esc(p.name)}</button>`).join('')}</div></div>`
      :`<div class="card mine-card"><div class="mh"><div><small>Tus partidos</small><b>${esc(me.name)}</b></div><button class="lnk" data-me="0">No soy yo</button></div>
-      ${UPCOMING.slice(0,5).map(m=>{const k=mkey(m),a=(ASIS[k]||{})[ME_N]||'';return `<div class="mrow"><div class="what"><b>${m.h?'Inter – '+esc(m.r):esc(m.r)+' – Inter'}</b><span>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}))} · ${esc(hm(m.d))}</span></div>
+      ${UPCOMING.slice(0,3).map(m=>{const k=mkey(m),a=(ASIS[k]||{})[ME_N]||'';return `<div class="mrow"><div class="what"><b>${m.h?'Inter – '+esc(m.r):esc(m.r)+' – Inter'}</b><span>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}))} · ${esc(hm(m.d))}</span></div>
        <div class="yn" role="group" aria-label="¿Vas a la jornada ${m.j}?"><button data-a="si" data-k="${k}" aria-pressed="${a==='si'}">Voy</button><button data-a="no" data-k="${k}" aria-pressed="${a==='no'}">No</button></div></div>`}).join('')}
-      <button class="cta alt" data-all="si" style="margin-top:10px">Voy a todos</button></div>`}
+      <button class="cta alt" data-all="si" style="margin-top:10px">Voy a los ${Math.min(3,UPCOMING.length)}</button></div>`}
   pintaConv();
-  const s=$('#syncnote');if(s)s.textContent=online?'Las respuestas se comparten con todo el equipo.':'Lo que apuntes se guarda en este móvil.'}
+  const s=$('#syncnote');if(s)s.textContent=online?'La convocatoria se comparte con todo el equipo.':NB?'Sin conexión. Lo que apuntes se envía al equipo cuando vuelva.':'Lo que apuntes se guarda en este móvil.'}
 let TODOS=false;
 function convocatoria(){return `<div id="lconv"><div id="yo"></div><h2 style="margin-top:6px">Próximos partidos</h2><div class="list" id="conv"></div><button class="ghost" id="mas" data-mas hidden></button><p class="sample" id="syncnote" style="margin-top:10px"></p></div><div id="dconv" hidden></div>`}
 /* la lista de partidos o, al tocar uno, sus convocados en la misma pestaña */
@@ -716,8 +714,8 @@ function setAsis(k,n,a){
   if(a==='si_all')a='si';r[n]=a;paintAsis();if(!STEP)paintLive();
   try{localStorage.setItem('asis2',JSON.stringify(ASIS))}catch(e){}
   if(JUG[k])refresca();
-  if(FB)FB.put('asis/'+k+'/'+n,a||null);
-  else if(online)db.doc('asis/'+k+'-'+n).set({match:k,n:+n,a,at:Date.now()}).catch(()=>{})}
+  if(NB)NB.pon('asis/'+k+'/'+n,a||null);
+  else if(db&&online)db.doc('asis/'+k+'-'+n).set({match:k,n:+n,a,at:Date.now()}).catch(()=>{})}
 /* ---------- pestaña 3: partido ---------- */
 const EST={previa:'Sin empezar','1T':'1ª parte',des:'Descanso','2T':'2ª parte',fin:'Final'};
 const blank=(m=partido())=>({k:m?mkey(m):'',j:m?m.j:0,rival:m?m.r:'Rival',ini:m?m.ini:'R',estado:'previa',gl:0,gv:0,acc:0,inicio:0,ev:[]});
@@ -752,7 +750,7 @@ function directo(){return `<section class="mc" id="board"></section><div id="ctr
 const cuandoCal=m=>esc(m.d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'}))+' a las '+esc(hm(m.d));
 function empezarHTML(m){return `<p class="ptx">El partido contra ${esc(m.r)} está puesto para el ${cuandoCal(m)}, y a esa hora empieza solo. Si lo empiezas ahora, el minuto cuenta desde este momento. Luego puedes cancelarlo.</p><button class="cta" data-empieza="${mkey(m)}">Empezar ahora</button>`}
 function cancelaHTML(m){const L=apuntado(m);return `<p class="ptx">${L&&L.ev.length>1?`Se borra lo que has apuntado (Inter ${L.gl}, ${esc(m.r)} ${L.gv}) y no cuenta en Estadísticas. `:''}El partido vuelve a quedar para el ${cuandoCal(m)}. Los convocados no se tocan.</p><button class="cta red" data-sicancela="${mkey(m)}">Cancelar el partido</button>`}
-function cancelaInicio(k){delete JUG[k];if(LIVE&&LIVE.k===k){LIVE=null;if(FB)FB.put('live',null)}
+function cancelaInicio(k){delete JUG[k];if(LIVE&&LIVE.k===k)LIVE=null
   try{localStorage.setItem('partidos',JSON.stringify(JUG));if(!LIVE)localStorage.removeItem('live')}catch(e){}
   setHora(k,null);refresca()}
 function horaHTML(){const m=partido(),b=(v,t)=>`<button data-sale="${v}"><span>${t}</span></button>`;if(!m)return '';
@@ -807,7 +805,7 @@ function pulso(){UPCOMING=proximos();const f=firma();if(f===FIRMA)return clock()
 function saveLive(L){LIVE=L;L.nom={...L.nom,...Object.fromEntries(ALL.map(p=>[p.n,p.name]))};if(tocado(L))JUG[L.k]=L;else delete JUG[L.k];try{localStorage.setItem('partidos',JSON.stringify(JUG))}catch(e){}paintLive();
   try{localStorage.setItem('live',JSON.stringify(L))}catch(e){}
   refresca();
-  if(FB)FB.put('live',L);else if(online)db.doc('live/actual').set(L).catch(()=>{})}
+  if(db&&online)db.doc('live/actual').set(L).catch(()=>{})}
 function act(x,v){
   const L=JSON.parse(JSON.stringify(vivo())),now=Date.now(),m=minute(L),sc=()=>L.gl+'-'+L.gv;
   if(x==='cancel'){STEP=null;paintLive();return}
@@ -1220,7 +1218,7 @@ pager.addEventListener('click',e=>{let b;
   if(e.target.closest('[data-mas]')){TODOS=true;paintAsis();return}
   if(b=e.target.closest('[data-cancela]')){const m=CAL.find(m=>mkey(m)===b.dataset.cancela);if(m)abrir('¿Cancelar el partido?',cancelaHTML(m));return}
   if(b=e.target.closest('[data-ap]')){const k=b.dataset.ap;setHora(k,(HORAS[k]||{}).ap?null:{ap:1});return}
-  if(b=e.target.closest('[data-all]')){UPCOMING.slice(0,5).forEach(m=>setAsis(mkey(m),ME_N,'si_all'));return}
+  if(b=e.target.closest('[data-all]')){UPCOMING.slice(0,3).forEach(m=>setAsis(mkey(m),ME_N,'si_all'));return}
   if(b=e.target.closest('[data-a]')){const n=b.dataset.n,k=b.dataset.k,a=b.dataset.a;setAsis(k,+(n||ME_N),a);const f=pager.querySelector(n?`.jgc[data-n="${n}"]`:`:not([data-n])[data-k="${k}"][data-a="${a}"]`);if(f)f.focus({preventScroll:true})}});
 P[2].addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-part]'))return abreEd(b.dataset.part);
@@ -1326,37 +1324,58 @@ function toast(a,b){const d=document.createElement('div');d.className='toast';d.
   try{navigator.vibrate&&navigator.vibrate([120,60,120])}catch(x){}
   setTimeout(()=>d.classList.add('out'),4200);setTimeout(()=>d.remove(),4700)}
 /* ---------- datos compartidos ---------- */
-/* APK: Firebase Realtime Database por REST (sin SDK). Todo va bajo equipos/<código del equipo>,
-   que no está en el código fuente. Ya no se pide: solo se usa en los móviles que lo tenían guardado. */
-const normLive=L=>L?Object.assign({ev:[]},L,{ev:(L.ev||[]).filter(Boolean)}):null;
 const normAsis=A=>{const o={};Object.entries(A||{}).forEach(([k,r])=>{o[k]={};Object.entries(r||{}).forEach(([n,v])=>{if(v)o[k][n]=v})});return o};
-function conectaFB(){
-  if(!FB_URL||!CODIGO||FB)return;
-  const base=FB_URL.replace(/\/$/,'')+'/equipos/'+encodeURIComponent(CODIGO);
-  let tree={},es=null,retry=0,first=true;
-  const setAt=(path,data)=>{if(path==='/'){tree=data||{};return}
-    const ks=path.split('/').filter(Boolean);let o=tree;ks.slice(0,-1).forEach(k=>{if(typeof o[k]!=='object'||!o[k])o[k]={};o=o[k]});
-    if(data===null)delete o[ks.at(-1)];else o[ks.at(-1)]=data};
-  const aplica=()=>{online=true;
-    if(!tree.plantilla&&ALL.length&&FB){FB.put('plantilla',normP(ALL.map(p=>[p.n,p.name,p.d])));
-      /* lo apuntado en este móvil antes de conectar */
-      if(first&&!tree.asis&&Object.keys(ASIS).length){tree.asis=normAsis(ASIS);FB.put('asis',tree.asis)}}
-    if(tree.plantilla){let l=normP(Object.values(tree.plantilla));
-      /* plantilla del equipo de antes de los dorsales: se completa con los de este móvil */
-      if(first&&!l.some(x=>x[2]!=null)&&ALL.some(p=>p.d!=null)){l=normP(l.map(x=>[x[0],x[1],(ALL.find(p=>p.name.toLowerCase()===x[1].toLowerCase())||{}).d]));if(l.some(x=>x[2]!=null)&&FB)FB.put('plantilla',l)}
-      setPlantilla(l)}
-    ASIS=normAsis(tree.asis);paintAsis();
-    const nl=normLive(tree.live);if(!first)avisaGol(LIVE,nl);LIVE=nl;first=false;if(!STEP)paintLive();else clock();pintaDot()};
-  const abre=()=>{es=new EventSource(base+'.json');
-    es.addEventListener('put',e=>{retry=0;const d=JSON.parse(e.data);setAt(d.path,d.data);aplica()});
-    es.addEventListener('patch',e=>{const d=JSON.parse(e.data);Object.entries(d.data||{}).forEach(([k,v])=>setAt(d.path.replace(/\/$/,'')+'/'+k,v));aplica()});
-    es.addEventListener('cancel',()=>{online=false;paintAsis()});
-    es.onerror=()=>{online=false;paintAsis();es.close();setTimeout(abre,Math.min(30000,1000*2**retry++))}};
-  FB={put:(path,v)=>fetch(base+'/'+path+'.json',{method:'PUT',body:JSON.stringify(v)}).catch(()=>{}),close:()=>es&&es.close()};
-  abre()}
+/* APK: Firebase Realtime Database por REST, sin SDK ni cuentas. David eligió dejarla abierta: cualquiera con esta dirección
+   puede leer y apuntar; firebase/database.rules.json limita qué se puede escribir.
+   Lo que se apunta sin cobertura espera en COLA y se envía al volver. */
+function nube(){
+  const lee=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}},
+    guarda=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  let COLA=lee('nube_cola',{}),datos={},es=null,ult=0,fallos=0,reloj=0,enviando=false;
+  const url=p=>NUBE+(p?'/'+p:'')+'.json';
+  function pon1(o,ruta,v){const ks=ruta.split('/').filter(Boolean);if(!ks.length)return v||{};
+    let x=o;ks.slice(0,-1).forEach(k=>{if(typeof x[k]!=='object'||!x[k])x[k]={};x=x[k]});if(v===null)delete x[ks.at(-1)];else x[ks.at(-1)]=v;return o}
+  function cae(ms){if(es)es.close();es=null;online=false;clearTimeout(reloj);reloj=setTimeout(abre,ms??Math.min(60000,2000*2**fallos++));paintAsis()}
+  function abre(){
+    clearTimeout(reloj);if(es)es.close();const s=es=new EventSource(url(''));ult=Date.now();
+    const llega=e=>{if(s!==es)return;ult=Date.now();fallos=0;const d=JSON.parse(e.data);
+      if(e.type==='put')datos=pon1(datos,d.path,d.data);else Object.entries(d.data||{}).forEach(([k,v])=>datos=pon1(datos,d.path+'/'+k,v));
+      online=true;if(!lee('nube_unido',0))une();aplica();envia()};
+    s.addEventListener('put',llega);s.addEventListener('patch',llega);
+    s.addEventListener('keep-alive',()=>{ult=Date.now()});
+    s.addEventListener('cancel',()=>{if(s===es)cae()});s.onerror=()=>{if(s===es)cae()}}
+  /* primera conexión de este móvil: se sube lo que tenía apuntado y nadie ha contestado aún; lo ya compartido no se pisa */
+  function une(){
+    const mia=normP(listaP()),de=JSON.stringify(normP(PLANTILLA_APP)),su=datos.plantilla&&JSON.stringify(normP(Object.values(datos.plantilla)));
+    guarda('antes_de_compartir',{asis:ASIS,plantilla:mia});
+    if(mia.length&&(!su||su===de&&JSON.stringify(mia)!==de))COLA.plantilla=mia;
+    Object.entries(ASIS).forEach(([k,r])=>/^20\d\d-\d\d-\d\d$/.test(k)&&Object.entries(r||{}).forEach(([n,v])=>{
+      const p='asis/'+k+'/'+n;if(/^\d+$/.test(n)&&(v==='si'||v==='no')&&!(p in COLA)&&!((datos.asis||{})[k]||{})[n])COLA[p]=v}));
+    guarda('nube_cola',COLA);guarda('nube_unido',1)}
+  /* lo compartido, con lo que aún no se ha enviado por encima */
+  function aplica(){
+    const pl=COLA.plantilla||datos.plantilla;if(pl)setPlantilla(Object.values(pl));
+    const A=normAsis(datos.asis);
+    Object.entries(COLA).forEach(([p,v])=>{const [a,k,n]=p.split('/');if(a==='asis'){A[k]=A[k]||{};if(v)A[k][n]=v;else delete A[k][n]}});
+    if(JSON.stringify(A)!==JSON.stringify(ASIS)){ASIS=A;guarda('asis2',ASIS);if(!STEP)paintLive();refresca()}
+    paintAsis();pintaDot()}
+  async function envia(){
+    if(enviando||!online)return;enviando=true;
+    try{for(let p;p=Object.keys(COLA)[0];){const v=COLA[p],r=await fetch(url(p),{method:'PUT',body:JSON.stringify(v)});
+      if(!r.ok&&r.status!==400&&r.status!==401&&r.status!==403)throw r;
+      if(r.ok)datos=pon1(datos,p,v); /* si Firebase lo rechaza se descarta, para no atascar lo demás */
+      if(COLA[p]===v){delete COLA[p];guarda('nube_cola',COLA)}
+      if(!r.ok)aplica()}}
+    catch(e){cae()}finally{enviando=false}}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!online)abre()});
+  addEventListener('online',()=>{if(!online)abre()});
+  /* Firebase da señales cada 30 s; si callan, la conexión está muerta aunque no avise */
+  setInterval(()=>{if(es&&Date.now()-ult>9e4)cae(0)},15000);
+  abre();
+  return {pon(p,v){COLA[p]=v;guarda('nube_cola',COLA);envia()}}}
 (async()=>{
   try{
-    if(FB_URL&&!window.claude){conectaFB();return}
+    if(!window.claude){NB=nube();return}
     if(!window.claude||!claude.use)return;
     db=await claude.use('db');if(!db)return;
     db.collection('asis').onSnapshot(q=>{online=true;const A={};q.docs.forEach(d=>{const v=d.data();(A[v.match]||(A[v.match]={}))[v.n]=v.a});ASIS=A;paintAsis()},()=>{online=false;paintAsis()});
