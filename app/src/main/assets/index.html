@@ -30,7 +30,7 @@ h1,h2,.big{font-family:"Barlow Condensed",Inter,sans-serif;letter-spacing:.01em}
 #intro::before,#intro::after{content:"";position:absolute;z-index:0;left:calc(50% - var(--S)/2);width:var(--S);height:calc(50% - var(--S)/2 + 2px);pointer-events:none}
 #intro::before{top:0;background:var(--fondo) center top/100% 72000% no-repeat}
 #intro::after{bottom:0;background:var(--fondo) center bottom/100% 72000% no-repeat}
-#v{opacity:0}#v.vis{opacity:1}
+#v{opacity:0;visibility:hidden}#v.vis{opacity:1;visibility:visible}
 #sube{position:absolute;left:16.39%;top:.28%;width:67.22%;height:auto;will-change:transform;transform:translateY(300vh)}
 video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .fin-huella{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:3;display:grid;justify-items:center;gap:10px;opacity:0;pointer-events:none;transition:opacity .3s ease-out}
@@ -1359,7 +1359,7 @@ function conectaFB(){
 
 const v=$('#v'),fp=$('#fp'),hint=$('#hint'),intro=$('#intro'),prog=$('#prog');
 $('#replay').addEventListener('click',()=>location.reload());
-const C=2*Math.PI*47,HOLD=700,WAIT=1.0,FIN=3.55;
+const C=2*Math.PI*47,HOLD=700,WAIT=0,FIN=2.55;
 prog.style.strokeDasharray=C;prog.style.strokeDashoffset=C;
 let state='intro',t0=0,raf=0;
 const setP=p=>prog.style.strokeDashoffset=C*(1-p);
@@ -1401,13 +1401,13 @@ function watch(){
   if(state==='enter'&&(v.ended||v.currentTime>=FIN))enterApp(true);
   if(state!=='done')requestAnimationFrame(watch)}
 let started=false;
-/* el escudo sube desde abajo de la pantalla; el vídeo avanza oculto hasta WAIT (sin saltos de tiempo) */
+/* el escudo sube desde abajo de la pantalla (una sola imagen); el vídeo, ya recortado para empezar con el escudo arriba, entra tras la huella */
 function start(){if(started)return;started=true;
   const s=$('#sube'),st=document.querySelector('.stage'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let subio=false,listo=false;
   /* el escudo que sube se queda quieto hasta la huella: el vídeo solo aparece cuando ya está avanzando tras entrar */
   const fin=()=>{if(!subio||!listo||state!=='intro')return;waitNow()};
-  const espera=()=>{if(v.currentTime>=WAIT||v.ended){v.pause();listo=true;fin()}else requestAnimationFrame(espera)};
-  v.play().then(espera).catch(()=>{listo=true;v.classList.add('sinvideo');fin()});
+  /* el vídeo empieza ya con el escudo arriba y no se reproduce hasta la huella: durante la subida solo se mueve la imagen */
+  listo=true;v.addEventListener('error',()=>v.classList.add('sinvideo'),{once:true});try{v.load()}catch(e){}
   /* espera a que el alto de la pantalla deje de cambiar y fija la posición del escudo en píxeles:
      si Android cambia luego las barras del sistema (al pedir la huella, por ejemplo), no se mueve nada */
   let h=innerHeight,w=innerWidth;const t0=performance.now();let quieto=t0;
@@ -1421,11 +1421,12 @@ function start(){if(started)return;started=true;
     s.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:reduce?1:750,delay:reduce?0:100,easing:'cubic-bezier(.2,.9,.3,1)',fill:'both'}).finished.then(()=>{subio=true;fin()})}}
 /* tras la huella: el vídeo sigue desde donde se quedó y sustituye al escudo fijo en cuanto pinta un fotograma nuevo */
 function muestraVideo(){state='enter';const s=$('#sube');
-  if(v.classList.contains('sinvideo')){enterApp(false);return}
-  let hecho=false;const cambia=()=>{if(hecho)return;hecho=true;v.classList.add('vis');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(s)s.remove()}))};
-  if('requestVideoFrameCallback' in v){const f=(n,md)=>{if(md.mediaTime>=WAIT-0.02)cambia();else v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}
-  else v.addEventListener('timeupdate',()=>{if(v.currentTime>WAIT)cambia()});
-  setTimeout(cambia,600);
+  if(v.classList.contains('sinvideo')||v.readyState<2){enterApp(false);return}
+  /* el primer fotograma del vídeo es idéntico al escudo fijo: se enseña encima y luego se quita la imagen */
+  v.currentTime=0;v.classList.add('vis');
+  let hecho=false;const quita=()=>{if(hecho)return;hecho=true;if(s)s.remove()};
+  if('requestVideoFrameCallback' in v)v.requestVideoFrameCallback(()=>requestAnimationFrame(quita));
+  v.addEventListener('timeupdate',quita,{once:true});setTimeout(quita,500);
   v.play().catch(()=>enterApp(false))}
 function down(e){if(state!=='wait')return;e.preventDefault();if(NAT){pedirHuella();return}state='hold';t0=performance.now();loop()}
 function loop(){
