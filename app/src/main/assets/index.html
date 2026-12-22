@@ -359,7 +359,7 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .gy{width:auto;margin:0 auto;font-size:14px}.gy td{border:0;padding:3px 0!important;text-align:right!important;width:auto!important;color:var(--ink)!important}.gy td:nth-child(2){text-align:left!important;padding:3px 22px 3px 10px!important}.gy td:nth-child(4){padding-left:22px!important}
 .gy i,.gq i{display:inline-block;width:10px;height:10px;border-radius:2px}
 .gq{display:flex;justify-content:center;gap:18px;font-size:13px;margin-bottom:8px}.gq i{margin-right:7px}
-.gc{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;font-size:13.5px;color:var(--mute)}.gc input{width:16px;height:16px;accent-color:var(--rad)}
+.gj td.ex{color:var(--mute)}
 .tw2{margin:4px -6px 0}.tw2.sp{margin-top:14px}
 .gj{font-size:14px}.gj th{font-weight:400;padding:6px 5px}.gj abbr{text-decoration:none}.gj td{padding:9px 5px}
 .gj td:first-child,.gj th:first-child{width:26px}.gj th.on{color:var(--ink);font-weight:600}.gj td.on{font-weight:600}
@@ -664,7 +664,7 @@ const pct=v=>(100*v).toFixed(1).replace('.',',')+' %';
 const temp=k=>E.se[k], corta=k=>E.se[k].slice(2);
 const scopeName=s=>s==='all'?`Histórico 2011–${2011+E.se.length}`:temp(+s)+(+s===CUR?' (actual)':'');
 const yrs=p=>p.t.length?(p.t[0]===p.t.at(-1)?temp(p.t[0]):temp(p.t[0]).slice(0,4)+'–'+(+temp(p.t.at(-1)).slice(0,4)+1)):'Invitado';
-let SS={scope:'all',sub:'jug',cat:'g',only:false,full:false,sel:null,gol:0,eqg:0,prem:'MVP',y:0};
+let SS={scope:'all',sub:'jug',cat:'g',only:1,full:false,sel:null,gol:0,eqg:0,prem:'MVP',y:0};
 /* datos de un jugador en una temporada o en total; null = el Excel no lo tiene */
 function dj(p,s){
   if(s==='all')return{p,pj:p.tp,g:p.tg,a:(p.t.at(-1)??0)>=DESDE.a?suma(p.a):null,po:suma(p.po),t:p.t.length};
@@ -712,17 +712,17 @@ function stats(){
 const CATS=[['g','Goles'],['a','Asistencias'],['pj','Partidos'],['po','Portero']];
 function jugadores(){
   const s=SS.scope,k=SS.cat,todos=jugaron(s),hay=c=>c==='po'||s==='all'||+s>=DESDE[c];
-  const L=todos.filter(x=>!SS.only||activo(x.p)).sort((a,b)=>(b[k]||0)-(a[k]||0)||(b.pj||0)-(a.pj||0)||(b.g||0)-(a.g||0)||a.p.n.localeCompare(b.p.n)).filter(x=>k==='pj'||!hay(k)||x[k]>0);
+  const quien=s==='all'&&SS.only?todos.filter(x=>activo(x.p)):todos,L=[...quien].sort((a,b)=>(b[k]||0)-(a[k]||0)||(b.pj||0)-(a.pj||0)||(b.g||0)-(a.g||0)||a.p.n.localeCompare(b.p.n)).filter(x=>k==='pj'||!hay(k)||x[k]>0);
   const ver=SS.full?L:L.slice(0,10);
   const ex={g:'Goles de cada jugador en todas las competiciones.',a:'Pases de gol. Se apuntan desde enero de 2024.',pj:'Partidos jugados con el equipo.',po:'Partidos jugados de portero.'}[k];
   const falta=hay(k)?'':`<p class="gx">En ${temp(+s)} no está apuntado ${k==='g'?'quién metió cada gol':k==='a'?'quién dio cada asistencia':'cuántos partidos jugó cada uno'}. Esta es la plantilla.</p>`;
   let n=0,ant=null;
   const tabla=`<div class="tw2"><table class="gj"><thead><tr><th></th><th>Jugador</th>${CATS.map(([c,t])=>`<th class="${c===k?'on':''}"><abbr title="${t}">${{g:'G',a:'A',pj:'PJ',po:'Por'}[c]}</abbr></th>`).join('')}</tr></thead><tbody>${ver.map((x,i)=>{if(x[k]!==ant){n=i+1;ant=x[k]}
-    return `<tr data-p="${x.p.id}" tabindex="0"><td>${hay(k)?n:''}</td><td>${esc(x.p.n)}</td>${CATS.map(([c])=>`<td class="${c===k?'on':''}">${x[c]==null?'–':x[c]||c!=='po'?cifra(x[c]):''}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
+    return `<tr data-p="${x.p.id}" tabindex="0"><td>${hay(k)?n:''}</td><td${s==='all'&&!activo(x.p)?' class="ex"':''}>${esc(x.p.n)}</td>${CATS.map(([c])=>`<td class="${c===k?'on':''}">${x[c]==null?'–':x[c]||c!=='po'?cifra(x[c]):''}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
     ${L.length?'':'<p class="gx">Nadie todavía.</p>'}${L.length>10?`<button class="gv" data-full>${SS.full?'Ver solo los 10 primeros':`Ver los ${L.length}`}</button>`:''}`;
-  let h=seccion('Jugadores',ex,radios(CATS,k,'cat','Ordenar por')+falta+`<label class="gc"><input type="checkbox" id="only" ${SS.only?'checked':''}> Solo los de esta temporada</label>`+tabla);
+  let h=seccion('Jugadores',ex,radios(CATS,k,'cat','Ordenar por')+falta+(s==='all'?radios([[1,'Plantilla actual'],[0,'Todos']],SS.only,'only','Qué jugadores'):'')+tabla);
   if(k!=='pj'&&hay(k)){
-    const R=todos.filter(x=>x[k]>0).sort((a,b)=>b[k]-a[k]),t=R.reduce((a,x)=>a+x[k],0),T=R.slice(0,5),o=t-T.reduce((a,x)=>a+x[k],0);
+    const R=quien.filter(x=>x[k]>0).sort((a,b)=>b[k]-a[k]),t=R.reduce((a,x)=>a+x[k],0),T=R.slice(0,5),o=t-T.reduce((a,x)=>a+x[k],0);
     if(t){const nn=T.map(x=>esc(x.p.n)),v=T.map(x=>x[k]);if(o>0){nn.push(`Otros ${R.length-5}`);v.push(o)}
       const cc=[VERDE_M,VERDE_J,AZUL_N,NARANJA,ROJO_M,GRIS_R],tit={g:'Reparto de goles',a:'Reparto de asistencias',po:'Porteros'}[k];
       h+=seccion(tit,null,tarta(v,cc,tit)+leyenda([...nn,'Total'],cc.slice(0,v.length),[...v,t].map(cifra),[...v.map(x=>pct(x/t)),'']))}}
@@ -748,7 +748,7 @@ function ficha(p){
   const lg=LOGROS.map(([n,fn,t])=>{const v=fn(p),i=t.filter(x=>v>=x).length;return i?dato(n,`${NIVEL[i-1]} (${cifra(v)})`):''}).join('');
   const hi=E.hit.filter(x=>ganador(x[1],p)).map(x=>dato(`Gol ${x[0].toLocaleString('es-ES')} del club`,'20'+x[2])).join('');
   return `<button class="back" data-back>‹ Volver</button>
-  ${seccion(esc(p.n),null,dato('En el club',esc(yrs(p)))+dato('Temporadas',p.t.length)+dato('Partidos',`${T.pj} (${puesto('pj')}º)`)+dato('Goles',p.tg?`${T.g} (${puesto('g')}º)`:0)+(T.a==null?'':dato('Asistencias',T.a?`${T.a} (${puesto('a')}º)`:0))+(T.po?dato('De portero',`${cifra(T.po)} (${puesto('po')}º)`):''))}
+  ${seccion(esc(p.n),null,dato('En el club',esc(yrs(p))+(activo(p)?'':' (no sigue)'))+dato('Temporadas',p.t.length)+dato('Partidos',`${T.pj} (${puesto('pj')}º)`)+dato('Goles',p.tg?`${T.g} (${puesto('g')}º)`:0)+(T.a==null?'':dato('Asistencias',T.a?`${T.a} (${puesto('a')}º)`:0))+(T.po?dato('De portero',`${cifra(T.po)} (${puesto('po')}º)`):''))}
   ${g}${tb}${pr.length?seccion('Premios',null,pr.map(([n,y])=>`<div class="gd lg"><span>${n}:</span><b>${y.join(', ')}</b></div>`).join('')):''}${lg||hi?seccion('Logros',null,lg+hi):''}`}
 const barraRes=(d,et,det,nom)=>barras({d,col:[VERDE_M,AZUL_N,ROJO_M],et,det,liso:true,nom})+leyCorta(['Ganados','Empatados','Perdidos'],[VERDE_M,AZUL_N,ROJO_M]);
 function equipoTodo(){
@@ -836,6 +836,7 @@ PST.addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-bar]')){const sv=b.closest('svg'),i=+b.dataset.bar,t=sv.nextElementSibling;sv.querySelectorAll('g.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');t.classList.add('on');t.innerHTML=DET[sv.id][i];return}
   if(b=T.closest('[data-sub]')){SS.sub=b.dataset.sub;PST.innerHTML=stats();PST.scrollTop=0;PST.querySelector(`[data-sub=${SS.sub}]`).focus({preventScroll:true});return}
   if(b=T.closest('[data-cat]')){SS.cat=b.dataset.cat;SS.full=false;return rerenderStats(`[data-cat=${SS.cat}]`)}
+  if(b=T.closest('[data-only]')){SS.only=+b.dataset.only;SS.full=false;return rerenderStats(`[data-only="${SS.only}"]`)}
   if(b=T.closest('[data-gol]')){SS.gol=+b.dataset.gol;return rerenderStats(`[data-gol="${SS.gol}"]`)}
   if(b=T.closest('[data-eqg]')){SS.eqg=+b.dataset.eqg;return rerenderStats(`[data-eqg="${SS.eqg}"]`)}
   if(b=T.closest('[data-prem]')){SS.prem=b.dataset.prem;return rerenderStats(`[data-prem="${SS.prem}"]`)}
@@ -845,7 +846,6 @@ PST.addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-p]')){abreSub(()=>SS.sel=+b.dataset.p);PST.querySelector('[data-back]').focus({preventScroll:true});return}
   if(T.closest('#scope'))abrir('Temporada',`<div class="temps">${['all',...E.se.map((x,k)=>String(k)).reverse()].map(k=>`<button data-scope="${k}" aria-pressed="${SS.scope===k}"><span>${esc(scopeName(k))}</span>${SS.scope===k?'✓':''}</button>`).join('')}</div>`)});
 PST.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-p],tr[data-k]'))e.target.click()});
-PST.addEventListener('change',e=>{if(e.target.id==='only'){SS.only=e.target.checked;rerenderStats('#only')}});
 setTab(0);saluda();
 /* ---------- apariencia y avisos ---------- */
 const TEMAS=[['','Granate','#7a1530'],['cielo','Azul cielo','#62b5ea'],['amarillo','Amarillo pollo','#ffd200'],['verde','Verde','#1f8a4c'],['blanco','Blanco','#f2f2ef']];
