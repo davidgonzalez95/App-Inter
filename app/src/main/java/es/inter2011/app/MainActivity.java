@@ -184,6 +184,9 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        if (web.canGoBack()) web.goBack(); else super.onBackPressed();
+        // La web decide si queda algo que deshacer (panel, ficha, temporada, pestaña); si no, se sale.
+        web.evaluateJavascript("!!(window.atras&&window.atras())", r -> {
+            if (!"true".equals(r)) super.onBackPressed();
+        });
     }
 }

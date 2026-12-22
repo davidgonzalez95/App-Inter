@@ -359,7 +359,7 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .gy{width:auto;margin:0 auto;font-size:14px}.gy td{border:0;padding:3px 0!important;text-align:right!important;width:auto!important;color:var(--ink)!important}.gy td:nth-child(2){text-align:left!important;padding:3px 22px 3px 10px!important}.gy td:nth-child(4){padding-left:22px!important}
 .gy i,.gq i{display:inline-block;width:10px;height:10px;border-radius:2px}
 .gq{display:flex;justify-content:center;gap:18px;font-size:13px;margin-bottom:8px}.gq i{margin-right:7px}
-.gj td.ex{color:var(--mute)}
+.gj .gh th{padding:16px 5px 7px;text-align:left;font-weight:600;font-size:14px;color:var(--ink);border-bottom:2px solid var(--ink)}
 .tw2{margin:4px -6px 0}.tw2.sp{margin-top:14px}
 .gj{font-size:14px}.gj th{font-weight:400;padding:6px 5px}.gj abbr{text-decoration:none}.gj td{padding:9px 5px}
 .gj td:first-child,.gj th:first-child{width:26px}.gj th.on{color:var(--ink);font-weight:600}.gj td.on{font-weight:600}
@@ -367,7 +367,7 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .eqt td:first-child,.eqt th:first-child,.rc td:first-child{width:0;padding-left:0;padding-right:0}.eqt .ps{font-size:12.5px}
 .rc td:last-child{white-space:nowrap}
 .pt td:first-child{width:44px;font-size:13px}.pt td:last-child{white-space:nowrap;font-weight:600}
-.r0{color:#31a354}.r1{color:var(--mute)}.r2{color:#fb6a4a}
+.r0{color:#31a354}.r1{color:var(--mute)}.r2{color:#d32f3a}
 .gj tr[data-p],.gj tr[data-k]{cursor:pointer}.gj tbody tr:first-child td{border-top-color:var(--line)}.pt tbody tr:first-child td,.rc tbody tr:first-child td{border-top:0}
 .gv{display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;border-top:1px solid var(--line);font-size:14px;color:var(--mute);cursor:pointer}
 .gn button:focus-visible,.gr button:focus-visible,.gv:focus-visible,.gj tr:focus-visible{outline:2px solid var(--rad);outline-offset:-2px}
@@ -651,7 +651,9 @@ const E=window.ESTADISTICAS||{se:[],pl:[],team:[],m:[],prem:{},hit:[]};
 const CUR=E.se.length-1;
 const J=E.pl.map((p,i)=>Object.assign({y:{},g:{},pj:{},a:{},po:{},t:[],tg:0,tp:0},p,{id:i}));
 const suma=o=>Object.values(o).reduce((a,b)=>a+b,0);
-const DESDE={g:3,pj:11,a:12};               /* primera temporada con ese dato por jugador */
+const DESDE={g:3,a:12};                     /* primera temporada con ese dato por jugador */
+const PJ_K=E.se.map((_,k)=>J.some(p=>p.pj[k]));   /* temporadas con los partidos de cada uno apuntados */
+const hayDato=(c,s)=>c==='po'||s==='all'||(c==='pj'?PJ_K[+s]:+s>=DESDE[c]);
 /* la temporada en curso sale de la clasificación oficial, que se actualiza con la app */
 {const t=TABLE.find(x=>x[0]===ME),c=E.team.find(x=>x[0]===CUR);
   if(t&&c){c[3]=(TABLE.indexOf(t)+1)+'º/'+TABLE.length;c[9]=t[2];if(t[1]>c[2]){c[2]=t[1];c[4]=t[5];c[5]=t[6];c[6]=t[7];c[7]=t[3];c[8]=t[4]}}}
@@ -668,12 +670,12 @@ let SS={scope:'all',sub:'jug',cat:'g',only:1,full:false,sel:null,gol:0,eqg:0,pre
 /* datos de un jugador en una temporada o en total; null = el Excel no lo tiene */
 function dj(p,s){
   if(s==='all')return{p,pj:p.tp,g:p.tg,a:(p.t.at(-1)??0)>=DESDE.a?suma(p.a):null,po:suma(p.po),t:p.t.length};
-  const k=+s,v=(o,c)=>k>=DESDE[c]?(o[k]||0):null;
-  return{p,pj:v(p.pj,'pj'),g:v(p.g,'g'),a:v(p.a,'a'),po:p.po[k]||0,t:1}}
+  const k=+s,v=(o,c)=>hayDato(c,k)?(o[k]||0):null;
+  return{p,pj:p.pj[k]||(k>=11?0:null),g:v(p.g,'g'),a:v(p.a,'a'),po:p.po[k]||0,t:1}}
 const jugaron=s=>J.map(p=>dj(p,s)).filter(x=>s==='all'||x.p.t.includes(+s)||x.pj||x.g||x.a||x.po);
 
 /* ---- piezas ---- */
-const VERDE_M='#31a354',VERDE_J='#74c476',AZUL_N='#6baed6',NARANJA='#fd8d3c',ROJO_M='#fb6a4a',GRIS_R='#9e9e9e';
+const VERDE_M='#31a354',VERDE_J='#74c476',AZUL_N='#6baed6',NARANJA='#fd8d3c',ROJO_M='#d32f3a',GRIS_R='#9e9e9e';
 const seccion=(t,ex,h)=>`<section class="gs"><h3>${t}</h3>${ex?`<p class="gx">${ex}</p>`:''}${h}</section>`;
 const radios=(ops,act,attr,lab)=>`<div class="gr" role="radiogroup" aria-label="${lab}">${ops.map(([k,n])=>`<button role="radio" aria-checked="${String(k)===String(act)}" data-${attr}="${k}"><i></i>${n}</button>`).join('')}</div>`;
 const dato=(k,v)=>`<div class="gd"><span>${k}:</span><b>${v}</b></div>`;
@@ -710,17 +712,23 @@ function stats(){
   const sel=SS.sub==='rec'?'':`<div class="scope"><span>Temporada</span><button class="selb" id="scope" aria-haspopup="dialog">${esc(scopeName(SS.scope))}${flecha}</button></div>`;
   return tabs+sel+(SS.sub==='jug'?jugadores():SS.sub==='eq'?(SS.scope==='all'?equipoTodo():equipoTemp(+SS.scope)):records())}
 const CATS=[['g','Goles'],['a','Asistencias'],['pj','Partidos'],['po','Portero']];
+const CAB={g:'Goles',a:'Asist.',pj:'Partidos',po:'Portero'};
 function jugadores(){
-  const s=SS.scope,k=SS.cat,todos=jugaron(s),hay=c=>c==='po'||s==='all'||+s>=DESDE[c];
-  const quien=s==='all'&&SS.only?todos.filter(x=>activo(x.p)):todos,L=[...quien].sort((a,b)=>(b[k]||0)-(a[k]||0)||(b.pj||0)-(a.pj||0)||(b.g||0)-(a.g||0)||a.p.n.localeCompare(b.p.n)).filter(x=>k==='pj'||!hay(k)||x[k]>0);
-  const ver=SS.full?L:L.slice(0,10);
-  const ex={g:'Goles de cada jugador en todas las competiciones.',a:'Pases de gol. Se apuntan desde enero de 2024.',pj:'Partidos jugados con el equipo.',po:'Partidos jugados de portero.'}[k];
-  const falta=hay(k)?'':`<p class="gx">En ${temp(+s)} no está apuntado ${k==='g'?'quién metió cada gol':k==='a'?'quién dio cada asistencia':'cuántos partidos jugó cada uno'}. Esta es la plantilla.</p>`;
-  let n=0,ant=null;
-  const tabla=`<div class="tw2"><table class="gj"><thead><tr><th></th><th>Jugador</th>${CATS.map(([c,t])=>`<th class="${c===k?'on':''}"><abbr title="${t}">${{g:'G',a:'A',pj:'PJ',po:'Por'}[c]}</abbr></th>`).join('')}</tr></thead><tbody>${ver.map((x,i)=>{if(x[k]!==ant){n=i+1;ant=x[k]}
-    return `<tr data-p="${x.p.id}" tabindex="0"><td>${hay(k)?n:''}</td><td${s==='all'&&!activo(x.p)?' class="ex"':''}>${esc(x.p.n)}</td>${CATS.map(([c])=>`<td class="${c===k?'on':''}">${x[c]==null?'–':x[c]||c!=='po'?cifra(x[c]):''}</td>`).join('')}</tr>`}).join('')}</tbody></table></div>
-    ${L.length?'':'<p class="gx">Nadie todavía.</p>'}${L.length>10?`<button class="gv" data-full>${SS.full?'Ver solo los 10 primeros':`Ver los ${L.length}`}</button>`:''}`;
-  let h=seccion('Jugadores',ex,radios(CATS,k,'cat','Ordenar por')+falta+(s==='all'?radios([[1,'Plantilla actual'],[0,'Todos']],SS.only,'only','Qué jugadores'):'')+tabla);
+  const s=SS.scope,ops=CATS.filter(([c])=>hayDato(c,s)),hay=c=>c!=null&&hayDato(c,s);
+  /* si esa temporada no tiene el dato elegido, se ordena por goles; si tampoco los tiene, sale la plantilla */
+  const k=ops.length<2?null:hay(SS.cat)?SS.cat:'g',todos=jugaron(s);
+  const quien=s==='all'&&SS.only?todos.filter(x=>activo(x.p)):todos,L=[...quien].sort((a,b)=>(b[k]||0)-(a[k]||0)||(b.pj||0)-(a.pj||0)||(b.g||0)-(a.g||0)||(b.po||0)-(a.po||0)||a.p.n.localeCompare(b.p.n)).filter(x=>k==null||k==='pj'||x[k]>0);
+  const ex={g:'Goles de cada jugador en todas las competiciones.',a:'Pases de gol. Se apuntan desde enero de 2024.',pj:'Partidos jugados con el equipo.',po:'Partidos que jugó cada uno de portero.'}[k];
+  const no=[['g','los goles'],['pj','los partidos'],['a','las asistencias']].filter(([c])=>!hay(c)).map(x=>x[1]),lista=no.length>1?no.slice(0,-1).join(', ')+' ni '+no.at(-1):no[0];
+  const falta=no.length?`<p class="gx ch">De la ${temp(+s)} no están ${no.length===1&&!hay('a')?'apuntadas':'apuntados'} ${lista} de cada jugador.</p>`:'';
+  let n=0,ant=null;L.forEach((x,i)=>{if(k!=null&&x[k]!==ant){n=i+1;ant=x[k]}x.n=k==null||x[k]==null?'':n});
+  const fila=x=>`<tr data-p="${x.p.id}" tabindex="0"><td>${x.n}</td><td>${esc(x.p.n)}</td>${ops.map(([c])=>`<td class="${c===k?'on':''}">${cifra(x[c])}</td>`).join('')}</tr>`;
+  /* los que siguen y los que ya no, en dos bloques con su título */
+  const si=L.filter(x=>activo(x.p)),ya=L.filter(x=>!activo(x.p)),dos=ya.length>0,corte=dos?ya:si,ver=SS.full?corte:corte.slice(0,10);
+  const bloque=(t,q)=>q.length?`<tbody>${dos?`<tr class="gh"><th colspan="${ops.length+2}" scope="rowgroup">${t}</th></tr>`:''}${q.map(fila).join('')}</tbody>`:'';
+  const tabla=`<div class="tw2"><table class="gj"><thead><tr><th></th><th>Jugador</th>${ops.map(([c])=>`<th class="${c===k?'on':''}">${CAB[c]}</th>`).join('')}</tr></thead>${bloque('Plantilla actual',dos?si:ver)}${dos?bloque('Ya no están',ver):''}</table></div>
+    ${L.length?'':'<p class="gx">Nadie todavía.</p>'}${corte.length>10?`<button class="gv" data-full>${SS.full?'Ver menos':dos?`Ver los ${corte.length} que ya no están`:`Ver los ${corte.length}`}</button>`:''}${k==='po'?'':'<p class="gx ch">Portero: partidos que jugó de portero.</p>'}`;
+  let h=seccion('Jugadores',ex,(ops.length>1?radios(ops,k,'cat','Ordenar por'):'')+falta+(s==='all'?radios([[1,'Plantilla actual'],[0,'Todos']],SS.only,'only','Qué jugadores'):'')+tabla);
   if(k!=='pj'&&hay(k)){
     const R=quien.filter(x=>x[k]>0).sort((a,b)=>b[k]-a[k]),t=R.reduce((a,x)=>a+x[k],0),T=R.slice(0,5),o=t-T.reduce((a,x)=>a+x[k],0);
     if(t){const nn=T.map(x=>esc(x.p.n)),v=T.map(x=>x[k]);if(o>0){nn.push(`Otros ${R.length-5}`);v.push(o)}
@@ -742,8 +750,8 @@ function ficha(p){
      +barras({d:V.map(v=>[v]),col:[VERDE_M],et:porT?ks.map(k=>k%2?corta(k):null):ys.map((y,i)=>i%2?null:String(y)),det:V.map((v,i)=>`<b>${L[i]}</b> · ${v} ${v===1?'gol':'goles'}`),acum:true,nom:'Goles de '+p.n+(porT?' por temporada':' por año')})
      +dato('Total',`${p.tg} goles`)+(p.tp?dato('Promedio',`${f2(p.tg/p.tp)} por partido`):'')+dato(porT?'Mejor temporada':'Mejor año',`${L[V.indexOf(mej)].replace('Temporada ','')} (${mej})`)
      +(q.length?dato('Dobletes',q.filter(x=>x.n===2).length)+dato('Tripletes o más',q.filter(x=>x.n>2).length)+dato('Más en un partido',`${mp.n} (${fechaC(mp.m[1])})`)+'<p class="gx ch">Dobletes y tripletes desde la 2015/16, que es cuando empieza el registro partido a partido.</p>':''))}
-  const f=p.t.slice().reverse();
-  const tb=f.length?seccion('Temporadas',null,`<div class="tw2"><table class="gj"><thead><tr><th></th><th>Temporada</th><th>PJ</th><th>G</th><th>A</th><th>Por</th></tr></thead><tbody>${f.map(k=>{const x=dj(p,k);return `<tr><td></td><td>${temp(k)}</td><td>${cifra(x.pj)}</td><td>${cifra(x.g)}</td><td>${cifra(x.a)}</td><td>${x.po?cifra(x.po):''}</td></tr>`}).join('')}</tbody></table></div><p class="gx ch">El guion es que ese año no se apuntaba. PJ desde la 2022/23, goles por temporada desde la 2014/15 y asistencias desde enero de 2024.</p>`):'';
+  const f=E.se.map((_,k)=>k).filter(k=>p.t.includes(k)||p.pj[k]).reverse(),por=suma(p.po)>0;
+  const tb=f.length?seccion('Temporadas',null,`<div class="tw2"><table class="gj"><thead><tr><th></th><th>Temporada</th><th>Partidos</th><th>Goles</th><th>Asist.</th>${por?'<th>Portero</th>':''}</tr></thead><tbody>${f.map(k=>{const x=dj(p,k);return `<tr><td></td><td>${temp(k)}</td><td>${cifra(x.pj)}</td><td>${cifra(x.g)}</td><td>${cifra(x.a)}</td>${por?`<td>${cifra(x.po)}</td>`:''}</tr>`}).join('')}</tbody></table></div><p class="gx ch">El guion es que ese dato no está apuntado.${por?' Portero: partidos que jugó de portero.':''}</p>`):'';
   const pr=Object.entries(PREM).map(([k,n])=>[n,Object.entries(E.prem[k]||{}).filter(([,v])=>ganador(v,p)).map(([y])=>y)]).filter(x=>x[1].length);
   const lg=LOGROS.map(([n,fn,t])=>{const v=fn(p),i=t.filter(x=>v>=x).length;return i?dato(n,`${NIVEL[i-1]} (${cifra(v)})`):''}).join('');
   const hi=E.hit.filter(x=>ganador(x[1],p)).map(x=>dato(`Gol ${x[0].toLocaleString('es-ES')} del club`,'20'+x[2])).join('');
@@ -841,10 +849,21 @@ PST.addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-eqg]')){SS.eqg=+b.dataset.eqg;return rerenderStats(`[data-eqg="${SS.eqg}"]`)}
   if(b=T.closest('[data-prem]')){SS.prem=b.dataset.prem;return rerenderStats(`[data-prem="${SS.prem}"]`)}
   if(T.closest('[data-full]')){SS.full=!SS.full;return rerenderStats('[data-full]')}
-  if(T.closest('[data-back]')){SS.sel=null;PST.innerHTML=stats();PST.scrollTop=SS.y||0;return}
+  if(T.closest('[data-back]'))return cierraFicha();
   if(b=T.closest('[data-k]')){abreSub(()=>SS.scope=b.dataset.k);return}
   if(b=T.closest('[data-p]')){abreSub(()=>SS.sel=+b.dataset.p);PST.querySelector('[data-back]').focus({preventScroll:true});return}
   if(T.closest('#scope'))abrir('Temporada',`<div class="temps">${['all',...E.se.map((x,k)=>String(k)).reverse()].map(k=>`<button data-scope="${k}" aria-pressed="${SS.scope===k}"><span>${esc(scopeName(k))}</span>${SS.scope===k?'✓':''}</button>`).join('')}</div>`)});
+const cierraFicha=()=>{SS.sel=null;PST.innerHTML=stats();PST.scrollTop=SS.y||0};
+/* botón de atrás de Android: deshace un paso y devuelve true; si no queda ninguno devuelve false y la app se cierra */
+window.atras=()=>{
+  const i=$('#intro');if(i&&!i.classList.contains('gone'))return false;   /* bloqueada */
+  if(!panel.hidden){cerrar();return true}
+  if(cur===3){
+    if(SS.sel!=null){cierraFicha();return true}
+    if(SS.scope!=='all'){SS.scope='all';SS.full=false;PST.innerHTML=stats();PST.scrollTop=SS.sub==='eq'?SS.y||0:0;return true}
+    if(SS.sub!=='jug'){SS.sub='jug';PST.innerHTML=stats();PST.scrollTop=0;return true}}
+  if(cur){go(0);return true}
+  return false};
 PST.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-p],tr[data-k]'))e.target.click()});
 setTab(0);saluda();
 /* ---------- apariencia y avisos ---------- */
