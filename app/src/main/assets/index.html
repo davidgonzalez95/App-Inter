@@ -1101,10 +1101,12 @@ function equipoTemp(k){
   return h}
 /* ---------- buscador de rivales ----------
    Los nombres vienen de Excel de muchos años. Se unen solos los que solo cambian en mayúsculas, tildes, puntos o en llevar FC, CF, CD o Balompié.
-   IGUALES: el mismo equipo escrito de otra forma. Aquí solo van los seguros: Burguito y Burguitos 2.0, por ejemplo, siguen aparte. */
-const IGUALES={'sporting de kinston':'sporting de kingston'};
+   IGUALES: el mismo equipo escrito de otra forma. Los confirmó David; CDE Las Matas B y Las Matas East Side siguen aparte. */
+const IGUALES={'sporting de kinston':'sporting de kingston','b rayo batallo':'rayo batallo','aston birra 20':'aston birra','burguitos 20':'burguito','brasil ppg':'brasil',
+  'el grupo':'grupo','tgc senior':'tgc','cde las matas':'las matas','europa las rozas p':'europa las rozas'};
 const palabras=t=>llano(t).replace(/['’.]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-const claveR=t=>{const a=palabras(t),b=a.split(' ').filter(x=>!/^(fc|cf|cd|balompie)$/.test(x)).join(' ')||a;return IGUALES[b]||b};
+const sinFC=t=>{const a=palabras(t);return a.split(' ').filter(x=>!/^(fc|cf|cd|balompie)$/.test(x)).join(' ')||a};
+const claveR=t=>IGUALES[sinFC(t)]||sinFC(t);
 const REG=BASE.m.length?BASE.m.reduce((a,m)=>Math.min(a,m[0]),CUR):CUR;   /* primera temporada con los partidos uno a uno */
 function rivales(){
   const R=new Map(),de=n=>{const k=claveR(n);if(!R.has(k))R.set(k,{k,n:'',al:new Set(),m:[],prox:null});const x=R.get(k);x.al.add(palabras(n));return x};
@@ -1119,7 +1121,7 @@ function rivales(){
 /* letras de diferencia entre dos palabras */
 function difer(a,b){let p=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const q=[i];for(let j=1;j<=b.length;j++)q[j]=Math.min(p[j]+1,q[j-1]+1,p[j-1]+(a[i-1]!==b[j-1]));p=q}return p[b.length]}
 function buscaR(q){
-  const t=claveR(q).split(' '),j=t.join(''),T=rivales(),L=T.filter(x=>[...x.al,x.k].some(n=>t.every(w=>n.includes(w))||(j.length>3&&n.replace(/ /g,'').includes(j))));
+  const t=sinFC(q).split(' '),j=t.join(''),T=rivales(),L=T.filter(x=>[...x.al,x.k].some(n=>t.every(w=>n.includes(w))||(j.length>3&&n.replace(/ /g,'').includes(j))));
   if(L.length)return{L};
   /* ninguno se escribe así: los que se parecen, por si es una errata */
   const cerca=(w,n)=>n.split(' ').some(v=>v===w||(w.length>3&&v.length>3&&difer(w,v)<=(w.length>6?2:1)));
