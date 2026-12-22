@@ -407,7 +407,6 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .gb .mk{fill:transparent}.gb g{cursor:pointer}.gb g.on .mk{fill:var(--ink);fill-opacity:.12}
 .gt{margin:6px 0 8px;font-size:13px;line-height:1.4;color:var(--mute);min-height:37px}.gt.on{color:var(--ink)}
 .gd{display:grid;grid-template-columns:1.15fr 1fr;gap:8px;font-size:13.5px;line-height:22px;margin-top:4px}
-.gs h3:has(.cam){display:flex;align-items:center;justify-content:space-between}.gs h3 .cam{margin:-8px 0}:root[data-tema=blanco] .gs h3 .cam b{font-size:17px}.gs h3 .solo{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
 .gs h3+.gd{margin-top:12px}
 .gd span{text-align:right;color:var(--mute)}.gd b{font-weight:400}.gd.lg{grid-template-columns:1fr 2.4fr}
 .gp{display:block;width:min(214px,70%);margin:16px auto 14px}
@@ -963,12 +962,7 @@ function recalcula(){
   EQ.length=0;E.se.forEach((_,k)=>{const c=E.team.filter(x=>x[0]===k),z=i=>c.reduce((a,x)=>a+(x[i]||0),0);
     EQ.push({k,c,pj:z(2),w:z(4),d:z(5),l:z(6),gf:z(7),gc:z(8),liga:c.find(x=>x[9]!=null)})})}
 const refresca=()=>{recalcula();rerenderStats();repintaRes()};
-const enPlantilla=p=>ALL.find(a=>llano(a.name)===llano(p.n));   /* por nombre: los id se pueden reutilizar */
-const activo=p=>p.t.includes(CUR)||!!enPlantilla(p);
-/* dorsales de los que ya no están, solo para su ficha (no salen en la convocatoria). Para añadir uno: Nombre:número */
-const DORSAL_EX={Kico:10,Emilio:14,Cigala:8};
-/* el de la plantilla compartida; si ya no está en ella, el último que se sabe; si no se sabe, vacío */
-const dorsalDe=p=>{const a=enPlantilla(p);return (a?a.d:DORSAL_EX[p.n]??(PLANTILLA_APP.find(x=>llano(x[1])===llano(p.n))||[])[2])??''};
+const activo=p=>p.t.includes(CUR)||ALL.some(a=>a.name===p.n);
 const cifra=v=>v==null?'–':v.toLocaleString('es-ES',{maximumFractionDigits:1});
 const f2=v=>v.toFixed(2).replace('.',',');
 const pct=v=>(100*v).toFixed(1).replace('.',',')+' %';
@@ -1050,7 +1044,6 @@ const fechaC=f=>{const [y,m,d]=f.split('-');return `${+d}/${+m}/${y}`};
 const ganador=(s,p)=>s.split('/').some(x=>{const a=x.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),b=p.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return a===b||(a==='pedrito'&&b==='pedro')});
 const PREM={MVP:'MVP',PICHICHI:'Pichichi',ZAMORA:'Zamora',PUSKAS:'Puskas',YOYO:'Yoyo',RPG:'RPG','LAS ROZAS PROMISES':'Promesa',GAGO:'Gago'};
 function ficha(p){
-  const dorsal=dorsalDe(p);
   const T=dj(p,'all'),ys=E.se.map((_,i)=>2011+i),porT=SS.gol===1,puesto=(k)=>J.filter(x=>dj(x,'all')[k]>T[k]).length+1;
   let g='';
   if(p.tg){const ks=E.se.map((_,i)=>i).filter(k=>k>=DESDE.g),V=porT?ks.map(k=>p.g[k]||0):ys.map(y=>p.y[y]||0),L=porT?ks.map(k=>`Temporada ${temp(k)}`):ys.map(String);
@@ -1065,7 +1058,7 @@ function ficha(p){
   const lg=LOGROS.map(([n,fn,t])=>{const v=fn(p),i=t.filter(x=>v>=x).length;return i?dato(n,`${NIVEL[i-1]} (${cifra(v)})`):''}).join('');
   const hi=E.hit.filter(x=>ganador(x[1],p)).map(x=>dato(`Gol ${x[0].toLocaleString('es-ES')} del club`,'20'+x[2])).join('');
   return `<button class="back" data-back>‹ Volver</button>
-  ${seccion(`<span>${esc(p.n)}</span>${dorsal===''?'':'<span class="solo">, dorsal </span>'}${camiseta(dorsal)}`,null,dato('En el club',esc(yrs(p))+(activo(p)?'':' (no sigue)'))+dato('Temporadas',p.t.length)+dato('Partidos',`${T.pj} (${puesto('pj')}º)`)+dato('Goles',p.tg?`${T.g} (${puesto('g')}º)`:0)+(T.a==null?'':dato('Asistencias',T.a?`${T.a} (${puesto('a')}º)`:0))+(T.po?dato('De portero',`${cifra(T.po)} (${puesto('po')}º)`):''))}
+  ${seccion(esc(p.n),null,dato('En el club',esc(yrs(p))+(activo(p)?'':' (no sigue)'))+dato('Temporadas',p.t.length)+dato('Partidos',`${T.pj} (${puesto('pj')}º)`)+dato('Goles',p.tg?`${T.g} (${puesto('g')}º)`:0)+(T.a==null?'':dato('Asistencias',T.a?`${T.a} (${puesto('a')}º)`:0))+(T.po?dato('De portero',`${cifra(T.po)} (${puesto('po')}º)`):''))}
   ${g}${tb}${pr.length?seccion('Premios',null,pr.map(([n,y])=>`<div class="gd lg"><span>${n}:</span><b>${y.join(', ')}</b></div>`).join('')):''}${lg||hi?seccion('Logros',null,lg+hi):''}`}
 const barraRes=(d,et,det,nom)=>barras({d,col:[VERDE_M,AZUL_N,ROJO_M],et,det,liso:true,nom})+leyCorta(['Ganados','Empatados','Perdidos'],[VERDE_M,AZUL_N,ROJO_M]);
 function equipoTodo(){
