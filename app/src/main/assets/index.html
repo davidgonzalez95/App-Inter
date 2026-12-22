@@ -1227,7 +1227,7 @@ function enterApp(natural){
 /* En la APK: lector de huella real del móvil (BiometricPrompt), como en la app de Finanzas */
 const NAT=window.HuellaNativa||null;
 try{const F={'':'#4c0a17',cielo:'#19487f',amarillo:'#fcce00',verde:'#175b32',blanco:'#ffffff'},k=localStorage.getItem('tema')||'';NAT&&NAT.color&&NAT.color(F[k]||F[''],k==='amarillo'||k==='blanco');NAT&&NAT.tema&&NAT.tema(k)}catch(e){}
-function goEnter(){finh.classList.remove('on');fp.classList.remove('on');hint.classList.remove('on');state='enter';v.play().catch(()=>enterApp(false))}
+function goEnter(){finh.classList.remove('on');fp.classList.remove('on');hint.classList.remove('on');muestraVideo()}
 const finh=document.getElementById('finh'),finm=document.getElementById('finm');
 document.getElementById('finb').addEventListener('click',e=>{e.stopPropagation();if(state==='wait')pedirHuella()});
 function pedirHuella(){state='native';fp.classList.remove('on');hint.classList.remove('on');finh.classList.remove('on');finm.textContent='';NAT.verificar()}
@@ -1247,21 +1247,36 @@ function watch(){
 let started=false;
 /* el escudo sube desde abajo de la pantalla; el vídeo avanza oculto hasta WAIT (sin saltos de tiempo) */
 function start(){if(started)return;started=true;
-  /* la entrada se queda con el alto que tenía al empezar: si Android cambia las barras del sistema (p. ej. al pedir la huella), el escudo no se mueve */
-  intro.style.bottom='auto';intro.style.height=innerHeight+'px';
-  const s=$('#sube'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let subio=false,listo=false;
-  const fin=()=>{if(!subio||!listo||state!=='intro')return;if(v.classList.contains('sinvideo')){waitNow();return}v.classList.add('vis');requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>{s.remove();waitNow()},80)))};
-  /* sale desde debajo del borde inferior de la pantalla, sea cual sea el tema o el tamaño */
-  const dy=innerHeight-(s.parentElement.getBoundingClientRect().top+s.offsetTop)+8;
-  s.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:reduce?1:750,delay:reduce?0:250,easing:'cubic-bezier(.2,.9,.3,1)',fill:'both'}).finished.then(()=>{subio=true;fin()});
+  const s=$('#sube'),st=document.querySelector('.stage'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let subio=false,listo=false;
+  /* el escudo que sube se queda quieto hasta la huella: el vídeo solo aparece cuando ya está avanzando tras entrar */
+  const fin=()=>{if(!subio||!listo||state!=='intro')return;waitNow()};
   const espera=()=>{if(v.currentTime>=WAIT||v.ended){v.pause();listo=true;fin()}else requestAnimationFrame(espera)};
-  v.play().then(espera).catch(()=>{listo=true;v.classList.add('sinvideo');fin()})}
+  v.play().then(espera).catch(()=>{listo=true;v.classList.add('sinvideo');fin()});
+  /* espera a que el alto de la pantalla deje de cambiar y fija la posición del escudo en píxeles:
+     si Android cambia luego las barras del sistema (al pedir la huella, por ejemplo), no se mueve nada */
+  let h=innerHeight,w=innerWidth;const t0=performance.now();let quieto=t0;
+  const estable=()=>{const n=performance.now();if(innerHeight!==h||innerWidth!==w){h=innerHeight;w=innerWidth;quieto=n}
+    if(n-quieto>=150||n-t0>800)sube();else requestAnimationFrame(estable)};
+  requestAnimationFrame(estable);
+  function sube(){
+    const r=st.getBoundingClientRect();
+    Object.assign(st.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0'});
+    const dy=innerHeight-(r.top+s.offsetTop)+8;
+    s.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:reduce?1:750,delay:reduce?0:100,easing:'cubic-bezier(.2,.9,.3,1)',fill:'both'}).finished.then(()=>{subio=true;fin()})}}
+/* tras la huella: el vídeo sigue desde donde se quedó y sustituye al escudo fijo en cuanto pinta un fotograma nuevo */
+function muestraVideo(){state='enter';const s=$('#sube');
+  if(v.classList.contains('sinvideo')){enterApp(false);return}
+  let hecho=false;const cambia=()=>{if(hecho)return;hecho=true;v.classList.add('vis');requestAnimationFrame(()=>requestAnimationFrame(()=>{if(s)s.remove()}))};
+  if('requestVideoFrameCallback' in v){const f=(n,md)=>{if(md.mediaTime>=WAIT-0.02)cambia();else v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f)}
+  else v.addEventListener('timeupdate',()=>{if(v.currentTime>WAIT)cambia()});
+  setTimeout(cambia,600);
+  v.play().catch(()=>enterApp(false))}
 function down(e){if(state!=='wait')return;e.preventDefault();if(NAT){pedirHuella();return}state='hold';t0=performance.now();loop()}
 function loop(){
   if(state!=='hold')return;
   const p=Math.min(1,(performance.now()-t0)/HOLD);setP(p);
   if(p>=1){state='ok';fp.classList.add('ok');hint.textContent='Huella reconocida';
-    setTimeout(()=>{fp.classList.remove('on');hint.classList.remove('on');state='enter';v.play().catch(()=>enterApp(false))},400);return}
+    setTimeout(()=>{fp.classList.remove('on');hint.classList.remove('on');muestraVideo()},400);return}
   raf=requestAnimationFrame(loop)}
 function up(){if(state==='hold'){state='wait';cancelAnimationFrame(raf);setP(0)}}
 fp.addEventListener('pointerdown',down);addEventListener('pointerup',up);addEventListener('pointercancel',up);
