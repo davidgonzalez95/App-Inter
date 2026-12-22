@@ -316,6 +316,20 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .list{gap:0;background:var(--panel);border-radius:8px;overflow:hidden}
 .list>.row{border:0;border-radius:0;background:none;border-bottom:1px solid var(--line)}
 .list>.row:last-child{border-bottom:0}
+/* Resultados: filtros fijos y lista con un número exacto de filas (ajustaRes pone las medidas) */
+.pane.pres{display:flex;flex-direction:column;overflow:hidden;padding-bottom:12px}
+.pres .filtros{flex:none}
+#lres{flex:none;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior-y:contain;scrollbar-width:none;border-radius:8px}
+#lres::-webkit-scrollbar{display:none}
+#lres .list{overflow:visible} /* con hidden, las filas se anclarían a .list y #lres no podría moverse */
+#lres .row{height:var(--rh,70px);padding-top:0;padding-bottom:0;box-sizing:border-box}
+#lres .jh{display:flex;align-items:center;height:34px;margin:0}
+#lres .jdes{display:flex;align-items:center;height:30px;margin:0}
+#lres .jweb{display:flex;align-items:flex-end;height:58px}#lres .jweb .extl{flex:1;margin:0}
+#lres.pag .jg{height:var(--ph);scroll-snap-align:start}
+#lres:not(.pag) :is(.row,.jh,.jdes,.jweb){height:var(--rh,70px);scroll-snap-align:start}
+#lres:not(.pag) .jweb{align-items:center}
+.pane.pres.libre{display:block;overflow-y:auto}.pres.libre #lres{height:auto!important;overflow:visible}
 .row.nx{box-shadow:inset 3px 0 0 var(--gr)}
 .mc{background:var(--panel);border:0;border-radius:8px}
 .match{border-radius:8px}
@@ -506,14 +520,33 @@ function filaRes(m){const pl=m[6]!=null,d=D(m[1],m[2]),t=RE!=='all'?RE:null;
 function listaRes(){
   let L=LGM.filter(m=>(RJ==='all'?m[6]!=null:m[0]===RJ)&&(RE==='all'||m[4]===RE||m[5]===RE));
   L=L.sort((a,b)=>(b[1]+b[2]).localeCompare(a[1]+a[2]));
+  const web=`<div class="jweb"><a class="extl" href="${FUENTE}/results" target="_blank" rel="noopener">Ver los resultados en la web oficial ↗</a></div>`;
+  if(!L.length)return `<section class="jg"><p class="sample jdes">No hay partidos con estos filtros.</p>${web}</section>`;
+  const lista=l=>`<div class="list">${l.map(filaRes).join('')}</div>`;
   if(RE==='all'&&RJ==='all'){const g={};L.forEach(m=>(g[m[0]]=g[m[0]]||[]).push(m));
-    return Object.keys(g).sort((a,b)=>b-a).map(j=>`<h3 class="jh">Jornada ${j}</h3><div class="list">${g[j].map(filaRes).join('')}</div>`).join('')}
-  return L.length?`<div class="list">${L.map(filaRes).join('')}</div>${RE==='all'&&RJ!=='all'?(()=>{const ts=new Set(L.flatMap(m=>[m[4],m[5]])),r=TABLE.map(x=>x[0]).filter(x=>!ts.has(x));return r.length?`<p class="sample" style="margin:6px 0 0">Descansa: ${r.map(esc).join(', ')}</p>`:''})():''}`:'<p class="sample">No hay partidos con estos filtros.</p>'}
+    return Object.keys(g).sort((a,b)=>b-a).map((j,i,t)=>`<section class="jg"><h3 class="jh">Jornada ${j}</h3>${lista(g[j])}${i===t.length-1?web:''}</section>`).join('')}
+  const ts=new Set(L.flatMap(m=>[m[4],m[5]])),des=RE==='all'?TABLE.map(x=>x[0]).filter(x=>!ts.has(x)):[];
+  return `<section class="jg">${lista(L)}${des.length?`<p class="sample jdes">Descansa: ${des.map(esc).join(', ')}</p>`:''}${web}</section>`}
+/* Que nunca se vea una jornada a medias. Con todos los equipos, cada jornada ocupa la pantalla entera;
+   si no cabe, o con un solo equipo, el alto de fila se ajusta para que entre un número exacto de ellas. */
+function ajustaRes(){
+  const l=$('#lres');if(!l||!PRS.clientHeight)return;
+  PRS.classList.remove('libre');
+  const H=Math.floor(PRS.getBoundingClientRect().bottom-parseFloat(getComputedStyle(PRS).paddingBottom)-l.getBoundingClientRect().top),px=v=>Math.floor(v*devicePixelRatio)/devicePixelRatio;
+  if(H<140){PRS.classList.add('libre');l.classList.remove('pag');l.style.setProperty('--rh','70px');return}
+  l.classList.add('pag');
+  const G=[...l.querySelectorAll('.jg')].map(g=>{const n=g.querySelectorAll('.row').length;
+    return{g,h:n?Math.min(76,px((H-[...g.children].reduce((a,c)=>a+(c.matches('.list')?0:c.offsetHeight),0))/n)):76}});
+  const pag=RE==='all'&&G.every(x=>x.h>=56);
+  l.classList.toggle('pag',pag);G.forEach(x=>pag?x.g.style.setProperty('--rh',x.h+'px'):x.g.style.removeProperty('--rh'));
+  if(pag){l.style.height=H+'px';l.style.setProperty('--ph',H+'px');return}
+  const n=Math.max(2,Math.round(H/70)),u=px(H/n);
+  l.style.setProperty('--rh',u+'px');l.style.height=n*u+'px'}
+function pintaRes(){PRS.innerHTML=resultados();ajustaRes()}
 function resultados(){
   return `<div class="filtros"><div class="scope"><span>Jornada</span><button class="selb" id="fj" aria-haspopup="dialog">${RJ==='all'?'Todas':'Jornada '+RJ}${flecha}</button></div>
   <div class="scope"><span>Equipo</span><button class="selb" id="fe" aria-haspopup="dialog"><span class="selt">${RE==='all'?'Todos':escu(RE)+esc(RE)}</span>${flecha}</button></div></div>
   <div id="lres">${listaRes()}</div>
-  <a class="extl" href="${FUENTE}/results" target="_blank" rel="noopener">Ver los resultados en la web oficial ↗</a>
 `}
 const formPlan=v=>`<form id="fplan"><span class="sample">Un jugador por línea, con el dorsal delante. Se guarda en este móvil${CODIGO?' y les sale a todos los del equipo':''}.</span>
   <textarea id="plan" rows="8" aria-label="Plantilla: dorsal y nombre, un jugador por línea" placeholder="1 Nombre&#10;2 Nombre&#10;3 Nombre">${esc(v)}</textarea><button class="cta">Guardar plantilla</button></form>`;
@@ -802,7 +835,7 @@ function setPlantilla(list){
   SQUAD=aSquad(list);ALL=aAll();
   saluda();paintAsis();if(!STEP)paintLive();rerenderStats()}
 /* ---------- montaje y deslizamiento ---------- */
-P[0].innerHTML=equipo();ajustaClasif();P[1].innerHTML=directo();PRS.innerHTML=resultados();PST.innerHTML=stats();
+P[0].innerHTML=equipo();ajustaClasif();P[1].innerHTML=directo();PRS.classList.add('pres');pintaRes();new ResizeObserver(ajustaRes).observe(PRS);PST.innerHTML=stats();
 try{ASIS=JSON.parse(localStorage.getItem('asis2')||'{}');LIVE=JSON.parse(localStorage.getItem('live')||'null')}catch(e){}
 paintAsis();paintLive();setInterval(clock,1000);
 let cur=0;
@@ -892,8 +925,8 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)cerrar()});
 function temaHTML(){return `<div class="temas">${TEMAS.map(([k,n,c])=>`<button data-tema="${k}" aria-pressed="${k===TEMA}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>`}
 $('#ajustes').addEventListener('click',()=>abrir('Apariencia',temaHTML()));
 $('#pbody').addEventListener('click',e=>{/* .temas: <html> también lleva data-tema */const b=e.target.closest('.temas [data-tema]');if(b){TEMA=b.dataset.tema;try{localStorage.setItem('tema',TEMA)}catch(x){}aplicaTema();$('#pbody').innerHTML=temaHTML();$('#pbody').querySelector(`[data-tema="${TEMA}"]`).focus()}
-  const rj=e.target.closest('[data-rj]');if(rj){RJ=rj.dataset.rj==='all'?'all':+rj.dataset.rj;cerrar();PRS.innerHTML=resultados();return}
-  const rq=e.target.closest('[data-re]');if(rq){RE=rq.dataset.re;cerrar();PRS.innerHTML=resultados();return}
+  const rj=e.target.closest('[data-rj]');if(rj){RJ=rj.dataset.rj==='all'?'all':+rj.dataset.rj;cerrar();pintaRes();return}
+  const rq=e.target.closest('[data-re]');if(rq){RE=rq.dataset.re;cerrar();pintaRes();return}
   const sc=e.target.closest('[data-scope]');if(sc){SS.scope=sc.dataset.scope;cerrar();PST.innerHTML=stats();$('#scope').focus({preventScroll:true});return}
   const g=e.target.closest('[data-goto]');if(g){cerrar();go(+g.dataset.goto)}});
 function avisos(){
