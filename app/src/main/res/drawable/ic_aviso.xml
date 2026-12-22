@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Balón para la barra de estado: Android solo usa la silueta, en blanco. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="2" android:pathData="M12,3a9,9 0 1,0 0.01,0z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M12,8l3.8,2.8l-1.45,4.4h-4.7L8.2,10.8z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="1.5"
+        android:pathData="M12,8V4M15.8,10.8L19.8,9.4M14.35,15.2L16.8,18.6M9.65,15.2L7.2,18.6M8.2,10.8L4.2,9.4" />
+</vector>

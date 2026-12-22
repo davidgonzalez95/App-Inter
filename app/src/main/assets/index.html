@@ -1395,7 +1395,22 @@ function avisos(){
   const ult=MATCHES[0];if(ult){const [a,b]=ult.h?ult.s:[ult.s[1],ult.s[0]];L.push(['var(--mute)',`Último resultado: ${a>b?'victoria':a<b?'derrota':'empate'} ${ult.s[0]}-${ult.s[1]}`,`${vsName(ult)} · jornada ${ult.j}`,3])}
   return L}
 function pintaDot(){const L=avisos();$('#bdot').hidden=!L.some(x=>x[0]==='var(--rd)'||x[0]==='var(--ye)'||x[0]==='#ff3b30')}
-$('#avisos').addEventListener('click',()=>abrir('Avisos',`<div class="list av-l">${avisos().map(([c,a,b,g])=>`<button class="row" data-goto="${g}"><span class="dot" style="background:${c}"></span><div class="what"><b>${a}</b><span>${b}</span></div></button>`).join('')}</div>`));
+$('#avisos').addEventListener('click',()=>abrir('Avisos',`<div class="list av-l">${avisos().map(([c,a,b,g])=>`<button class="row" data-goto="${g}"><span class="dot" style="background:${c}"></span><div class="what"><b>${a}</b><span>${b}</span></div></button>`).join('')}</div>${avMovil()}`));
+/* avisos de gol en el móvil (solo en el APK): encenderlos o apagarlos, y lo que Android tenga bloqueado */
+function avMovil(){let s;try{s=JSON.parse(window.HuellaNativa.avisosEstado())}catch(e){return ''}
+  const f=(k,c,a,b)=>`<button class="row" data-avm="${k}"${k==='on'?` role="switch" aria-checked="${s.on}"`:''}><span class="dot" style="background:${c}"></span><div class="what"><b>${a}</b><span>${b}</span></div></button>`;
+  return `<div id="avm" class="list av-l" style="margin-top:14px">${f('on',s.on?'var(--gr)':'var(--mute)',s.on?'Avisos de gol activados':'Avisos de gol apagados',s.on?'Te llegan aunque tengas la app cerrada. Toca para apagarlos.':'Toca para que te avise el móvil cuando haya un gol.')
+    +(s.on&&!s.permiso?f('permiso','var(--rd)','Android bloquea las notificaciones','Toca para permitirlas. Sin eso no llega ningún aviso.'):'')
+    +(s.on&&s.permiso&&!s.bateria?f('bateria','var(--ye)','Que el móvil no corte los avisos','Toca y elige Permitir, para que el ahorro de batería no los pare.'):'')}</div>`}
+const pintaAvm=()=>{const d=$('#avm');if(d&&!panel.hidden)d.outerHTML=avMovil()};
+$('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-avm]');if(!b)return;const k=b.dataset.avm,N=window.HuellaNativa;
+  if(k==='on'){N.avisosPon(b.getAttribute('aria-checked')!=='true');pintaAvm();$('[data-avm="on"]').focus()}else if(k==='permiso')N.avisosPermiso();else N.avisosBateria()});
+/* al volver de los ajustes de Android; el diálogo de la batería no oculta la app, solo le quita el foco */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pintaAvm()});addEventListener('focus',pintaAvm);
+/* lo que necesita Avisos.java: a qué hora es cada partido, y que mire otra vez cuando cambia algo */
+let avT=0;
+const avisaNativo=()=>{clearTimeout(avT);avT=setTimeout(()=>{try{window.HuellaNativa.revisa()}catch(e){}},1500)};
+try{window.HuellaNativa.partidos(JSON.stringify(CAL.map(m=>({k:mkey(m),t:+m.d,r:m.r}))),DIS)}catch(e){}
 setInterval(pintaDot,5000);setTimeout(pintaDot,500);
 /* ---------- aviso de gol ---------- */
 function avisaGol(prev,nu){
@@ -1405,7 +1420,7 @@ function avisaGol(prev,nu){
     const tit=e.t==='gol'?'¡GOL DEL INTER!':'Gol de '+nu.rival,
       cuerpo=(e.t==='gol'&&e.n?pname(e.n)+' ':'')+e.m+"' · Inter "+nu.gl+'-'+nu.gv+' '+nu.rival;
     toast(tit,cuerpo);
-    try{window.HuellaNativa&&HuellaNativa.notificar&&HuellaNativa.notificar(tit,cuerpo)}catch(x){}
+    /* en el APK la notificación la pone Avisos.java, que también funciona con la app cerrada */
     try{if(!window.HuellaNativa&&'Notification' in window&&Notification.permission==='granted'&&document.hidden)new Notification(tit,{body:cuerpo,icon:'flat.png'})}catch(x){}
   })}
 function toast(a,b){const d=document.createElement('div');d.className='toast';d.setAttribute('role','status');d.innerHTML=`<i class="ball"></i><div><b>${esc(a)}</b><span>${esc(b)}</span></div>`;document.body.append(d);
@@ -1460,7 +1475,7 @@ function nube(){
       if(a==='horas'){if(v)H[k]=v;else delete H[k]}
       if(a==='partidos'){const L=v&&(v.f?v.l:juntaPart(v.b,v.l,G[k]||null));if(tocado(L))G[k]=L;else delete G[k]}});
     const J=JSON.stringify,cj=J(G)!==J(JUG),ch=J(H)!==J(HORAS);
-    if(cj||ch){const antes=JUG;JUG=G;HORAS=H;guarda('partidos',JUG);guarda('horas',HORAS);
+    if(cj||ch){avisaNativo();const antes=JUG;JUG=G;HORAS=H;guarda('partidos',JUG);guarda('horas',HORAS);
       if(LIVE&&LIVE.k){LIVE=JUG[LIVE.k]||null;LIVE?guarda('live',LIVE):localStorage.removeItem('live')}
       if(!primera)avisaGoles(antes,JUG);
       UPCOMING=proximos();FIRMA=firma();if(!STEP)paintLive();refresca();
@@ -1478,6 +1493,7 @@ function nube(){
     if(enviando||!online)return;enviando=true;
     try{for(let p;p=Object.keys(COLA)[0];){const v=COLA[p],junta=v&&p.startsWith('partidos/'),r=await(junta?enviaPartido(p,v):fetch(url(p),{method:'PUT',body:JSON.stringify(v)}));
       if(!r.ok&&r.status!==400&&r.status!==401&&r.status!==403)throw r;
+      if(r.ok&&!p.startsWith('asis/'))avisaNativo();
       if(r.ok&&!junta)datos=pon1(datos,p,v); /* si Firebase lo rechaza se descarta, para no atascar lo demás */
       if(COLA[p]===v){delete COLA[p];guarda('nube_cola',COLA)}
       if(!r.ok)aplica()}}
