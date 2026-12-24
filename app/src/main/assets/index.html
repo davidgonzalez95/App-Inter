@@ -348,7 +348,7 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 #lres .jm{position:relative}#lres .chev{position:absolute;right:0;width:14px;height:14px}#lres [data-gp]{cursor:pointer}#lres [data-gp]:focus-visible{outline:2px solid var(--ye);outline-offset:-2px}
 .rseg{flex:none;margin:0 0 10px}.rseg button{font-size:14px;min-height:40px}
 /* tabla de goles y asistencias: cabecera y total fijos */
-.gar{font-size:15px;gap:0}.gar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gar b{width:64px;flex:none;text-align:right;font:700 20px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.gar{font-size:15px;gap:0}.gar i{width:22px;margin-right:14px;flex:none;text-align:right;font-style:normal;font-variant-numeric:tabular-nums;color:var(--mute)}.gar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gar b{width:64px;flex:none;text-align:right;font:700 20px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .list>.row.gah{position:sticky;top:0;z-index:1;background:var(--panel);color:var(--mute);font-size:13px}.gah b{font:400 13px/1 Inter,sans-serif}
 .list>.row.gto{position:sticky;bottom:0;z-index:1;background:var(--panel);font-weight:700;box-shadow:0 -1px 0 var(--line)}.gsin{color:var(--mute)}
 #lres.gol{scroll-padding-top:var(--rh)}
@@ -669,9 +669,9 @@ function tablaGol(){const T=new Map();let sin=0;
     [d.g,d.a].forEach((l,c)=>l.forEach(([i,n])=>{const f=T.get(i)||[J[i].n,0,0];f[c+1]+=n;T.set(i,f)}));
     sin+=Math.max(0,d.gf-d.g.reduce((a,x)=>a+x[1],0))});
   return{L:[...T.values()].sort((a,b)=>b[1]-a[1]||b[2]-a[2]||a[0].localeCompare(b[0],'es')),sin}}
-function golesHTML(){const {L,sin}=tablaGol(),z=c=>L.reduce((a,x)=>a+x[c],0),f=(n,g,a,c='')=>`<div class="row gar${c}"><span>${n}</span><b>${g}</b><b>${a}</b></div>`;
+function golesHTML(){const {L,sin}=tablaGol(),z=c=>L.reduce((a,x)=>a+x[c],0),f=(n,g,a,c='',d='')=>`<div class="row gar${c}"><i>${d}</i><span>${n}</span><b>${g}</b><b>${a}</b></div>`;
   if(!L.length&&!sin)return `<section class="jg"><p class="sample jdes">Todavía no hay goles apuntados${RJ==='all'?'':' en esta jornada'}.</p></section>`;
-  return `<section class="jg"><div class="list">${f('Jugador','Goles','Asist.',' gah')}${L.map(x=>f(esc(x[0]),x[1]||'–',x[2]||'–')).join('')}${sin?f('Sin apuntar',sin,'–',' gsin'):''}${f('Total',z(1)+sin,z(2),' gto')}</div></section>`}
+  return `<section class="jg"><div class="list">${f('Jugador','Goles','Asist.',' gah','Nº')}${L.map(x=>f(esc(x[0]),x[1]||'–',x[2]||'–','',(ALL.find(p=>p.name===x[0])||{}).d??'')).join('')}${sin?f('Sin apuntar',sin,'–',' gsin'):''}${f('Total',z(1)+sin,z(2),' gto')}</div></section>`}
 function verGoles(k){let m=LGM.find(m=>m[1]===k&&delInter(m));if(!m)return;m=marcador(m);const d=golesDe(m),en=m[4]===ME,pl=m[6]!=null;
   const l=(t,L,sin,no)=>`<h3 class="jh">${t}</h3>${L.length||sin?`<div class="gpl">${L.map(([i,n])=>`<div><span>${esc(J[i].n)}</span><b>${n}</b></div>`).join('')}${sin?`<div class="gsin"><span>Sin apuntar</span><b>${sin}</b></div>`:''}</div>`:`<p class="sample">${no}</p>`}`;
   const lado=(n,g)=>`<div>${escu(n)}<span>${esc(n)}</span><b>${pl?g:''}</b></div>`;
@@ -1167,7 +1167,7 @@ const proxR=x=>x.prox?dato('Próximo partido',`${fechaC(FKEY(x.prox.dt))}`):'';
 function fichaRival(x){
   const n=x.m.length,t=`<span class="rvh">${ESCUDOS[x.of]?escu(x.of):''}<span>${esc(x.n)}</span></span>`;
   if(!n)return seccion(t,`No hemos jugado contra ellos desde la ${temp(REG)}.`,proxR(x)+`<p class="gx ch">${sinDatos()}</p>`);
-  return seccion(t,`Sí, hemos jugado ${veces(n)}${n>1?'. La última, el ':', el '}${fechaC(x.m[0][1])}.`,'<div style="height:10px"></div>'+dato('Ganados',`${x.z[0]} (${pct(x.z[0]/n)})`)+dato('Empatados',`${x.z[1]} (${pct(x.z[1]/n)})`)+dato('Perdidos',`${x.z[2]} (${pct(x.z[2]/n)})`)
+  return seccion(t,`Hemos jugado ${veces(n)}${n>1?'. La última, el ':', el '}${fechaC(x.m[0][1])}.`,'<div style="height:10px"></div>'+dato('Ganados',`${x.z[0]} (${pct(x.z[0]/n)})`)+dato('Empatados',`${x.z[1]} (${pct(x.z[1]/n)})`)+dato('Perdidos',`${x.z[2]} (${pct(x.z[2]/n)})`)
      +dato('Goles a favor',x.gf)+dato('Goles en contra',x.gc)+proxR(x))
    +seccion('Partidos',null,`<div class="tw2 sp"><table class="gj pt rvp"><tbody>${x.m.map(m=>`<tr><td>${fechaC(m[1])}</td><td>Temporada ${temp(m[0])}<small>${m[6].map(([i,g])=>esc(J[i].n)+(g>1?' '+g:'')).join(', ')}</small></td><td class="r${resul(m)}">${m[4]}–${m[5]}</td></tr>`).join('')}</tbody></table></div><p class="gx ch">${sinDatos()}</p>`)}
 /* columnas de la lista: partidos, ganados, empatados y perdidos. A igualdad, primero contra quien más se ha jugado */
@@ -1185,7 +1185,7 @@ function listaR(){
   if(L.length)return seccion(`${L.length} equipos`,'Toca uno para ver los partidos.',tablaR(ordenaR(L)));
   return P.length?seccion('No aparece así',`No hay ningún equipo escrito «${esc(q)}». ¿Es ${P.length>1?'uno de estos':'este'}?`,tablaR(ordenaR(P))+`<p class="gx ch">${sinDatos()}</p>`)
     :seccion('No aparece',`No hay ningún partido contra «${esc(q)}» desde la ${temp(REG)}.`,`<p class="gx ch">${sinDatos()}</p>`)}
-const buscador=()=>`<div class="rvb"><input id="rvq" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40" placeholder="¿Hemos jugado contra…?" aria-label="Buscar un equipo" value="${esc(SS.rq)}"><button data-rvx aria-label="Borrar"${SS.rq?'':' hidden'}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="rvl" aria-live="polite">${listaR()}</div>`;
+const buscador=()=>`<div class="rvb"><input id="rvq" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40" placeholder="Buscar un rival" aria-label="Buscar un rival" value="${esc(SS.rq)}"><button data-rvx aria-label="Borrar"${SS.rq?'':' hidden'}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="rvl" aria-live="polite">${listaR()}</div>`;
 /* solo cambia la lista: si se rehiciera el cuadro, se cerraría el teclado */
 const pintaR=()=>{$('#rvl').innerHTML=listaR();PST.querySelector('[data-rvx]').hidden=!SS.rq};
 function racha(ok){let b={n:0},n=0,i0=0;E.m.forEach((m,i)=>{if(ok(m)){if(!n)i0=i;n++;if(n>b.n)b={n,a:E.m[i0][1],z:m[1],k:E.m[i0][0]}}else n=0});return b}
