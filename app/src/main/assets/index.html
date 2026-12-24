@@ -357,7 +357,7 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .list>.row.gto{position:sticky;bottom:0;z-index:1;background:var(--panel);font-weight:700;box-shadow:0 -1px 0 var(--line)}.gsin{color:var(--mute)}
 #lres.gol{scroll-padding-top:var(--rh)}
 .gpm{display:grid;gap:8px;margin:4px 0 6px}.gpm>div{display:flex;align-items:center;font-size:16px;font-weight:600}.gpm span{flex:1}.gpm b,.gpl b{font:800 22px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
-.gpl>div{display:flex;align-items:center;min-height:40px;border-bottom:1px solid var(--line);font-size:16px}.gpl>div:last-child{border-bottom:0}.gpl span{flex:1}
+.gpl>div{display:flex;align-items:center;min-height:40px;border-bottom:1px solid var(--line);font-size:16px}.gpl>div:last-child{border-bottom:0}.gpl span{flex:1}.gpl i{flex:none;width:32px;margin-right:12px;font-style:normal}.gpl .cam{display:grid;width:32px;height:30.5px}.gpl .cam b{font-size:14px;padding-top:4px}:root[data-tema=blanco] .gpl .cam b{font-size:12.5px}
 .pane.pres.libre{display:block;overflow-y:auto}.pres.libre #lres{height:auto!important;overflow:visible}
 .row.nx{box-shadow:inset 3px 0 0 var(--gr)}
 .mc{background:var(--panel);border:0;border-radius:8px}
@@ -697,17 +697,19 @@ const cabGol=(c,t,l)=>{const y=c===GO;return `<button data-go="${c}" aria-presse
 function golesHTML(){const {L,sin}=tablaGol(),z=c=>L.reduce((a,x)=>a+x[c],0),f=(n,g,a,c='',d='')=>`<div class="row gar${c}"><i>${d}</i><span>${n}</span><b>${g}</b><b>${a}</b></div>`;
   if(!L.length&&!sin)return `<section class="jg"><p class="sample jdes">Todavía no hay goles apuntados${RJ==='all'?'':' en esta jornada'}.</p></section>`;
   return `<section class="jg"><div class="list">${f(cabGol('n','Jugador','nombre'),cabGol('g','Goles','goles'),cabGol('a','Asist.','asistencias'),' gah',cabGol('d','Nº','dorsal'))}${ordenaGol(L).map(x=>f(esc(x[0]),x[1]||'–',x[2]||'–','',camiseta(x[3]??'–'))).join('')}${sin?f('Sin apuntar',sin,'–',' gsin'):''}${f('Total',z(1)+sin,z(2),' gto')}</div></section>`}
+/* un jugador en la ficha del partido, con su camiseta; los dorsales son los de ahora, así que solo salen en esta temporada */
+const filaG=([i,n],cam=true)=>`<div>${cam?`<i>${camiseta((ALL.find(p=>p.name===J[i].n)||{}).d??'–')}</i>`:''}<span>${esc(J[i].n)}</span><b>${n}</b></div>`;
 function verGoles(k){let m=LGM.find(m=>m[1]===k&&delInter(m));if(!m)return;m=marcador(m);const d=golesDe(m),en=m[4]===ME,pl=m[6]!=null;
-  const l=(t,L,sin,no)=>`<h3 class="jh">${t}</h3>${L.length||sin?`<div class="gpl">${L.map(([i,n])=>`<div><span>${esc(J[i].n)}</span><b>${n}</b></div>`).join('')}${sin?`<div class="gsin"><span>Sin apuntar</span><b>${sin}</b></div>`:''}</div>`:`<p class="sample">${no}</p>`}`;
+  const l=(t,L,sin,no)=>`<h3 class="jh">${t}</h3>${L.length||sin?`<div class="gpl">${L.map(x=>filaG(x)).join('')}${sin?`<div class="gsin"><i></i><span>Sin apuntar</span><b>${sin}</b></div>`:''}</div>`:`<p class="sample">${no}</p>`}`;
   const lado=(n,g)=>`<div>${escu(n)}<span>${esc(n)}</span><b>${pl?g:''}</b></div>`;
   abrir(`Jornada ${m[0]} · ${D(m[1],m[2]).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','')}`,`<div class="gpm">${lado(m[4],m[6])}${lado(m[5],m[7])}</div>
    ${d?l('Goles',d.g,Math.max(0,d.gf-d.g.reduce((a,x)=>a+x[1],0)),'El Inter no marcó.')+l('Asistencias',d.a,0,'Ninguna apuntada.'):'<p class="sample">Nadie ha apuntado los goles de este partido.</p>'}
    ${!d||d.app?`<button class="ghost" data-gcor="${k}">${d?'Corregir goles':'Apuntar goles'}</button>`:''}<section id="cro"></section>`);abreCro(k)}
 /* un partido de Estadísticas: si es de la liga de ahora, el mismo panel que en Resultados */
 function verPart(k){if(LGM.some(m=>m[1]===k&&delInter(m)))return verGoles(k);
-  const m=E.m.find(m=>claveM(m)===k);if(!m)return;const l=L=>`<div class="gpl">${L.map(([i,n])=>`<div><span>${esc(J[i].n)}</span><b>${n}</b></div>`).join('')}`,sin=Math.max(0,m[4]-m[6].reduce((a,x)=>a+x[1],0));
+  const m=E.m.find(m=>claveM(m)===k);if(!m)return;const l=L=>`<div class="gpl">${L.map(x=>filaG(x,m[0]===CUR)).join('')}`,sin=Math.max(0,m[4]-m[6].reduce((a,x)=>a+x[1],0));
   abrir(D(m[1],'12:00').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}),`<div class="gpm"><div>${escu(ME)}<span>${esc(ME)}</span><b>${m[4]}</b></div><div>${escu(rival(m[2]))}<span>${esc(rival(m[2]))}</span><b>${m[5]}</b></div></div>
-   <h3 class="jh">Goles</h3>${m[4]?l(m[6])+(sin?`<div class="gsin"><span>Sin apuntar</span><b>${sin}</b></div>`:'')+'</div>':'<p class="sample">El Inter no marcó.</p>'}${(m[8]||[]).length?`<h3 class="jh">Asistencias</h3>${l(m[8])}</div>`:''}
+   <h3 class="jh">Goles</h3>${m[4]?l(m[6])+(sin?`<div class="gsin">${m[0]===CUR?'<i></i>':''}<span>Sin apuntar</span><b>${sin}</b></div>`:'')+'</div>':'<p class="sample">El Inter no marcó.</p>'}${(m[8]||[]).length?`<h3 class="jh">Asistencias</h3>${l(m[8])}</div>`:''}
    ${m[7]?`<button class="ghost" data-gcor="${m[7]}">Corregir goles</button>`:''}<section id="cro"></section>`);abreCro(k)}
 /* de las temporadas sin partidos sueltos, todo junto: clave 2011-00-00, con las fotos repartidas hasta 2011-00-03 */
 function verTemp(k){abrir('Temporada '+temp(k),'<section id="cro"></section>');abreCro(2011+k+'-00-00',4)}
