@@ -985,7 +985,7 @@ const pct=v=>(100*v).toFixed(1).replace('.',',')+' %';
 const temp=k=>E.se[k], corta=k=>E.se[k].slice(2);
 const scopeName=s=>s==='all'?`Histórico 2011–${2011+E.se.length}`:temp(+s)+(+s===CUR?' (actual)':'');
 const yrs=p=>p.t.length?(p.t[0]===p.t.at(-1)?temp(p.t[0]):temp(p.t[0]).slice(0,4)+'–'+(+temp(p.t.at(-1)).slice(0,4)+1)):'Invitado';
-let SS={riv:null,rq:'',rfull:false,scope:'all',sub:'jug',cat:'g',inv:false,only:1,full:false,sel:null,gol:0,eqg:0,prem:'MVP',y:0};
+let SS={riv:null,rq:'',rc:'pj',rinv:false,rfull:false,scope:'all',sub:'jug',cat:'g',inv:false,only:1,full:false,sel:null,gol:0,eqg:0,prem:'MVP',y:0};
 /* datos de un jugador en una temporada o en total; null = el Excel no lo tiene */
 function dj(p,s){
   if(s==='all')return{p,pj:p.tp,g:p.tg,a:(p.t.at(-1)??0)>=DESDE.a?suma(p.a):null,po:suma(p.po),t:p.t.length};
@@ -1033,6 +1033,8 @@ function stats(){
   const sel=SS.sub==='rec'?'':`<div class="scope"><span>Temporada</span><button class="selb" id="scope" aria-haspopup="dialog">${esc(scopeName(SS.scope))}${flecha}</button></div>`;
   return tabs+sel+(SS.sub==='jug'?jugadores():SS.sub==='eq'?(SS.scope==='all'?equipoTodo():equipoTemp(+SS.scope)):records())}
 const CATS=[['g','Goles'],['a','Asistencias'],['pj','Partidos'],['po','Portero']];
+/* cabecera de columna: tocarla ordena por ella; otra vez, al revés. La columna n es el nombre, que empieza por la A */
+const cabOrd=(at,c,t,y,inv)=>{const sube=(c==='n')!==inv;return `<th${y?` aria-sort="${sube?'ascending':'descending'}"`:''}><button class="or${c==='n'?' iz':''}${y&&sube?' up':''}" data-${at}="${c}">${t}${y?'<i></i>':''}</button></th>`};
 const CAB={g:'Goles',a:'Asist.',pj:'Partidos',po:'Portero'};
 function jugadores(){
   const s=SS.scope,ops=CATS.filter(([c])=>hayDato(c,s)),hay=c=>c!=null&&hayDato(c,s);
@@ -1047,8 +1049,7 @@ function jugadores(){
   if(SS.inv&&k!=null){const con=L.filter(x=>k==='n'||x[k]!=null),sin=L.filter(x=>!con.includes(x));L.splice(0,L.length,...con.reverse(),...sin)}
   /* una sola lista: los que siguen, en negrita; los que ya no están, en gris */
   const fila=x=>`<tr data-p="${x.p.id}" class="${activo(x.p)?'ac':'ex'}" tabindex="0"><td>${x.n}</td><td>${esc(x.p.n)}</td>${ops.map(([c])=>`<td class="${c===k?'on':''}">${cifra(x[c])}</td>`).join('')}</tr>`;
-  /* tocar una columna ordena por ella; otra vez, al revés */
-  const cab=(c,t)=>{const y=c===k,sube=(c==='n')!==SS.inv;return `<th${y?` aria-sort="${sube?'ascending':'descending'}"`:''}><button class="or${c==='n'?' iz':''}${y&&sube?' up':''}" data-ord="${c}">${t}${y?'<i></i>':''}</button></th>`};
+  const cab=(c,t)=>cabOrd('ord',c,t,c===k,SS.inv);
   const ver=SS.full?L:L.slice(0,10),mixta=L.some(x=>!activo(x.p));
   const tabla=`${mixta?'<p class="gx ch"><b class="ac">En negrita</b>, los que siguen en la plantilla.</p>':''}<div class="tw2"><table class="gj"><thead><tr><th></th>${cab('n','Jugador')}${ops.map(([c])=>cab(c,CAB[c])).join('')}</tr></thead><tbody>${ver.map(fila).join('')}</tbody></table></div>
     ${L.length?'':'<p class="gx">Nadie todavía.</p>'}${L.length>10?`<button class="gv" data-full>${SS.full?'Ver solo los 10 primeros':`Ver los ${L.length}`}</button>`:''}${k==='po'?'':'<p class="gx ch">Portero: partidos que jugó de portero.</p>'}`;
@@ -1156,15 +1157,20 @@ function fichaRival(x){
   return seccion(t,`Sí, hemos jugado ${veces(n)}${n>1?'. La última, el ':', el '}${fechaC(x.m[0][1])}.`,'<div style="height:10px"></div>'+dato('Ganados',`${x.z[0]} (${pct(x.z[0]/n)})`)+dato('Empatados',`${x.z[1]} (${pct(x.z[1]/n)})`)+dato('Perdidos',`${x.z[2]} (${pct(x.z[2]/n)})`)
      +dato('Goles a favor',x.gf)+dato('Goles en contra',x.gc)+proxR(x))
    +seccion('Partidos',null,`<div class="tw2 sp"><table class="gj pt rvp"><tbody>${x.m.map(m=>`<tr><td>${fechaC(m[1])}</td><td>Temporada ${temp(m[0])}<small>${m[6].map(([i,g])=>esc(J[i].n)+(g>1?' '+g:'')).join(', ')}</small></td><td class="r${resul(m)}">${m[4]}–${m[5]}</td></tr>`).join('')}</tbody></table></div><p class="gx ch">${sinDatos()}</p>`)}
-const tablaR=L=>`<div class="tw2"><table class="gj rvt"><thead><tr><th></th><th>Equipo</th><th><abbr title="Partidos jugados">PJ</abbr></th><th><abbr title="Ganados">G</abbr></th><th><abbr title="Empatados">E</abbr></th><th><abbr title="Perdidos">P</abbr></th></tr></thead><tbody>${L.map(x=>`<tr data-rv="${esc(x.k)}" tabindex="0"><td></td><td>${esc(x.n)}</td><td class="on">${x.m.length}</td>${x.z.map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+/* columnas de la lista: partidos, ganados, empatados y perdidos. A igualdad, primero contra quien más se ha jugado */
+const COLR=[['pj','PJ','Partidos jugados',x=>x.m.length],['g','G','Ganados',x=>x.z[0]],['e','E','Empatados',x=>x.z[1]],['p','P','Perdidos',x=>x.z[2]]];
+function ordenaR(L){
+  const abc=(a,b)=>a.n.localeCompare(b.n,'es'),f=(COLR.find(c=>c[0]===SS.rc)||[])[3],s=SS.rinv?-1:1;
+  return [...L].sort((a,b)=>s*(f?f(b)-f(a):abc(a,b))||b.m.length-a.m.length||abc(a,b))}
+const tablaR=L=>`<div class="tw2"><table class="gj rvt"><thead><tr><th></th>${cabOrd('ordr','n','Equipo',SS.rc==='n',SS.rinv)}${COLR.map(([c,t,l])=>cabOrd('ordr',c,`<abbr title="${l}">${t}</abbr>`,SS.rc===c,SS.rinv)).join('')}</tr></thead><tbody>${L.map(x=>`<tr data-rv="${esc(x.k)}" tabindex="0"><td></td><td>${esc(x.n)}</td>${COLR.map(([c,,,f])=>`<td class="${c===SS.rc?'on':''}">${f(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 function listaR(){
   const q=SS.rq.trim();
-  if(!palabras(q)){const T=rivales().filter(x=>x.m.length);
+  if(!palabras(q)){const T=ordenaR(rivales().filter(x=>x.m.length));
     return seccion('Rivales',`${T.length} equipos desde la ${temp(REG)}. Toca uno para ver los partidos.`,tablaR(SS.rfull?T:T.slice(0,10))+(T.length>10?`<button class="gv" data-rfull>${SS.rfull?'Ver solo los 10 primeros':`Ver los ${T.length}`}</button>`:''))}
   const {L,P}=buscaR(q);
   if(L.length===1)return fichaRival(L[0]);
-  if(L.length)return seccion(`${L.length} equipos`,'Toca uno para ver los partidos.',tablaR(L));
-  return P.length?seccion('No aparece así',`No hay ningún equipo escrito «${esc(q)}». ¿Es ${P.length>1?'uno de estos':'este'}?`,tablaR(P)+`<p class="gx ch">${sinDatos()}</p>`)
+  if(L.length)return seccion(`${L.length} equipos`,'Toca uno para ver los partidos.',tablaR(ordenaR(L)));
+  return P.length?seccion('No aparece así',`No hay ningún equipo escrito «${esc(q)}». ¿Es ${P.length>1?'uno de estos':'este'}?`,tablaR(ordenaR(P))+`<p class="gx ch">${sinDatos()}</p>`)
     :seccion('No aparece',`No hay ningún partido contra «${esc(q)}» desde la ${temp(REG)}.`,`<p class="gx ch">${sinDatos()}</p>`)}
 const buscador=()=>`<div class="rvb"><input id="rvq" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="40" placeholder="¿Hemos jugado contra…?" aria-label="Buscar un equipo" value="${esc(SS.rq)}"><button data-rvx aria-label="Borrar"${SS.rq?'':' hidden'}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="rvl" aria-live="polite">${listaR()}</div>`;
 /* solo cambia la lista: si se rehiciera el cuadro, se cerraría el teclado */
@@ -1409,6 +1415,7 @@ PST.addEventListener('touchmove',e=>{const q=$('#rvq');if(q&&e.target!==q&&docum
 PST.addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-rv]')){abreSub(()=>SS.riv=b.dataset.rv);PST.querySelector('[data-back]').focus({preventScroll:true});return}
   if(T.closest('[data-rvx]')){SS.rq='';const q=$('#rvq');q.value='';pintaR();q.focus();return}
+  if(b=T.closest('[data-ordr]')){const c=b.dataset.ordr;SS.rinv=b.parentElement.hasAttribute('aria-sort')&&!SS.rinv;SS.rc=c;pintaR();PST.querySelector(`[data-ordr=${c}]`).focus({preventScroll:true});return}
   if(T.closest('[data-rfull]')){SS.rfull=!SS.rfull;return rerenderStats('[data-rfull]')}
   if(b=T.closest('[data-bar]')){const sv=b.closest('svg'),i=+b.dataset.bar,t=sv.nextElementSibling;sv.querySelectorAll('g.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');t.classList.add('on');t.innerHTML=DET[sv.id][i];return}
   if(b=T.closest('[data-sub]')){SS.sub=b.dataset.sub;PST.innerHTML=stats();PST.scrollTop=0;PST.querySelector(`[data-sub=${SS.sub}]`).focus({preventScroll:true});return}
