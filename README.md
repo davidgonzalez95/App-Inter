@@ -11,3 +11,5 @@ Sin servidor: a la hora de cada partido una alarma arranca `Directo.java`, un se
 ## Datos compartidos
 
 La convocatoria, la plantilla y los partidos con sus goles se guardan en Firebase Realtime Database, bajo `equipos/inter`. Está abierta a propósito: no hay que identificarse. `firebase/database.rules.json` son las reglas recomendadas (limitan el formato e impiden borrarlo todo de golpe); se pegan a mano en la consola de Firebase, no se publican solas.
+
+La crónica, los comentarios y las fotos de cada partido van en `equipos/inter_cronicas` y `equipos/inter_fotos`, por la fecha del partido y aparte de `equipos/inter`, que cada móvil baja entero. Las fotos se reducen en el móvil a 300 KB como mucho, con seis por partido, para no salir del plan gratuito.

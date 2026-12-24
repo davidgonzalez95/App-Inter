@@ -22,12 +22,17 @@ import android.provider.Settings;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
@@ -47,6 +52,16 @@ public class MainActivity extends AppCompatActivity {
     private WebView web;
     // Franja detrás de la barra de estado: cambia de color con la apariencia elegida en la web.
     private View arriba;
+    // Elegir una foto del móvil para un partido: la web espera la respuesta aunque no se elija ninguna.
+    private ValueCallback<Uri[]> fotoPendiente;
+    private final ActivityResultLauncher<String> eligeFoto = registerForActivityResult(new ActivityResultContracts.GetContent(), u -> respondeFoto(u));
+    private void respondeFoto(Uri u) {
+        ValueCallback<Uri[]> cb = fotoPendiente;
+        fotoPendiente = null;
+        if (cb != null) cb.onReceiveValue(u == null ? null : new Uri[]{u});
+    }
+    // Se está escribiendo en un panel: entonces la web se encoge para que el teclado no lo tape.
+    private volatile boolean escribiendo;
     // Color liso de la entrada de cada tema: se usa desde el primer instante para que no salga otro color antes de la animación.
     static int fondoTema(String k) {
         if ("cielo".equals(k)) return 0xFF19487f;
@@ -100,6 +115,15 @@ public class MainActivity extends AppCompatActivity {
                 return true;
             }
         });
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> cb, FileChooserParams params) {
+                respondeFoto(null);
+                fotoPendiente = cb;
+                try { eligeFoto.launch("image/*"); } catch (RuntimeException e) { respondeFoto(null); }
+                return true;
+            }
+        });
         // La app no se mete debajo de la barra de estado ni de la de navegación.
         final FrameLayout raiz = new FrameLayout(this);
         raiz.setBackgroundColor(fondo);
@@ -108,6 +132,7 @@ public class MainActivity extends AppCompatActivity {
         raiz.addView(arriba, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0));
         raiz.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         getWindow().getDecorView(); // en Android 11 y 12, sin esto la línea siguiente cierra la app al abrirla
         new WindowInsetsControllerCompat(getWindow(), raiz).setAppearanceLightStatusBars(claro);
         new WindowInsetsControllerCompat(getWindow(), raiz).setAppearanceLightNavigationBars(claro);
@@ -115,7 +140,8 @@ public class MainActivity extends AppCompatActivity {
         ViewCompat.setOnApplyWindowInsetsListener(raiz, (v, ins) -> {
             Insets b = ins.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
             FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) web.getLayoutParams();
-            lp.setMargins(b.left, b.top, b.right, b.bottom);
+            int teclado = escribiendo ? ins.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0;
+            lp.setMargins(b.left, b.top, b.right, Math.max(b.bottom, teclado));
             web.setLayoutParams(lp);
             arriba.getLayoutParams().height = b.top;
             arriba.requestLayout();
@@ -267,6 +293,12 @@ public class MainActivity extends AppCompatActivity {
                     try { getSplashScreen().setSplashScreenTheme(splashTema(key)); } catch (Exception e) { }
                 }
             });
+        }
+
+        // La web avisa de si el cursor está en un panel; con el teclado ya abierto no llegarían medidas nuevas, así que se piden.
+        @JavascriptInterface
+        public void teclado(boolean si) {
+            runOnUiThread(() -> { escribiendo = si; ViewCompat.requestApplyInsets(getWindow().getDecorView()); });
         }
 
         // La web avisa del color de su cabecera para pintar igual la barra de estado.

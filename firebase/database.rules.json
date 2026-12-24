@@ -40,6 +40,51 @@
             ".validate": "$k.matches(/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/) && newData.hasChildren(['estado', 'gl', 'gv']) && newData.child('estado').isString() && newData.child('gl').isNumber() && newData.child('gv').isNumber()"
           }
         }
+      },
+      "inter_cronicas": {
+        "$k": {
+          ".read": true,
+          ".validate": "$k.matches(/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/)",
+          "cronica": {
+            ".write": true,
+            ".validate": "newData.hasChildren(['t', 'by', 'at'])",
+            "t": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 4000" },
+            "by": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30" },
+            "at": { ".validate": "newData.val() === now" },
+            "$otro": { ".validate": false }
+          },
+          "coment": {
+            "$id": {
+              ".write": "!data.exists() || !newData.exists()",
+              ".validate": "$id.matches(/^[a-z0-9]{8,24}$/) && newData.hasChildren(['t', 'by', 'at'])",
+              "t": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 500" },
+              "by": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30" },
+              "at": { ".validate": "newData.val() === now" },
+              "$otro": { ".validate": false }
+            }
+          },
+          "fotos": {
+            "$i": {
+              ".write": "!data.exists() || !newData.exists()",
+              ".validate": "$i.matches(/^[1-6]$/) && newData.hasChildren(['mini', 'at'])",
+              "mini": { ".validate": "newData.isString() && newData.val().length <= 24000 && newData.val().beginsWith('data:image/jpeg;base64,')" },
+              "by": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30" },
+              "at": { ".validate": "newData.val() === now" },
+              "$otro": { ".validate": false }
+            }
+          },
+          "$otro": { ".validate": false }
+        }
+      },
+      "inter_fotos": {
+        "$k": {
+          ".validate": "$k.matches(/^20[0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/)",
+          "$i": {
+            ".read": true,
+            ".write": "!data.exists() || !newData.exists()",
+            ".validate": "$i.matches(/^[1-6]$/) && newData.isString() && newData.val().length <= 300000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+          }
+        }
       }
     }
   }

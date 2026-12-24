@@ -490,6 +490,20 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 .plist .rt{font-size:15.5px;line-height:1.35}
 #freto label{display:block;font-size:13px;font-weight:600;color:var(--mute)}#freto textarea{display:block;width:100%;height:84px;margin-top:6px;padding:11px 12px;resize:none;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);background:var(--bg);color:var(--ink);font:600 17px/1.4 Inter,sans-serif}
 :is(.brul,.rueda,.rpie button,#freto textarea):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* crónica, fotos y comentarios de un partido */
+#cro{margin-top:18px}#cro .jh{margin:20px 0 8px}
+.crt{margin:0;font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.crq{display:block;margin-top:4px;font-size:13px;color:var(--mute)}
+.crf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.crf button{padding:0;border:0;border-radius:8px;overflow:hidden;aspect-ratio:1;background:var(--hi);cursor:pointer}.crf img{display:block;width:100%;height:100%;object-fit:cover}
+.crc{padding:10px 0;border-bottom:1px solid var(--line)}.crc:last-of-type{border-bottom:0}.crc>div{display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--mute)}.crc>div b{color:var(--ink);font-size:14px;overflow-wrap:anywhere}.crc>div span{flex:1;white-space:nowrap}
+.crb{flex:none;min-height:44px;margin:-12px 0;padding:0 0 0 12px;border:0;background:none;color:var(--mute);font:500 13px Inter,sans-serif;cursor:pointer}
+.crform{display:grid;gap:10px;margin-top:8px}.crform label{display:block;font-size:13px;font-weight:600;color:var(--mute)}.crform :is(textarea,input){display:block;width:100%;margin-top:6px;padding:11px 12px;resize:none;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);background:var(--bg);color:var(--ink);font:400 16px/1.45 Inter,sans-serif}
+.crform textarea{height:84px}.crform textarea.largo{height:200px}
+.crx{margin:8px 0 0;font-size:14px;line-height:1.4;font-weight:600}.crx:empty{display:none}.crot{margin:0 0 10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+#cro .ghost{display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);color:var(--ink);font-weight:600}#cro button:disabled{opacity:.5;cursor:default}
+#cro :is(button,textarea,input):focus-visible,#visor button:focus-visible{outline:2px solid var(--ye);outline-offset:2px}
+#visor{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;background:#000;color:#fff}#visor[hidden]{display:none}
+#visor .vi{flex:1;min-height:0;display:grid;place-items:center}#visor img{display:block;max-width:100%;max-height:100%;object-fit:contain}
+#visor .vp{display:flex;align-items:center;gap:8px;padding:8px 16px;font-size:14px}#visor .vp span{flex:1}#visor button{min-height:44px;padding:0 12px;border:1px solid #ffffff59;border-radius:8px;background:none;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* entrada: un color liso por tema hasta los bordes (el vídeo tiene el mismo color de fondo) */
 #intro{background:#4c0a17!important}:root[data-tema=cielo] #intro{background:#19487f!important}:root[data-tema=amarillo] #intro{background:#fcce00!important}:root[data-tema=verde] #intro{background:#175b32!important}:root[data-tema=blanco] #intro{background:#fff!important}
@@ -526,6 +540,7 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
     <button class="bell" id="avisos" aria-label="Avisos" style="margin-left:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i id="bdot" hidden></i></button>
   </header>
   <div id="panel" class="panel" hidden><div class="pbox" role="dialog" aria-modal="true" aria-labelledby="ptitle"><div class="shh"><b id="ptitle"></b><button class="lnk" id="pclose">Cerrar</button></div><div id="pbody"></div></div></div>
+  <div id="visor" role="dialog" aria-modal="true" aria-label="Foto del partido" hidden><div class="vi"></div><div class="vp"><span></span><button data-vborra>Borrar</button><button data-vcierra>Cerrar</button></div></div>
   <div id="pager">
     <section class="pane" aria-label="Equipo"></section>
     <section class="pane" aria-label="Convocatoria"></section>
@@ -657,7 +672,7 @@ const JORS=()=>[...new Set(LGM.map(m=>m[0]))].sort((a,b)=>a-b);
 const delInter=m=>m[4]===ME||m[5]===ME;
 /* el resultado oficial o, mientras no está, el que se apuntó en la app */
 const marcador=m=>{if(m[6]!=null||!delInter(m))return m;const a=APUN[m[1]];if(!a||!a.fin)return m;const x=[...m];[x[6],x[7]]=m[4]===ME?[a.gf,a.gc]:[a.gc,a.gf];return x};
-function filaRes(m){m=marcador(m);const pl=m[6]!=null,d=D(m[1],m[2]),t=RE!=='all'?RE:null,toca=delInter(m)&&(pl||APUN[m[1]]);
+function filaRes(m){m=marcador(m);const pl=m[6]!=null,d=D(m[1],m[2]),t=RE!=='all'?RE:null,toca=delInter(m)&&(pl||APUN[m[1]]||Date.now()>=saleA(m[1]));
   let cls='';if(pl&&t){const h=m[4]===t,a=h?m[6]:m[7],b=h?m[7]:m[6];cls=a>b?'W':a<b?'L':'D'}
   const lado=(n,w)=>`<span class="${w?'wn':''}${n===t?' sel':''}">${escu(n)}${esc(n)}</span>`;
   return `<div class="row jm${delInter(m)?' mine':''}"${toca?` data-gp="${m[1]}" role="button" tabindex="0" aria-haspopup="dialog"`:''}><div class="jj">J${m[0]}<small>${esc(d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.',''))}</small></div><div class="jt">${lado(m[4],pl&&m[6]>m[7])}${lado(m[5],pl&&m[7]>m[6])}</div>
@@ -687,7 +702,7 @@ function verGoles(k){let m=LGM.find(m=>m[1]===k&&delInter(m));if(!m)return;m=mar
   const lado=(n,g)=>`<div>${escu(n)}<span>${esc(n)}</span><b>${pl?g:''}</b></div>`;
   abrir(`Jornada ${m[0]} · ${D(m[1],m[2]).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','')}`,`<div class="gpm">${lado(m[4],m[6])}${lado(m[5],m[7])}</div>
    ${d?l('Goles',d.g,Math.max(0,d.gf-d.g.reduce((a,x)=>a+x[1],0)),'El Inter no marcó.')+l('Asistencias',d.a,0,'Ninguna apuntada.'):'<p class="sample">Nadie ha apuntado los goles de este partido.</p>'}
-   ${!d||d.app?`<button class="ghost" data-gcor="${k}">${d?'Corregir goles':'Apuntar goles'}</button>`:''}`)}
+   ${!d||d.app?`<button class="ghost" data-gcor="${k}">${d?'Corregir goles':'Apuntar goles'}</button>`:''}<section id="cro"></section>`);abreCro(k)}
 function listaRes(){
   if(RE===ME&&VR==='gol')return golesHTML();
   let L=LGM.filter(m=>(RJ==='all'?(RE===ME?marcador(m):m)[6]!=null:m[0]===RJ)&&(RE==='all'||m[4]===RE||m[5]===RE));
@@ -876,7 +891,7 @@ function paintLive(){
   else if(STEP&&STEP.k==='tarjeta')c.innerHTML=pick('¿A quién le han sacado tarjeta?','data-tj','');
   else if(STEP&&STEP.k==='tarjeta2')c.innerHTML=`<div class="sheet"><div class="shh"><b>${esc(pname(STEP.n))}</b><button class="lnk" data-x="cancel">Cancelar</button></div><div class="gbtn"><button class="cta yel" data-tc="ama">Amarilla</button><button class="cta red" data-tc="roja">Roja</button></div></div>`;
   else c.innerHTML=PV?''
-   :E==='fin'?`<button class="ghost" data-x="undo">Deshacer el final</button>`
+   :E==='fin'?`<button class="cta" data-cron="${L.k}">Crónica, fotos y comentarios</button><button class="ghost" data-x="undo">Deshacer el final</button>`
    :`<div class="acts"><button data-x="gol"><i class="ball"></i>Gol Inter</button><button data-x="golr"><i class="ball r"></i>Gol rival</button><button data-x="tarjeta"><span class="cy big"></span>Tarjeta</button></div>
      <div class="gbtn sm">${E==='1T'?'<button data-x="des">Descanso</button>':E==='des'?'<button data-x="seg">Empezar 2ª parte</button>':'<button data-x="fin">Final del partido</button>'}<button data-x="undo"${L.ev.length>1?'':' disabled'}>Deshacer</button></div>${ALL.length?`<button class="brul ancho" data-ruleta>${RICO}Ruleta</button>`:''}${E==='1T'&&L.ev.length<2&&!manual(L.k)?'<button class="ghost" data-hora>¿No ha empezado a su hora?</button>':''}`;
   if(!PV&&!STEP&&manual(L.k))c.innerHTML+=`<button class="ghost" data-cancela="${L.k}">Cancelar el partido</button>`;
@@ -1446,6 +1461,7 @@ pager.addEventListener('click',e=>{let b;
   if(b=e.target.closest('[data-a]')){const n=b.dataset.n,k=b.dataset.k,a=b.dataset.a;setAsis(k,+(n||ME_N),a);const f=pager.querySelector(n?`.jgc[data-n="${n}"]`:`:not([data-n])[data-k="${k}"][data-a="${a}"]`);if(f)f.focus({preventScroll:true})}});
 P[2].addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-part]'))return abreEd(b.dataset.part);
+  if(b=T.closest('[data-cron]'))return verGoles(b.dataset.cron);
   if(T.closest('[data-empezar]'))return abrir('¿Empezar el partido?',empezarHTML(partido()));
   if(T.closest('[data-ruleta]'))return abreRuleta();
   if(T.closest('[data-hora]'))return abrir('¿Cambia la hora?',horaHTML());
@@ -1487,6 +1503,7 @@ const cierraFicha=()=>{if(SS.sel==null&&SS.riv==null&&SS.vu){Object.assign(SS,SS
 /* botón de atrás de Android: deshace un paso y devuelve true; si no queda ninguno devuelve false y la app se cierra */
 window.atras=()=>{
   const i=$('#intro');if(i&&!i.classList.contains('gone'))return false;   /* bloqueada */
+  if(cierraVisor())return true;
   if(!panel.hidden){if(!atrasRul())cerrar();return true}
   if(cur===1&&MSEL){MSEL='';paintAsis();return true}
   if(cur===3&&RE===ME&&VR==='gol'){VR='part';pintaRes();return true}
@@ -1517,17 +1534,18 @@ function cerrar(desdeAtras){if(panel.hidden)return;FICHA=null;RV=null;RG++;
   pbox.style.transition='transform .22s ease-in';pbox.style.transform='translateY(100%)';setTimeout(fin,220);
   if(!desdeAtras&&history.state&&history.state.panel)try{history.back()}catch(e){}}
 addEventListener('popstate',()=>{if(panel.hidden)return;
+  if(cierraVisor()){try{history.pushState({panel:1},'')}catch(e){}return}
   if(FICHA!=null){try{history.pushState({panel:1},'')}catch(e){}verPlantilla(FICHA);return} /* de la ficha se vuelve a la lista */
   if(atrasRul()){try{history.pushState({panel:1},'')}catch(e){}return}
   cerrar(true)});
 {let y0=null,dy=0,t0=0;
-  pbox.addEventListener('touchstart',e=>{if(pbox.scrollTop>0){y0=null;return}y0=e.touches[0].clientY;dy=0;t0=Date.now();pbox.style.transition='none'},{passive:true});
+  pbox.addEventListener('touchstart',e=>{if(pbox.scrollTop>0||e.target.closest('textarea')){y0=null;return}y0=e.touches[0].clientY;dy=0;t0=Date.now();pbox.style.transition='none'},{passive:true});
   pbox.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=0){pbox.style.transform='';return}
     if(e.cancelable)e.preventDefault();pbox.style.transform=`translateY(${dy}px)`},{passive:false});
   pbox.addEventListener('touchend',()=>{if(y0===null)return;const v=dy/Math.max(1,Date.now()-t0);y0=null;
     if(dy>90||v>.6)cerrar();else{pbox.style.transition='transform .2s ease-out';pbox.style.transform=''}});}
 $('#pclose').addEventListener('click',()=>cerrar());panel.addEventListener('click',e=>{if(e.target===panel)cerrar()});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)cerrar()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!cierraVisor()&&!panel.hidden)cerrar()});
 function temaHTML(){return `<div class="temas">${TEMAS.map(([k,n,c])=>`<button data-tema="${k}" aria-pressed="${k===TEMA}"><i style="background:${c}"></i>${n}</button>`).join('')}</div>`}
 /* pedir la huella al entrar: se guarda en cada móvil y, si no se ha tocado, está encendida */
 let HUE=true;try{HUE=localStorage.getItem('huella')!=='no'}catch(e){}
@@ -1583,6 +1601,98 @@ let avT=0;
 const avisaNativo=()=>{clearTimeout(avT);avT=setTimeout(()=>{try{window.HuellaNativa.revisa()}catch(e){}},1500)};
 try{window.HuellaNativa.partidos(JSON.stringify(CAL.map(m=>({k:mkey(m),t:+m.d,r:m.r}))),DIS)}catch(e){}
 setInterval(pintaDot,5000);setTimeout(pintaDot,500);
+/* ---------- crónica, fotos y comentarios de cada partido ----------
+   Van aparte de equipos/inter, que se baja entero en todos los móviles (también Avisos.java): aquí solo se pide el partido que se abre.
+   inter_cronicas/fecha: {cronica, coment, fotos: miniaturas} · inter_fotos/fecha/hueco: la foto grande, que se baja al tocarla.
+   La clave es la fecha del partido, así que no dependen ni de lo apuntado, ni del Excel, ni de la versión de la app. */
+const RAIZ=NUBE.replace(/\/inter$/,''),HUECOS=[1,2,3,4,5,6],FOTO=/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+let CR=null,ELIGE=false; /* CR: {k, d: datos, est: ''|'ok'|'no'|'red', ed: editando la crónica, et, otra, oc: ocupado, msg: {cro, fot, com}} */
+const VISTAS=new Map();
+const leeL=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},ponL=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+const AHORA={'.sv':'timestamp'},cuandoCr=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','')+', '+hm(new Date(t));
+const errCr=e=>e&&e.status===401?'Firebase no lo ha dejado guardar.':'No hay conexión. Prueba otra vez cuando tengas cobertura.';
+const urlCr=p=>RAIZ+(p?'/'+p:'')+'.json';
+async function pideCr(p,o){const r=await fetch(urlCr(p),{signal:AbortSignal.timeout(o&&o.lento?60000:15000),...o});if(!r.ok)throw r;return r}
+/* varias rutas a la vez: o se guardan todas o ninguna (la foto y su miniatura) */
+const juntoCr=o=>pideCr('',{method:'PATCH',body:JSON.stringify(o),lento:1});
+function abreCro(k){if(!NB)return;CR={k,d:null,est:'',msg:{}};pintaCro();cargaCro(CR)}
+async function cargaCro(C){
+  try{C.d=await(await pideCr('inter_cronicas/'+C.k)).json()||{};C.est='ok'}
+  catch(e){if(C.est!=='ok')C.est=e&&e.status===401?'no':'red'}
+  if(C===CR)pintaCro()}
+const firmaCr=(x,pre='')=>`${x.by?pre+esc(x.by)+' · ':''}${esc(cuandoCr(x.at))}`;
+const nomCr=()=>`<label>Tu nombre<input name="by" maxlength="30" autocomplete="off" autocapitalize="words" value="${esc(leeL('firma_nombre'))}"></label>`;
+const msgCr=c=>`<p class="crx" role="status">${esc(CR.msg[c]||'')}</p>`;
+function pintaCro(){
+  const s=$('#cro');if(!s||!CR)return;const {k,d,est,ed,oc}=CR,D=oc?' disabled':'';
+  if(est!=='ok'){s.innerHTML=`<h3 class="jh">Crónica, fotos y comentarios</h3><p class="sample">${est==='no'?'Todavía no están activados. Falta un paso en Firebase.':est==='red'?'No se han podido cargar. Mira si tienes conexión.':'Cargando…'}</p>${est==='red'?'<button class="ghost" data-cr="otra">Volver a intentarlo</button>':''}`;return}
+  const c=d.cronica,F=HUECOS.filter(i=>(d.fotos||{})[i]),M=Object.entries(d.coment||{}).sort((a,b)=>a[1].at-b[1].at),bor=leeL('borrador_cro_'+k);
+  s.innerHTML=`<h3 class="jh">Crónica</h3>${ed?`${CR.otra?`<div class="crot"><p class="crt">${esc(CR.otra.t)}</p><small class="crq">${firmaCr(CR.otra,'Por ')}</small></div>`:''}
+    <form class="crform" data-crf="cro" novalidate><label>Cómo fue el partido<textarea class="largo" name="t" maxlength="4000" autocapitalize="sentences">${esc(bor||(c?c.t:''))}</textarea></label>${nomCr()}<button class="cta"${D}>${oc==='cro'?'Guardando…':'Guardar la crónica'}</button></form>${msgCr('cro')}
+    <div class="gbtn sm"><button data-cr="noed"${D}>Cancelar</button><button data-cr="borracro"${c?D:' disabled'}>Borrar la crónica</button></div>`
+   :`${c?`<p class="crt">${esc(c.t)}</p><small class="crq">${firmaCr(c,'Por ')}</small>`:'<p class="sample">Nadie la ha escrito todavía.</p>'}${msgCr('cro')}<button class="ghost" data-cr="ed"${D}>${bor?'Seguir con lo que estabas escribiendo':c?'Cambiar la crónica':'Escribir la crónica'}</button>`}
+  <h3 class="jh">Fotos</h3>${F.length?`<div class="crf">${F.map(i=>`<button data-foto="${i}" aria-label="Ver la foto ${i}">${FOTO.test(d.fotos[i].mini)?`<img src="${d.fotos[i].mini}" alt="">`:''}</button>`).join('')}</div>`:'<p class="sample">No hay fotos de este partido.</p>'}${msgCr('fot')}
+  ${F.length<HUECOS.length?`<button class="ghost" data-cr="foto"${D}>${oc==='fot'?'Subiendo la foto…':'Añadir una foto'}</button><input type="file" id="crfile" accept="image/*" hidden>`:'<p class="sample" style="margin-top:8px">Caben 6 fotos por partido. Para poner otra, borra una.</p>'}
+  <h3 class="jh">Comentarios</h3>${M.length?M.map(([id,x])=>`<div class="crc"><div><b>${esc(x.by)}</b><span>${esc(cuandoCr(x.at))}</span><button class="crb" data-cr="borracom" data-id="${esc(id)}"${D}>Borrar</button></div><p class="crt">${esc(x.t)}</p></div>`).join(''):'<p class="sample">Todavía no hay comentarios.</p>'}
+  <form class="crform" data-crf="com" novalidate><label>Tu comentario<textarea name="t" maxlength="500" autocapitalize="sentences">${esc(leeL('borrador_com_'+k))}</textarea></label>${nomCr()}<button class="cta"${D}>${oc==='com'?'Enviando…':'Enviar el comentario'}</button></form>${msgCr('com')}`}
+/* hace algo en Firebase con los botones apagados; al acabar vuelve a pedir el partido, por si otro también ha escrito */
+async function haceCr(c,f){const C=CR;if(C.oc)return;C.oc=c;C.msg={};pintaCro();
+  try{await f(C);C.oc='';await cargaCro(C)}
+  catch(e){C.oc='';C.msg[c]=typeof e==='string'?e:errCr(e);if(C===CR)pintaCro()}}
+/* reduce la foto. Al volver a dibujarla se pierden también los datos que lleva dentro, como el sitio donde se hizo */
+function reduce(im,lado,tope,corta){
+  const w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h),W=corta?m:w,H=corta?m:h,e=Math.min(1,lado/Math.max(W,H)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(W*e));c.height=Math.max(1,Math.round(H*e));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';
+  x.drawImage(im,(w-W)/2,(h-H)/2,W,H,0,0,c.width,c.height);
+  let u='';for(const q of [.78,.68,.58,.48,.38,.28]){u=c.toDataURL('image/jpeg',q);if(u.length<=tope)return u}
+  return lado>200?reduce(im,lado*.75,tope,corta):u}
+async function subeFoto(C,f){
+  const u=URL.createObjectURL(f),im=new Image();let g,mini;
+  try{im.src=u;await im.decode();g=reduce(im,1280,300000);mini=reduce(im,240,20000,true)}
+  catch(e){throw 'No se puede abrir esa foto. Prueba con otra.'}finally{URL.revokeObjectURL(u)}
+  C.d=await(await pideCr('inter_cronicas/'+C.k)).json()||{};
+  const i=HUECOS.find(i=>!(C.d.fotos||{})[i]);if(!i)throw 'Ya hay 6 fotos en este partido.';
+  const by=leeL('firma_nombre');
+  await juntoCr({[`inter_cronicas/${C.k}/fotos/${i}`]:{mini,at:AHORA,...(by?{by}:{})},[`inter_fotos/${C.k}/${i}`]:g})}
+$('#pbody').addEventListener('input',e=>{const f=e.target.closest('[data-crf]');if(!f||!CR)return;
+  if(e.target.name==='by')ponL('firma_nombre',e.target.value.trim());else ponL(`borrador_${f.dataset.crf}_${CR.k}`,e.target.value)});
+$('#pbody').addEventListener('submit',e=>{const f=e.target.closest('[data-crf]');if(!f||!CR)return;e.preventDefault();
+  const c=f.dataset.crf,t=f.elements.t.value.trim(),by=f.elements.by.value.trim(),k=CR.k,mal=(m,x)=>{f.nextElementSibling.textContent=m;x.focus()};
+  if(!t)return mal(c==='cro'?'Escribe algo antes de guardar.':'Escribe algo antes de enviarlo.',f.elements.t);
+  if(!by)return mal('Pon tu nombre para que se sepa quién lo escribe.',f.elements.by);
+  haceCr(c,async C=>{
+    if(c==='com')await pideCr(`inter_cronicas/${k}/coment/${Date.now().toString(36)+Math.random().toString(36).slice(2,8)}`,{method:'PUT',body:JSON.stringify({t,by,at:AHORA})});
+    else{const r=await fetch(urlCr(`inter_cronicas/${k}/cronica`),{method:'PUT',headers:{'If-Match':C.et},body:JSON.stringify({t,by,at:AHORA}),signal:AbortSignal.timeout(15000)});
+      if(r.status===412){C.otra=await r.json();C.et=r.headers.get('ETag');throw C.otra?'Otro ha cambiado la crónica mientras escribías: es la que sale arriba. Si guardas, se queda la tuya.':'Otro ha borrado la crónica mientras escribías. Si guardas, vuelve a salir con tu texto.'}
+      if(!r.ok)throw r;C.ed=false;C.otra=null}
+    ponL(`borrador_${c}_${k}`,'')})});
+$('#pbody').addEventListener('change',e=>{if(e.target.id!=='crfile'||!CR)return;ELIGE=false;const f=e.target.files[0];if(f)haceCr('fot',C=>subeFoto(C,f))});
+$('#pbody').addEventListener('click',e=>{let b;if(!CR)return;
+  if(b=e.target.closest('[data-foto]'))return verFoto(+b.dataset.foto);
+  if(!(b=e.target.closest('[data-cr]')))return;const x=b.dataset.cr,k=CR.k;
+  const seguro=t=>{if(b.dataset.seguro)return true;b.dataset.seguro=1;b.textContent=t;return false};
+  if(x==='otra'){CR.est='';pintaCro();cargaCro(CR)}
+  else if(x==='foto'){ELIGE=!!window.HuellaNativa;$('#crfile').click()}
+  else if(x==='noed'){CR.ed=false;CR.otra=null;CR.msg={};ponL('borrador_cro_'+k,'');pintaCro()}
+  else if(x==='ed')haceCr('cro',async C=>{const r=await pideCr(`inter_cronicas/${k}/cronica`,{headers:{'X-Firebase-ETag':'true'}});C.et=r.headers.get('ETag');C.ed=true}).then(()=>{const t=$('#cro .largo');if(t)t.focus()});
+  else if(x==='borracro'){if(seguro('Toca otra vez'))haceCr('cro',async C=>{await pideCr(`inter_cronicas/${k}/cronica`,{method:'PUT',body:'null'});C.ed=false;C.otra=null;ponL('borrador_cro_'+k,'')})}
+  else if(x==='borracom'){if(seguro('Toca otra vez'))haceCr('com',()=>pideCr(`inter_cronicas/${k}/coment/${b.dataset.id}`,{method:'PUT',body:'null'}))}});
+/* foto a pantalla completa: primero la miniatura y, cuando llega, la grande */
+let VF=null;
+const visor=$('#visor');
+async function verFoto(i){const f=CR.d.fotos[i],id=CR.k+'/'+i+'/'+f.at,v=VF={i,k:CR.k},caja=visor.querySelector('.vi'),pie=visor.querySelector('.vp span'),bo=visor.querySelector('[data-vborra]');
+  const pon=u=>{const im=new Image();im.alt='Foto del partido';im.src=u;caja.replaceChildren(im)};
+  delete bo.dataset.seguro;bo.textContent='Borrar';pie.innerHTML=firmaCr(f);caja.replaceChildren();if(FOTO.test(f.mini))pon(f.mini);visor.hidden=false;visor.querySelector('[data-vcierra]').focus();
+  try{let u=VISTAS.get(id);if(!u){u=await(await pideCr('inter_fotos/'+v.k+'/'+i,{lento:1})).json();if(!FOTO.test(u||''))throw 0;VISTAS.set(id,u)}if(VF===v)pon(u)}
+  catch(e){if(VF===v)pie.textContent='No se ha podido cargar la foto entera.'}}
+function cierraVisor(){if(visor.hidden)return false;visor.hidden=true;const b=VF&&$(`#cro [data-foto="${VF.i}"]`);VF=null;visor.querySelector('.vi').replaceChildren();if(b)b.focus({preventScroll:true});return true}
+visor.addEventListener('click',e=>{if(e.target.closest('[data-vcierra]'))return cierraVisor();
+  const b=e.target.closest('[data-vborra]');if(!b||!VF)return;
+  if(!b.dataset.seguro){b.dataset.seguro=1;b.textContent='Toca otra vez';return}
+  const {i,k}=VF;cierraVisor();haceCr('fot',()=>juntoCr({[`inter_cronicas/${k}/fotos/${i}`]:null,[`inter_fotos/${k}/${i}`]:null}))});
+/* el teclado encoge la página solo mientras se escribe en un panel (ver MainActivity) */
+document.addEventListener('focusin',e=>{try{window.HuellaNativa.teclado(!!e.target.closest('#pbody')&&e.target.matches('textarea,input:not([type=file])'))}catch(x){}});
+addEventListener('resize',()=>{const a=document.activeElement;if(a&&a.matches('textarea,input')&&a.closest('#pbody'))a.scrollIntoView({block:'center'})});
 /* ---------- aviso de gol ---------- */
 function avisaGol(prev,nu){
   if(!prev||!nu||prev.estado==='previa'&&nu.estado!=='previa'&&!nu.ev.length)return;
@@ -1740,7 +1850,7 @@ function waitNow(){
     if(d){pedirHuella();return}
     goEnter();return}
   state='wait';fp.classList.add('on');hint.classList.add('on')}
-if(NAT){let fuera=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')fuera=Date.now();else if(fuera&&Date.now()-fuera>120000)location.reload()})}
+if(NAT){let fuera=0;document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')fuera=Date.now();else if(ELIGE)ELIGE=false;else if(fuera&&Date.now()-fuera>120000)location.reload()})}
 function watch(){
   /* reloj propio: t en segundos desde la huella. Golpe del escudo (crece y se coloca) entre 2,25 y 2,55 s */
   if(state==='enter'&&tAnim){const t=(performance.now()-tAnim)/1000;
