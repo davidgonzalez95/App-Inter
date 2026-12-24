@@ -203,10 +203,10 @@ td.pts{font-weight:700}
 .tg input{width:18px;height:18px;accent-color:var(--ye)}
 tr.pr{cursor:pointer}tr.pr:focus-visible{outline:2px solid var(--ye);outline-offset:-2px}
 button.row{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
-.hvt{display:flex;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hvt{display:flex;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line)}
 .gs .hvt h3{flex:1;min-width:0;padding:0;border:0}.hvt b{flex:none;margin-left:12px;font-size:15px;font-weight:600}
-.back{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-7px 0 -7px -14px;padding:0;background:none;border:0;color:var(--ink);cursor:pointer}
-.hvt:active .back{opacity:.5}.back:focus-visible{outline:2px solid var(--rad);outline-offset:-4px}.gs h3:focus{outline:none}
+header .bell.volver{flex:none;margin:0}.bell.volver[hidden]{display:none}header .bell.volver:active{background:rgba(0,0,0,.26)}
+.gs h3:focus{outline:none}
 .ph{display:flex;align-items:center;gap:14px;margin:4px 0 12px}
 .pnum{font:800 52px/1 "Barlow Condensed",sans-serif;color:var(--ye);width:56px;text-align:center}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -454,7 +454,7 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 .rvb button{position:absolute;right:0;top:0;width:48px;height:48px;display:grid;place-items:center;border:0;background:none;color:var(--mute);cursor:pointer}.rvb button[hidden]{display:none}
 .rvb :is(input,button):focus-visible{outline:2px solid var(--rad);outline-offset:-2px}
 .gj.rvt th:not(:nth-child(2)),.gj.rvt td:not(:nth-child(2)){width:38px}.gj.rvt td:first-child,.gj.rvt th:first-child{width:0;padding-left:0;padding-right:0}.gj.rvt td:nth-child(2){overflow-wrap:anywhere}
-.gj tr[data-rv]{cursor:pointer}.pt.rvp td:first-child{width:88px}#rvl .gx,.gs:has(.hvt) .gx,.gs:has(.hvt)~.gs .gx{text-wrap:balance}
+.gj tr[data-rv]{cursor:pointer}.pt.rvp td:first-child{width:88px}.gs .gx{text-wrap:balance}
 .gn:has(:nth-child(4)) button{flex:1 1 auto;padding:0 2px}
 .rvh{display:flex;align-items:center;gap:10px}.rvh>span:last-child{min-width:0;overflow-wrap:anywhere}.rvh .eq-esc{width:34px;height:34px;margin:0}
 /* ---- Ruleta de retos ---- */
@@ -520,6 +520,7 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 
 <div id="app">
   <header>
+    <button class="bell volver" id="volver" hidden><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg></button>
     <button class="replay" id="replay" aria-label="Ver otra vez la entrada"><img id="hlogo" src="flat.png" alt="Escudo del Inter 2011"></button>
     <div><h1>Inter</h1></div>
     <button class="bell" id="ajustes" aria-label="Ajustes"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -1042,15 +1043,17 @@ const leyenda=(n,c,v,p)=>`<table class="gy">${n.map((x,i)=>`<tr><td>${c[i]?`<i s
 const leyCorta=(n,c)=>`<div class="gq">${n.map((x,i)=>`<span><i style="background:${c[i]}"></i>${x}</span>`).join('')}</div>`;
 
 /* ---- pantalla ---- */
-/* la vuelta va en el título de la primera tarjeta: la flecha y el nombre vuelven a donde se estaba. SS.vu es la temporada abierta desde un récord */
+/* volver es un botón de la cabecera, redondo como Ajustes y la campana: sale al abrir una ficha, un rival o la temporada de un récord (SS.vu) */
 const NSUB={jug:'Jugadores',eq:'Equipo',riv:'Rivales',rec:'Récords'};
-const conVolver=(a,h,t)=>h.replace(/<h3>.*?<\/h3>/s,x=>`<div class="hvt" data-back><button class="back" aria-label="Volver a ${a}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>${x}${t?`<b>${t}</b>`:''}</div>`);
+const enFicha=()=>SS.sel!=null||SS.riv!=null||!!SS.vu;
+function pintaVolver(){const b=$('#volver');b.hidden=cur!==4||!enFicha();
+  b.setAttribute('aria-label','Volver a '+(SS.sel!=null?deDonde():SS.riv!=null?NSUB.riv:NSUB.rec))}
 const deDonde=()=>SS.vu?temp(+SS.scope):NSUB[SS.sub];
 function stats(){
   if(!J.length)return '<p class="sample">No se han podido cargar las estadísticas.</p>';
   if(SS.sel!=null)return ficha(J[SS.sel]);
-  if(SS.riv!=null){const x=rivales().find(x=>x.k===SS.riv);if(x)return conVolver(NSUB.riv,fichaRival(x));SS.riv=null}
-  if(SS.vu)return conVolver(NSUB.rec,SS.sub==='jug'?jugadores():equipoTemp(+SS.scope),esc(temp(+SS.scope)));
+  if(SS.riv!=null){const x=rivales().find(x=>x.k===SS.riv);if(x)return fichaRival(x);SS.riv=null}
+  if(SS.vu)return (SS.sub==='jug'?jugadores():equipoTemp(+SS.scope)).replace(/<h3>.*?<\/h3>/s,x=>`<div class="hvt">${x}<b>${esc(temp(+SS.scope))}</b></div>`);
   const tabs=`<div class="gn" role="tablist" aria-label="Estadísticas">${Object.entries(NSUB).map(([k,n])=>`<button role="tab" data-sub="${k}" aria-selected="${SS.sub===k}">${n}</button>`).join('')}</div>`;
   if(SS.sub==='riv')return tabs+buscador();
   const sel=SS.sub==='rec'?'':`<div class="scope"><span>Temporada</span><button class="selb" id="scope" aria-haspopup="dialog">${esc(scopeName(SS.scope))}${flecha}</button></div>`;
@@ -1103,9 +1106,9 @@ function ficha(p){
   const pr=Object.entries(PREM).map(([k,n])=>[n,Object.entries(E.prem[k]||{}).filter(([,v])=>ganador(v,p)).map(([y])=>y)]).filter(x=>x[1].length);
   const lg=LOGROS.map(([n,fn,t])=>{const v=fn(p),i=t.filter(x=>v>=x).length;return i?dato(n,`${NIVEL[i-1]} (${cifra(v)})`):''}).join('');
   const hi=E.hit.filter(x=>ganador(x[1],p)).map(x=>dato(`Gol ${x[0].toLocaleString('es-ES')} del club`,'20'+x[2])).join('');
-  return conVolver(deDonde(),`
+  return `
   ${seccion(esc(p.n),null,dato('En el club',esc(yrs(p))+(activo(p)?'':' (no sigue)'))+dato('Temporadas',p.t.length)+dato('Partidos',`${T.pj} (${puesto('pj')}º)`)+dato('Goles',p.tg?`${T.g} (${puesto('g')}º)`:0)+(T.a==null?'':dato('Asistencias',T.a?`${T.a} (${puesto('a')}º)`:0))+(T.po?dato('De portero',`${cifra(T.po)} (${puesto('po')}º)`):''))}
-  ${g}${tb}${pr.length?seccion('Premios',null,pr.map(([n,y])=>`<div class="gd lg"><span>${n}:</span><b>${y.join(', ')}</b></div>`).join('')):''}${lg||hi?seccion('Logros',null,lg+hi):''}`)}
+  ${g}${tb}${pr.length?seccion('Premios',null,pr.map(([n,y])=>`<div class="gd lg"><span>${n}:</span><b>${y.join(', ')}</b></div>`).join('')):''}${lg||hi?seccion('Logros',null,lg+hi):''}`}
 const barraRes=(d,et,det,nom)=>barras({d,col:[VERDE_M,AZUL_N,ROJO_M],et,det,liso:true,nom})+leyCorta(['Ganados','Empatados','Perdidos'],[VERDE_M,AZUL_N,ROJO_M]);
 function equipoTodo(){
   const z=k=>EQ.reduce((a,t)=>a+t[k],0),pj=z('pj'),gf=z('gf'),gc=z('gc'),et=EQ.map(t=>t.k%2?null:corta(t.k)),con=SS.eqg===1,V=EQ.map(t=>con?t.gc:t.gf);
@@ -1400,7 +1403,7 @@ P[0].innerHTML=equipo();ajustaClasif();P[1].innerHTML=convocatoria();P[2].innerH
 try{ASIS=JSON.parse(localStorage.getItem('asis2')||'{}');LIVE=normPart(JSON.parse(localStorage.getItem('live')||'null'))}catch(e){}
 refresca();paintAsis();paintLive();FIRMA=firma();setInterval(pulso,1000);document.addEventListener('visibilitychange',()=>document.hidden||pulso());
 let cur=0;
-function setTab(i){cur=i;tabs.forEach((b,j)=>b.setAttribute('aria-selected',String(j===i)));rayaTab()}
+function setTab(i){cur=i;tabs.forEach((b,j)=>b.setAttribute('aria-selected',String(j===i)));rayaTab();pintaVolver()}
 /* cada pestaña ocupa lo que pide su texto, con el mismo hueco entre todas; la raya sigue a la elegida */
 function rayaTab(){const b=tabs[cur],s=$('#tabs').style;if(!b.offsetWidth)return;s.setProperty('--x',b.offsetLeft+'px');s.setProperty('--w',b.offsetWidth+'px')}
 new ResizeObserver(rayaTab).observe($('#tabs'));document.fonts&&document.fonts.ready.then(rayaTab);
@@ -1455,7 +1458,7 @@ P[2].addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-tc]'))return act('tc',b.dataset.tc);
   if(b=T.closest('[data-x]')){if(b.dataset.x==='undo'&&pideDeshacer())return;act(b.dataset.x)}});
 /* el foco va al título de lo que se abre: en el botón de volver dejaba un recuadro pintado */
-const abreSub=f=>{SS.y=PST.scrollTop;f();PST.innerHTML=stats();PST.scrollTop=0;const t=PST.querySelector('.hvt h3');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}};
+const abreSub=f=>{SS.y=PST.scrollTop;f();PST.innerHTML=stats();PST.scrollTop=0;pintaVolver();const t=enFicha()&&PST.querySelector('.gs h3');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}};
 /* abre la temporada de un récord y guarda cómo estaba todo para dejarlo igual al volver */
 const abreTemp=(k,cat)=>abreSub(()=>{const {scope,cat:c,inv,only,full,y}=SS;SS.vu={scope,cat:c,inv,only,full,y};Object.assign(SS,{scope:String(k),sub:cat?'jug':'eq',inv:false,full:false});if(cat)Object.assign(SS,{cat,only:0})});
 PST.addEventListener('input',e=>{if(e.target.id!=='rvq')return;SS.rq=e.target.value;PST.scrollTop=0;pintaR()});
@@ -1476,13 +1479,13 @@ PST.addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-eqg]')){SS.eqg=+b.dataset.eqg;return rerenderStats(`[data-eqg="${SS.eqg}"]`)}
   if(b=T.closest('[data-prem]')){SS.prem=b.dataset.prem;return rerenderStats(`[data-prem="${SS.prem}"]`)}
   if(T.closest('[data-full]')){SS.full=!SS.full;return rerenderStats('[data-full]')}
-  if(T.closest('[data-back]'))return cierraFicha();
   if(b=T.closest('[data-t]'))return abreTemp(b.dataset.t,b.dataset.tcat);
   if(b=T.closest('[data-k]')){abreSub(()=>SS.scope=b.dataset.k);return}
   if(b=T.closest('[data-part]'))return abreEd(b.dataset.part);
   if(b=T.closest('[data-p]')){abreSub(()=>SS.sel=+b.dataset.p);return}
   if(T.closest('#scope'))abrir('Temporada',`<div class="temps">${['all',...E.se.map((x,k)=>String(k)).reverse()].map(k=>`<button data-scope="${k}" aria-pressed="${SS.scope===k}"><span>${esc(scopeName(k))}</span>${SS.scope===k?'✓':''}</button>`).join('')}</div>`)});
-const cierraFicha=()=>{if(SS.sel==null&&SS.riv==null&&SS.vu){Object.assign(SS,SS.vu,{sub:'rec',vu:null})}else SS.sel=SS.riv=null;PST.innerHTML=stats();PST.scrollTop=SS.y||0};
+const cierraFicha=()=>{if(SS.sel==null&&SS.riv==null&&SS.vu){Object.assign(SS,SS.vu,{sub:'rec',vu:null})}else SS.sel=SS.riv=null;PST.innerHTML=stats();PST.scrollTop=SS.y||0;pintaVolver()};
+$('#volver').addEventListener('click',cierraFicha);
 /* botón de atrás de Android: deshace un paso y devuelve true; si no queda ninguno devuelve false y la app se cierra */
 window.atras=()=>{
   const i=$('#intro');if(i&&!i.classList.contains('gone'))return false;   /* bloqueada */
