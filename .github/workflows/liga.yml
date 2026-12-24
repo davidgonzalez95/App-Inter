@@ -1,0 +1,46 @@
+name: Actualizar la liga
+# Lee la web de los Juegos Municipales y deja los datos en la rama `datos`, de donde los cogen los móviles.
+# Horas en UTC (en España, una o dos más): dos veces al día y, los fines de semana, también durante la tarde de partidos.
+on:
+  schedule:
+    - cron: '17 7,21 * * *'
+    - cron: '47 15,17,19,22 * * 6,0'
+  workflow_dispatch:
+  push:
+    branches: [prueba-liga]
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: liga
+jobs:
+  liga:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: datos
+          path: datos
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet pillow
+      - name: Leer la web
+        run: python liga/actualiza.py datos
+      - name: Guardar si ha cambiado algo
+        working-directory: datos
+        run: |
+          git add liga.json estado.json
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -qm "Liga: $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push
+      # GitHub apaga las tareas programadas a los 60 días sin cambios en el repo (en verano, por ejemplo); esto lo evita.
+      - name: Seguir encendido
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/liga.yml/enable"
