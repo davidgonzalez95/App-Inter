@@ -484,7 +484,8 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 .rque{margin:0;height:20px;text-align:center;font-size:13.5px;line-height:20px;color:var(--mute)}
 .rcinta{height:50px;overflow:hidden;margin:2px 0 12px}.rcinta p{margin:0;height:50px;display:grid;place-content:center;text-align:center;font-size:17px;line-height:23px;font-weight:600;overflow-wrap:anywhere;text-wrap:balance}
 .rul .cta:disabled{opacity:.55;cursor:default}
-.rpie{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px}.rpie button{min-height:44px;border:0;background:none;color:var(--ink);font-size:14.5px;text-decoration:underline;text-decoration-color:var(--mute);text-underline-offset:3px;cursor:pointer}.rpie button:only-child{grid-column:1/-1}
+.rpie{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rpie button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 8px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:8px;background:none;color:var(--ink);font-size:14.5px;font-weight:600;white-space:nowrap;cursor:pointer}.rpie button:disabled{opacity:.4;cursor:default}
+.rpie svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rpie b{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--ink);color:var(--panel);font-size:13px;line-height:22px;text-align:center;font-variant-numeric:tabular-nums}
 .rlis{margin:0;padding:0;list-style:none}.rlis li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.rlis li:last-child{border-bottom:0}.rlis b,.rlis span{display:block;line-height:1.35}.rlis span{font-size:14px;color:var(--mute)}.rlis .cam{width:42px;height:40px}.rlis .cam b{font-size:18px}
 .plist .rt{font-size:15.5px;line-height:1.35}
 #freto label{display:block;font-size:13px;font-weight:600;color:var(--mute)}#freto textarea{display:block;width:100%;height:84px;margin-top:6px;padding:11px 12px;resize:none;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);background:var(--bg);color:var(--ink);font:600 17px/1.4 Inter,sans-serif}
@@ -776,7 +777,7 @@ function paintAsis(){
       ${UPCOMING.slice(0,5).map(m=>{const k=mkey(m),a=(ASIS[k]||{})[ME_N]||'';return `<div class="mrow"><div class="what"><b>${m.h?'Inter – '+esc(m.r):esc(m.r)+' – Inter'}</b><span>J${m.j} · ${esc(m.d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'}))} · ${esc(hm(m.d))}</span></div>
        <div class="yn" role="group" aria-label="¿Vas a la jornada ${m.j}?"><button data-a="si" data-k="${k}" aria-pressed="${a==='si'}">Voy</button><button data-a="no" data-k="${k}" aria-pressed="${a==='no'}">No</button></div></div>`}).join('')}
       <button class="cta alt" data-all="si" style="margin-top:10px">Voy a todos</button></div>`}
-  pintaConv();
+  pintaConv();refrescaRul();
   const s=$('#syncnote');if(s)s.textContent=online?'Lo que apuntes lo ve todo el equipo.':NB?'Sin conexión. Lo que apuntes se envía al equipo cuando vuelva.':'Lo que apuntes se guarda en este móvil.'}
 let TODOS=false;
 function convocatoria(){return `<div id="lconv"><div id="yo"></div><h2 style="margin-top:6px">Próximos partidos</h2><div class="list" id="conv"></div><button class="ghost" id="mas" data-mas hidden></button><p class="sample" id="syncnote" style="margin-top:10px"></p></div><div id="dconv" hidden></div>`}
@@ -1278,6 +1279,21 @@ const azar=l=>l[Math.floor(Math.random()*l.length)];
 /* los convocados (o toda la plantilla si no hay nadie) que aún no han salido */
 const rPool=()=>{const c=convocados(RUL.k);return c.length?c:ALL};
 const rFaltan=()=>rPool().filter(p=>!RUL[RM].some(x=>x[0]===p.n));
+/* quiénes entran ahora en la rueda y con qué datos: si cambia con la ruleta abierta, se vuelve a pintar */
+let RF='';
+const firmaRul=()=>JSON.stringify(rPool().map(p=>[p.n,p.name,p.d]));
+const sigueRul=n=>rPool().some(p=>p.n===n);
+/* cambia la convocatoria o la plantilla, aquí o en otro móvil. A medio giro se espera a que pare */
+function refrescaRul(){
+  if(RV!=='rueda'||panel.hidden||firmaRul()===RF)return;const go=$('#rgo');if(go&&go.disabled)return;
+  const f=document.activeElement;
+  verRuleta(f===go?'#rgo':f&&f.dataset.ru==='modo'?`[data-v=${f.dataset.v}]`:f&&f.dataset.ru?`[data-ru=${f.dataset.ru}]`:null)}
+/* el último resultado, con la rueda de ahora: quedan los que faltan y el que acaba de salir, bajo la lengüeta */
+function ajustaSal(){
+  if(!RRES)return;const id=RRES.p.n;if(!sigueRul(id)){RRES=null;return}
+  const L=rPool().filter(p=>p.n===id||!RUL[RM].some(x=>x[0]===p.n)),i=L.findIndex(p=>p.n===id);
+  if(JSON.stringify(L)===JSON.stringify(RRES.L))return;
+  Object.assign(RRES,{L,i,p:L[i],g:-i*360/doble(L).length})}
 function abreRuleta(){const m=partido(),k=m?mkey(m):'';if(RUL.k!==k){RUL={k,c:[],p:[]};guardaRul()}
   RM=vivo(m).estado==='previa'?'c':'p';RRES=null;verRuleta()}
 /* rueda dibujada con los que quedan; el primero queda centrado bajo la lengüeta */
@@ -1288,7 +1304,7 @@ function ruedaSVG(L0){const L=doble(L0),n=L.length,n0=L0.length,a=2*Math.PI/n,pt
   return `<svg id="rgira" class="${n<9?'pocos':''}" viewBox="0 0 300 300" aria-hidden="true">${L.map((p,i)=>{const c=col(i),d=n===1?'M150 5a145 145 0 1 1-.01 0z':`M150 150L${pt(145,(i-.5)*a)}A145 145 0 ${n<2?1:0} 1 ${pt(145,(i+.5)*a)}z`;
     return `<g class="sec" data-i="${i}" data-p="${i%n0}"><path d="${d}" fill="var(--g${c})"/><text x="270" y="150" fill="var(--t${c})" transform="rotate(${(i*360/n-90).toFixed(3)} 150 150)">${esc(corto(p.name))}</text></g>`}).join('')}
    <circle class="aro" cx="150" cy="150" r="145"/>${n>1?L.map((_,i)=>{const [x,y]=pt(145,(i+.5)*a).split(' ');return `<circle class="clavo" cx="${x}" cy="${y}" r="2.4"/>`}).join(''):''}</svg>`}
-function verRuleta(foco){RV='rueda';RG++;
+function verRuleta(foco){RV='rueda';RG++;ajustaSal();RF=firmaRul();
   const T=rPool(),L=rFaltan(),R=RRES,hay=RUL[RM].length,rueda=R?R.L:L.length?L:T;
   abrir('Ruleta',!T.length?'<p class="sample">Añade antes a los jugadores en Convocatoria.</p>':`<div class="gn" role="tablist">${['c','p'].map(k=>`<button role="tab" aria-selected="${RM===k}" data-ru="modo" data-v="${k}">${RTIT[k]}</button>`).join('')}</div>
    <div class="rueda" data-ru="gira">${ruedaSVG(rueda)}<svg class="lengua" id="rleng" viewBox="0 0 22 32" aria-hidden="true"><path d="M2 5a9 5 0 0 1 18 0L11 30z"/></svg><div class="reje">${camiseta(R?dor(R.p):'?')}</div></div>
@@ -1297,7 +1313,7 @@ function verRuleta(foco){RV='rueda';RG++;
    <div class="rcinta"><div id="rcin">${R?`<p>${esc(R.t)}</p>`:''}</div></div>
    <span id="rvoz" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
    <button class="cta" id="rgo" data-ru="${L.length?'gira':'cero'}">${L.length?(hay?'Girar otra vez':'Girar'):'Volver a empezar'}</button>
-   <div class="rpie">${hay?`<button data-ru="salidos">Han salido (${hay})</button>`:''}<button data-ru="retos">Cambiar los retos</button></div>`);
+   <div class="rpie"><button data-ru="salidos"${hay?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>Han salido${hay?`<b>${hay}</b>`:''}</button><button data-ru="retos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>Cambiar retos</button></div>`);
   pbox.classList.add('rul');
   if(R){$('#rgira').style.transform=`rotate(${R.g}deg)`;marcaSale(R.i)}
   const b=foco&&$('#pbody').querySelector(foco);if(b)b.focus({preventScroll:true})}
@@ -1328,18 +1344,22 @@ function gira(){
     if(x<1)return requestAnimationFrame(cuadro);
     le.style.transition='transform .2s';le.style.transform='';marcaSale(i);
     if(!quieto)$('.reje .cam').animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:380,easing:'ease-out'});
+    if(!sigueRul(p.n))return yaNo(p);
     $('#rque').textContent=RQUE[RM]+':';
     /* después corre la cinta de retos hasta el suyo */
     const cinta=$('#rcin'),N=quieto?0:16;
     cinta.innerHTML=Array.from({length:N},()=>`<p>${esc(azar(retos()))}</p>`).join('')+`<p>${esc(t)}</p>`;
     const an=cinta.animate([{transform:'translateY(0)'},{transform:`translateY(${-50*N}px)`}],{duration:quieto?1:1900,easing:'cubic-bezier(.12,.7,.2,1)',fill:'forwards'});
     an.finished.then(()=>{if(yo!==RG||panel.hidden)return;
+      if(!sigueRul(p.n))return yaNo(p);
       cinta.innerHTML=`<p>${esc(t)}</p>`;an.cancel();
       RUL[RM].push([p.n,t,p.name]);guardaRul();
       RRES={L,i,p,t,g:fin%360};
       try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
       verRuleta('#rgo');$('#rvoz').textContent=`${p.name}. ${RQUE[RM]}: ${t}`}).catch(()=>{})};
   requestAnimationFrame(cuadro)}
+/* lo han quitado de la convocatoria mientras giraba: no cuenta */
+function yaNo(p){RRES=null;verRuleta('#rgo');if($('#rque'))$('#rque').textContent=$('#rvoz').textContent=`${p.name} ya no está convocado. Gira otra vez.`}
 function verSalidos(){RV='salidos';RG++;
   abrir('Ya han salido',`<ul class="rlis">${[...RUL[RM]].reverse().map(([n,t,nom])=>{const p=ALL.find(x=>x.n===n);return `<li>${camiseta(p?dor(p):'–')}<div><b>${esc(p?p.name:nom||'—')}</b><span>${esc(t)}</span></div></li>`}).join('')}</ul>
    <button class="cta" data-ru="volver">Volver a la ruleta</button><button class="ghost" data-ru="cero">Empezar de nuevo con todos</button>`);pbox.classList.add('rul')}
