@@ -348,8 +348,12 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 #lres .jm{position:relative}#lres .chev{position:absolute;right:0;width:14px;height:14px}#lres [data-gp]{cursor:pointer}#lres [data-gp]:focus-visible{outline:2px solid var(--ye);outline-offset:-2px}
 .rseg{flex:none;margin:0 0 10px}.rseg button{font-size:14px;min-height:40px}
 /* tabla de goles y asistencias: cabecera y total fijos */
-.gar{font-size:15px;gap:0}.gar i{width:22px;margin-right:14px;flex:none;text-align:right;font-style:normal;font-variant-numeric:tabular-nums;color:var(--mute)}.gar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gar b{width:64px;flex:none;text-align:right;font:700 20px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.gar{font-size:15px;gap:0}.gar>i{width:32px;margin-right:12px;flex:none;display:flex;justify-content:center;font-style:normal}.gar .cam{flex:none;width:min(32px,calc((var(--rh,44px) - 3px)*48/46));height:auto;aspect-ratio:48/46}.gar .cam b{width:auto;font-size:13px}.gar span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gar b{width:64px;flex:none;text-align:right;font:700 20px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
 .list>.row.gah{position:sticky;top:0;z-index:1;background:var(--panel);color:var(--mute);font-size:13px}.gah b{font:400 13px/1 Inter,sans-serif}
+.gah button{position:relative;height:100%;padding:0;background:none;border:0;font:inherit;line-height:1;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}.gah :is(i,b){align-self:stretch}.gah>span{align-self:stretch;overflow:visible}.gah b button{width:100%;text-align:right}
+:root[data-tema=blanco] .gar .cam b{font-size:12px}
+.gah button[aria-pressed=true]{color:var(--ink);font-weight:600}.gah button:focus-visible{outline:2px solid var(--rad);outline-offset:-2px}
+.gah button u{position:absolute;top:50%;right:calc(100% + 3px);width:7px;height:5px;margin-top:-2px;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%)}.gah b button u{position:static;display:inline-block;margin:0 3px 1px 0;vertical-align:middle}.gah span button u{right:auto;left:calc(100% + 4px)}.gah u.up{transform:scaleY(-1)}
 .list>.row.gto{position:sticky;bottom:0;z-index:1;background:var(--panel);font-weight:700;box-shadow:0 -1px 0 var(--line)}.gsin{color:var(--mute)}
 #lres.gol{scroll-padding-top:var(--rh)}
 .gpm{display:grid;gap:8px;margin:4px 0 6px}.gpm>div{display:flex;align-items:center;font-size:16px;font-weight:600}.gpm span{flex:1}.gpm b,.gpl b{font:800 22px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
@@ -668,10 +672,15 @@ function tablaGol(){const T=new Map();let sin=0;
   LGM.filter(m=>delInter(m)&&(RJ==='all'||m[0]===RJ)).forEach(m=>{const d=golesDe(m);if(!d)return;
     [d.g,d.a].forEach((l,c)=>l.forEach(([i,n])=>{const f=T.get(i)||[J[i].n,0,0];f[c+1]+=n;T.set(i,f)}));
     sin+=Math.max(0,d.gf-d.g.reduce((a,x)=>a+x[1],0))});
-  return{L:[...T.values()].sort((a,b)=>b[1]-a[1]||b[2]-a[2]||a[0].localeCompare(b[0],'es')),sin}}
+  return{L:[...T.values()].map(x=>[...x,(ALL.find(p=>p.name===x[0])||{}).d]),sin}}
+/* orden de la tabla: n nombre · d dorsal · g goles · a asistencias; otra vez la misma columna, al revés. Sin dorsal, siempre al final */
+let GO='g',GINV=false;
+const ordenaGol=L=>{const s=GINV?-1:1,abc=(a,b)=>a[0].localeCompare(b[0],'es');
+  return [...L].sort((a,b)=>(GO==='n'?s*abc(a,b):GO==='d'?(a[3]==null)-(b[3]==null)||s*(a[3]-b[3]||0):s*(GO==='a'?b[2]-a[2]:b[1]-a[1]))||b[1]-a[1]||b[2]-a[2]||abc(a,b))};
+const cabGol=(c,t,l)=>{const y=c===GO;return `<button data-go="${c}" aria-pressed="${y}" aria-label="Ordenar por ${l}">${y?`<u${(c==='n'||c==='d')!==GINV?' class="up"':''}></u>`:''}${t}</button>`};
 function golesHTML(){const {L,sin}=tablaGol(),z=c=>L.reduce((a,x)=>a+x[c],0),f=(n,g,a,c='',d='')=>`<div class="row gar${c}"><i>${d}</i><span>${n}</span><b>${g}</b><b>${a}</b></div>`;
   if(!L.length&&!sin)return `<section class="jg"><p class="sample jdes">Todavía no hay goles apuntados${RJ==='all'?'':' en esta jornada'}.</p></section>`;
-  return `<section class="jg"><div class="list">${f('Jugador','Goles','Asist.',' gah','Nº')}${L.map(x=>f(esc(x[0]),x[1]||'–',x[2]||'–','',(ALL.find(p=>p.name===x[0])||{}).d??'')).join('')}${sin?f('Sin apuntar',sin,'–',' gsin'):''}${f('Total',z(1)+sin,z(2),' gto')}</div></section>`}
+  return `<section class="jg"><div class="list">${f(cabGol('n','Jugador','nombre'),cabGol('g','Goles','goles'),cabGol('a','Asist.','asistencias'),' gah',cabGol('d','Nº','dorsal'))}${ordenaGol(L).map(x=>f(esc(x[0]),x[1]||'–',x[2]||'–','',camiseta(x[3]??'–'))).join('')}${sin?f('Sin apuntar',sin,'–',' gsin'):''}${f('Total',z(1)+sin,z(2),' gto')}</div></section>`}
 function verGoles(k){let m=LGM.find(m=>m[1]===k&&delInter(m));if(!m)return;m=marcador(m);const d=golesDe(m),en=m[4]===ME,pl=m[6]!=null;
   const l=(t,L,sin,no)=>`<h3 class="jh">${t}</h3>${L.length||sin?`<div class="gpl">${L.map(([i,n])=>`<div><span>${esc(J[i].n)}</span><b>${n}</b></div>`).join('')}${sin?`<div class="gsin"><span>Sin apuntar</span><b>${sin}</b></div>`:''}</div>`:`<p class="sample">${no}</p>`}`;
   const lado=(n,g)=>`<div>${escu(n)}<span>${esc(n)}</span><b>${pl?g:''}</b></div>`;
@@ -1399,6 +1408,7 @@ PRS.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.m
 $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-gcor]');if(b)abreEd(b.dataset.gcor)});
 PRS.addEventListener('click',e=>{let b;
   if(b=e.target.closest('[data-gp]'))return verGoles(b.dataset.gp);
+  if(b=e.target.closest('[data-go]')){const c=b.dataset.go;GINV=GO===c&&!GINV;GO=c;repintaRes();return PRS.querySelector(`[data-go=${c}]`).focus({preventScroll:true})}
   if(b=e.target.closest('[data-vr]')){VR=b.dataset.vr;pintaRes();return PRS.querySelector(`[data-vr=${VR}]`).focus({preventScroll:true})}
   if(e.target.closest('#fj'))abrir('Jornada',`<div class="temps">${['all',...JORS().reverse()].map(k=>`<button data-rj="${k}" aria-pressed="${RJ===k}"><span>${k==='all'?'Todas':'Jornada '+k}</span>${RJ===k?'✓':''}</button>`).join('')}</div>`);
   if(e.target.closest('#fe'))abrir('Equipo',`<div class="temps">${['all',...TABLE.map(x=>x[0])].map(k=>`<button data-re="${esc(k)}" aria-pressed="${RE===k}"><span class="selt">${k==='all'?'Todos':escu(k)+esc(k)}</span>${RE===k?'✓':''}</button>`).join('')}</div>`)});
