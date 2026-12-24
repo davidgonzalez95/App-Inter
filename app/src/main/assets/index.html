@@ -494,6 +494,7 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 .gj .tj{display:flex;align-items:center;margin:-9px 0}.gj .dj{flex:none;display:grid;place-items:center;width:40px;min-height:44px;margin:0 4px 0 -5px;padding:0;border:0;background:none;color:inherit;cursor:pointer}.dj .cam{width:30px;height:28.7px}.dj .cam b{font-size:13px;padding-top:3px}:root[data-tema=blanco] .dj .cam b{font-size:12px}.ex .dj .cam{opacity:.6}.gj .dj:focus-visible{outline:2px solid var(--rad);outline-offset:-2px}
 @media (max-width:400px){.jgt{font-size:13px}.jgt th,.jgt td{padding-left:3px;padding-right:3px}.jgt th{font-size:12px}.jgt td:first-child,.jgt th:first-child{width:20px}.gj .dj{width:33px;margin:0 2px 0 -4px}.dj .cam{width:26px;height:25px}.dj .cam b{font-size:12px}}
 @media (max-width:345px){.jgt{font-size:12px}.jgt th,.jgt td{padding-left:1px;padding-right:1px}.jgt th{font-size:10.5px}.jgt td:first-child,.jgt th:first-child{width:16px}.gj .dj{width:28px;margin:0 1px 0 -3px}.dj .cam{width:23px;height:22px}.dj .cam b{font-size:11px}}
+.gdor{align-items:center}.gdor b{display:flex;align-items:center;gap:12px}.gdor button{min-height:40px;padding:0 14px;border:1px solid color-mix(in srgb,var(--ink) 40%,transparent);border-radius:8px;background:none;color:var(--ink);font:600 14px Inter,sans-serif;white-space:nowrap;cursor:pointer}.gdor button:focus-visible{outline:2px solid var(--rad);outline-offset:2px}
 #fdj input{font-weight:600;font-size:20px}
 /* crónica, fotos y comentarios de un partido */
 #cro{margin-top:18px}#cro .jh{margin:20px 0 8px}
@@ -1159,8 +1160,8 @@ function jugadores(){
   const fila=x=>`<tr data-p="${x.p.id}" class="${activo(x.p)?'ac':'ex'}" tabindex="0"><td>${x.n}</td><td><span class="tj"><button class="dj" data-dj="${x.p.id}" aria-label="Dorsal de ${esc(x.p.n)}: ${dorsalDe(x.p.n)??'sin número'}. Cambiar">${camiseta(dorsalDe(x.p.n)??'–')}</button>${esc(x.p.n)}</span></td>${ops.map(([c])=>`<td class="${c===k?'on':''}">${cifra(x[c])}</td>`).join('')}</tr>`;
   const cab=(c,t)=>cabOrd('ord',c,t,c===k,SS.inv);
   const ver=SS.full?L:L.slice(0,10),mixta=L.some(x=>!activo(x.p));
-  const tabla=`${mixta?'<p class="gx ch"><b class="ac">En negrita</b>, los que siguen en la plantilla.</p>':''}<div class="tw2"><table class="gj jgt"><thead><tr><th></th>${cab('n','Jugador')}${ops.map(([c])=>cab(c,CAB[c])).join('')}</tr></thead><tbody>${ver.map(fila).join('')}</tbody></table></div>
-    ${L.length?'':'<p class="gx">Nadie todavía.</p>'}${L.length>10?`<button class="gv" data-full>${SS.full?'Ver solo los 10 primeros':`Ver los ${L.length}`}</button>`:''}<p class="gx ch">Toca una camiseta para cambiar el dorsal.</p>${k==='po'?'':'<p class="gx ch">Portero: partidos que jugó de portero.</p>'}`;
+  const tabla=`${mixta?'<p class="gx ch"><b class="ac">En negrita</b>, los que siguen en la plantilla.</p>':''}${L.length?'<p class="gx ch">Toca una camiseta para poner o cambiar el dorsal.</p>':''}<div class="tw2"><table class="gj jgt"><thead><tr><th></th>${cab('n','Jugador')}${ops.map(([c])=>cab(c,CAB[c])).join('')}</tr></thead><tbody>${ver.map(fila).join('')}</tbody></table></div>
+    ${L.length?'':'<p class="gx">Nadie todavía.</p>'}${L.length>10?`<button class="gv" data-full>${SS.full?'Ver solo los 10 primeros':`Ver los ${L.length}`}</button>`:''}${k==='po'?'':'<p class="gx ch">Portero: partidos que jugó de portero.</p>'}`;
   let h=seccion('Jugadores',ex,(ops.length>1?radios(ops,k,'cat','Ordenar por'):'')+falta+(s==='all'?radios([[1,'Plantilla actual'],[0,'Todos']],SS.only,'only','Qué jugadores'):'')+tabla);
   if(k!=='pj'&&k!=='n'&&hay(k)){
     const R=quien.filter(x=>x[k]>0).sort((a,b)=>b[k]-a[k]),t=R.reduce((a,x)=>a+x[k],0),T=R.slice(0,5),o=t-T.reduce((a,x)=>a+x[k],0);
@@ -1174,6 +1175,8 @@ const enPartidos=p=>E.m.map(m=>({m,n:(m[6].find(x=>x[0]===p.id)||[0,0])[1]})).fi
 const fechaC=f=>{const [y,m,d]=f.split('-');return `${d.padStart(2,'0')}/${m.padStart(2,'0')}/${y}`};
 const ganador=(s,p)=>s.split('/').some(x=>{const a=x.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),b=p.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return a===b||(a==='pedrito'&&b==='pedro')});
 const PREM={MVP:'MVP',PICHICHI:'Pichichi',ZAMORA:'Zamora',PUSKAS:'Puskas',YOYO:'Yoyo',RPG:'RPG','LAS ROZAS PROMISES':'Promesa',GAGO:'Gago'};
+/* el dorsal en la ficha, con su botón a la vista: se cambia igual que tocando la camiseta de la tabla */
+const datoDor=p=>{const d=dorsalDe(p.n);return `<div class="gd gdor"><span>Dorsal:</span><b>${d??''}<button data-dj="${p.id}">${d==null?'Poner dorsal':'Cambiar'}</button></b></div>`};
 function ficha(p){
   const T=dj(p,'all'),ys=E.se.map((_,i)=>2011+i),porT=SS.gol===1,puesto=(k)=>J.filter(x=>dj(x,'all')[k]>T[k]).length+1;
   let g='';
@@ -1189,7 +1192,7 @@ function ficha(p){
   const lg=LOGROS.map(([n,fn,t])=>{const v=fn(p),i=t.filter(x=>v>=x).length;return i?dato(n,`${NIVEL[i-1]} (${cifra(v)})`):''}).join('');
   const hi=E.hit.filter(x=>ganador(x[1],p)).map(x=>dato(`Gol ${x[0].toLocaleString('es-ES')} del club`,'20'+x[2])).join('');
   return conVolver(deDonde(),`
-  ${seccion(esc(p.n),null,dato('En el club',esc(yrs(p))+(activo(p)?'':' (no sigue)'))+dato('Temporadas',p.t.length)+dato('Partidos',`${T.pj} (${puesto('pj')}º)`)+dato('Goles',p.tg?`${T.g} (${puesto('g')}º)`:0)+(T.a==null?'':dato('Asistencias',T.a?`${T.a} (${puesto('a')}º)`:0))+(T.po?dato('De portero',`${cifra(T.po)} (${puesto('po')}º)`):''))}
+  ${seccion(esc(p.n),null,datoDor(p)+dato('En el club',esc(yrs(p))+(activo(p)?'':' (no sigue)'))+dato('Temporadas',p.t.length)+dato('Partidos',`${T.pj} (${puesto('pj')}º)`)+dato('Goles',p.tg?`${T.g} (${puesto('g')}º)`:0)+(T.a==null?'':dato('Asistencias',T.a?`${T.a} (${puesto('a')}º)`:0))+(T.po?dato('De portero',`${cifra(T.po)} (${puesto('po')}º)`):''))}
   ${g}${tb}${pr.length?seccion('Premios',null,pr.map(([n,y])=>`<div class="gd lg"><span>${n}:</span><b>${y.join(', ')}</b></div>`).join('')):''}${lg||hi?seccion('Logros',null,lg+hi):''}`)}
 const barraRes=(d,et,det,nom)=>barras({d,col:[VERDE_M,AZUL_N,ROJO_M],et,det,liso:true,nom})+leyCorta(['Ganados','Empatados','Perdidos'],[VERDE_M,AZUL_N,ROJO_M]);
 function equipoTodo(){
