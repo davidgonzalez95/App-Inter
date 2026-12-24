@@ -1,0 +1,27 @@
+/* Hace un .xlsx sin librerías. hojas: [{n: nombre, cab: [títulos], filas: [[valor]], an: [anchos], fijas: columnas fijas}]
+   Un valor es un número, un texto, null (celda vacía) o {f:'2026-12-24'} (fecha). Devuelve los bytes del archivo. */
+window.hazExcel=hojas=>{
+  const x=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const col=i=>{let s='';for(i++;i;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s};
+  const dia=f=>{const [y,m,d]=f.split('-').map(Number);return Math.round((Date.UTC(y,m-1,d)-Date.UTC(1899,11,30))/864e5)};
+  const celda=(v,r,c,s)=>v==null||v===''?'':typeof v==='object'?`<c r="${r}" s="2"><v>${dia(v.f)}</v></c>`:typeof v==='number'?`<c r="${r}" s="${s||0}"><v>${v}</v></c>`:`<c r="${r}" s="${s||0}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n',NS='http://schemas.openxmlformats.org/',MAIN=NS+'spreadsheetml/2006/main',REL=NS+'officeDocument/2006/relationships';
+  const hoja=(h,i)=>{const F=[h.cab,...h.filas],fin=col(h.cab.length-1)+F.length,q=h.fijas||0,eq=col(q)+2;
+    return X+`<worksheet xmlns="${MAIN}"><dimension ref="A1:${fin}"/><sheetViews><sheetView workbookViewId="0"${i?'':' tabSelected="1"'}><pane${q?` xSplit="${q}"`:''} ySplit="1" topLeftCell="${eq}" activePane="${q?'bottomRight':'bottomLeft'}" state="frozen"/></sheetView></sheetViews>`
+      +`<cols>${h.cab.map((_,c)=>`<col min="${c+1}" max="${c+1}" width="${(h.an||[])[c]||10}" customWidth="1"/>`).join('')}</cols>`
+      +`<sheetData>${F.map((f,r)=>`<row r="${r+1}">${f.map((v,c)=>celda(v,col(c)+(r+1),c,r?0:1)).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${fin}"/></worksheet>`};
+  const A={
+    '[Content_Types].xml':X+`<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${hojas.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('')}</Types>`,
+    '_rels/.rels':X+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${REL}/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml':X+`<workbook xmlns="${MAIN}" xmlns:r="${REL}"><sheets>${hojas.map((h,i)=>`<sheet name="${x(h.n)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')}</sheets><definedNames>${hojas.map((h,i)=>`<definedName name="_xlnm._FilterDatabase" localSheetId="${i}" hidden="1">'${x(h.n)}'!$A$1:$${col(h.cab.length-1)}$${h.filas.length+1}</definedName>`).join('')}</definedNames></workbook>`,
+    'xl/_rels/workbook.xml.rels':X+`<Relationships xmlns="${NS}package/2006/relationships">${hojas.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${REL}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join('')}<Relationship Id="rId${hojas.length+1}" Type="${REL}/styles" Target="styles.xml"/></Relationships>`,
+    'xl/styles.xml':X+`<styleSheet xmlns="${MAIN}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF7A1022"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="14" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`};
+  hojas.forEach((h,i)=>A[`xl/worksheets/sheet${i+1}.xml`]=hoja(h,i));
+  /* zip sin comprimir */
+  const T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?n>>>1^0xEDB88320:n>>>1;return n>>>0}),crc=b=>{let c=~0;for(const v of b)c=T[(c^v)&255]^c>>>8;return ~c>>>0};
+  const en=new TextEncoder(),P=[],D=[];let pos=0;
+  const cab=(firma,campos)=>{const b=new DataView(new ArrayBuffer(4+campos.reduce((a,c)=>a+c[0],0)));b.setUint32(0,firma,true);let p=4;for(const [n,v] of campos){n===2?b.setUint16(p,v,true):b.setUint32(p,v,true);p+=n}return new Uint8Array(b.buffer)};
+  for(const n in A){const k=en.encode(n),d=en.encode(A[n]),c=[[2,20],[2,0x800],[2,0],[2,0],[2,0x5821],[4,crc(d)],[4,d.length],[4,d.length],[2,k.length],[2,0]];
+    D.push(cab(0x02014b50,[[2,20],...c,[2,0],[2,0],[2,0],[4,0],[4,pos]]),k);const l=cab(0x04034b50,c);P.push(l,k,d);pos+=l.length+k.length+d.length}
+  const nd=D.reduce((a,b)=>a+b.length,0),n=D.length/2,todo=[...P,...D,cab(0x06054b50,[[2,0],[2,0],[2,n],[2,n],[4,nd],[4,pos],[2,0]])],o=new Uint8Array(todo.reduce((a,b)=>a+b.length,0));
+  let i=0;for(const b of todo){o.set(b,i);i+=b.length}return o};

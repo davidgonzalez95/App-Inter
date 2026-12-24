@@ -16,6 +16,10 @@ La división y el grupo salen de la ficha del equipo, que no cambia de temporada
 
 `app/src/main/assets/liga.js` es la copia que lleva el APK para la primera vez sin cobertura.
 
+## Exportar a Excel
+
+En Estadísticas y en Ajustes. `hojasXls()` (en `index.html`) junta los datos y `excel.js` hace el `.xlsx` sin librerías; en el móvil lo guarda `MainActivity` en Descargas.
+
 ## Datos compartidos
 
 La convocatoria, la plantilla y los partidos con sus goles se guardan en Firebase Realtime Database, bajo `equipos/inter`. Está abierta a propósito: no hay que identificarse. `firebase/database.rules.json` son las reglas recomendadas (limitan el formato e impiden borrarlo todo de golpe); se pegan a mano en la consola de Firebase, no se publican solas.

@@ -567,6 +567,7 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 
 <script src="estadisticas.js"></script>
 <script src="liga.js"></script>
+<script src="excel.js"></script>
 <script>
 {
 const day=864e5, now=Date.now();
@@ -1138,7 +1139,7 @@ function stats(){
   const tabs=`<div class="gn" role="tablist" aria-label="Estadísticas">${Object.entries(NSUB).map(([k,n])=>`<button role="tab" data-sub="${k}" aria-selected="${SS.sub===k}">${n}</button>`).join('')}</div>`;
   if(SS.sub==='riv')return tabs+buscador();
   const sel=SS.sub==='rec'?'':`<div class="scope"><span>Temporada</span><button class="selb" id="scope" aria-haspopup="dialog">${esc(scopeName(SS.scope))}${flecha}</button></div>`;
-  return tabs+sel+(SS.sub==='jug'?jugadores():SS.sub==='eq'?(SS.scope==='all'?equipoTodo():equipoTemp(+SS.scope)):records())}
+  return tabs+sel+(SS.sub==='jug'?jugadores():SS.sub==='eq'?(SS.scope==='all'?equipoTodo():equipoTemp(+SS.scope)):records())+'<button class="ghost" data-xls>Exportar a Excel</button>'}
 const CATS=[['g','Goles'],['a','Asistencias'],['pj','Partidos'],['po','Portero']];
 /* cabecera de columna: tocarla ordena por ella; otra vez, al revés. La columna n es el nombre, que empieza por la A */
 const cabOrd=(at,c,t,y,inv)=>{const sube=(c==='n')!==inv;return `<th${y?` aria-sort="${sube?'ascending':'descending'}"`:''}><button class="or${c==='n'?' iz':''}${y&&sube?' up':''}" data-${at}="${c}">${t}${y?'<i></i>':''}</button></th>`};
@@ -1304,6 +1305,37 @@ function records(){
     +filaT('Mayor victoria',`${esc(rival(G[2]))}, ${fechaC(G[1])}`,`${G[4]}–${G[5]}`,G[0])+filaT('Mayor derrota',`${esc(rival(L[2]))}, ${fechaC(L[1])}`,`${L[4]}–${L[5]}`,L[0])+filaT('Victorias seguidas',de(rg),rg.n,rg.k)+filaT('Partidos seguidos sin perder',de(ri),ri.n,ri.k)+filaT('Derrotas seguidas',de(rp),rp.n,rp.k)))
   +seccion('Goles redondos',null,tab(E.hit.map(x=>filaT(`Gol ${x[0].toLocaleString('es-ES',{useGrouping:'always'})}`,'20'+x[2],esc(x[1]),x[2].slice(0,2)-11)).join('')))
   +seccion('Premios','Toca un año para ver la temporada que acabó ese año.',radios(Object.entries(PREM),SS.prem,'prem','Premio').replace('class="gr"','class="gr g4"')+tab(Object.keys(P).sort((a,b)=>b-a).map(premio).join('')))}
+/* ---------- exportar a Excel ----------
+   Lo mismo que se ve en Estadísticas en este móvil: los Excel, lo apuntado en la app y la liga oficial. Lo que no se sabe va vacío, no a cero. */
+function hojasXls(){
+  const PJ=[...J].sort((a,b)=>b.tg-a.tg||b.tp-a.tp||a.n.localeCompare(b.n,'es')),S=E.se.map((_,k)=>k),nom=L=>L.map(([i,n])=>J[i].n+(n>1?' '+n:'')).join(', ');
+  const porTemp=(n,c,tot)=>({n,fijas:1,an:[16,9,...S.map(()=>9)],cab:['Jugador','Total',...S.map(temp)],filas:PJ.map(p=>[p.n,tot(p),...S.map(k=>{const x=dj(p,k)[c];return p.t.includes(k)||x?x:null})])});
+  const A=[...new Set(J.flatMap(p=>Object.keys(p.y)))].sort(),M=rivales().flatMap(x=>x.m).sort((a,b)=>a[1]<b[1]?-1:a[1]>b[1]?1:0),R=['Ganado','Empatado','Perdido'];
+  const det=M.flatMap(m=>{const T=new Map();[m[6],m[8]||[]].forEach((l,c)=>l.forEach(([i,n])=>{const f=T.get(i)||[0,0];f[c]+=n;T.set(i,f)}));return [...T].map(([i,f])=>[temp(m[0]),{f:m[1]},rival(m[2]),J[i].n,f[0],m[0]>=DESDE.a?f[1]:null])});
+  const y=[...new Set(Object.values(E.prem).flatMap(Object.keys))].sort((a,b)=>b-a);
+  return [
+    {n:'Jugadores',fijas:1,an:[16,9,11,10,10,12,10,12,22],cab:['Jugador','Dorsal','En plantilla','Partidos','Goles','Asistencias','Portero','Temporadas','Años'],filas:PJ.map(p=>{const d=dj(p,'all');return [p.n,dorsalDe(p.n),enPlan(p.n)?'Sí':'No',d.pj,d.g,d.a,d.po,d.t,yrs(p)]})},
+    porTemp('Goles por temporada','g',p=>p.tg),
+    {n:'Goles por año',fijas:1,an:[16,9],cab:['Jugador','Total',...A],filas:PJ.map(p=>[p.n,suma(p.y),...A.map(a=>p.y[a]??null)])},
+    porTemp('Partidos por temporada','pj',p=>p.tp),porTemp('Asistencias','a',p=>dj(p,'all').a),porTemp('Portero','po',p=>suma(p.po)),
+    {n:'Equipo por temporada',fijas:2,an:[12,22,16],cab:['Temporada','Competición','Puesto','Partidos','Ganados','Empatados','Perdidos','Goles a favor','Goles en contra','Puntos'],filas:[...EQ].reverse().flatMap(t=>t.c.map(l=>[temp(t.k),l[1],l[3]==null?null:String(l[3]),l[2],l[4],l[5],l[6],l[7],l[8],l[9]]))},
+    {n:'Partidos',fijas:2,an:[12,12,9,28,8,8,12,46,36],cab:['Temporada','Fecha','Jornada','Rival','Inter','Rival (goles)','Resultado','Goleadores','Asistencias'],filas:M.map(m=>[temp(m[0]),{f:m[1]},m[3]==null?null:isNaN(m[3])?String(m[3]):+m[3],rival(m[2]),m[4],m[5],R[resul(m)],nom(m[6]),nom(m[8]||[])])},
+    {n:'Goles de cada partido',fijas:2,an:[12,12,28,16,8,12],cab:['Temporada','Fecha','Rival','Jugador','Goles','Asistencias'],filas:det},
+    {n:'Rivales',fijas:1,an:[28],cab:['Rival','Partidos','Ganados','Empatados','Perdidos','Goles a favor','Goles en contra'],filas:rivales().filter(x=>x.m.length).map(x=>[x.n,x.m.length,...x.z,x.gf,x.gc])},
+    {n:'Clasificación',fijas:2,an:[8,28],cab:['Puesto','Equipo','Partidos','Ganados','Empatados','Perdidos','Goles a favor','Goles en contra','Puntos'],filas:TABLE.map((t,i)=>[i+1,t[0],t[1],t[5],t[6],t[7],t[3],t[4],t[2]])},
+    {n:'Premios',fijas:1,an:[8,...Object.keys(PREM).map(()=>18)],cab:['Año',...Object.values(PREM)],filas:y.map(a=>[+a,...Object.keys(PREM).map(k=>(E.prem[k]||{})[a]??null)])}]}
+/* en el APK lo guarda MainActivity en Descargas; en un navegador, como cualquier descarga */
+function exportaXls(){
+  const nom=`Estadisticas Inter ${FKEY(new Date())}.xlsx`,N=window.HuellaNativa,di=(t,h='')=>abrir('Exportar a Excel',`<p class="ptx">${t}</p>${h}`);
+  const listo=ok=>ok?di(`Guardado en Descargas como «${esc(nom)}».`,N?'<button class="cta" data-xabre="0">Abrir</button><button class="ghost" data-xabre="1">Compartir</button>':''):di('No se ha podido guardar.','<button class="cta" data-xls>Probar otra vez</button>');
+  try{const b=hazExcel(hojasXls());
+    if(!N){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([b],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));a.download=nom;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);return listo(true)}
+    let t='';for(let i=0;i<b.length;i+=32768)t+=String.fromCharCode(...b.subarray(i,i+32768));
+    window.excelGuardado=ok=>ok?listo(true):cerrar();
+    const r=N.guardaExcel(btoa(t),nom);if(r!=='pide')listo(r==='ok')}
+  catch(e){listo(false)}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-xls]'))return exportaXls();
+  const b=e.target.closest('[data-xabre]');if(b&&!window.HuellaNativa.abreExcel(b.dataset.xabre==='1'))b.textContent='No hay ninguna app para abrirlo'});
 function rerenderStats(focusSel){if(document.activeElement&&document.activeElement.id==='rvq')return pintaR();const y=PST.scrollTop;PST.innerHTML=stats();PST.scrollTop=y;if(focusSel){const el=PST.querySelector(focusSel);if(el)el.focus({preventScroll:true})}}
 function setPlantilla(list){
   if(!Array.isArray(list))return;list=normP(list);
@@ -1623,7 +1655,7 @@ function temaHTML(){return `<div class="temas">${TEMAS.map(([k,n,c])=>`<button d
 let HUE=true;try{HUE=localStorage.getItem('huella')!=='no'}catch(e){}
 const hayHuella=()=>{try{return !window.HuellaNativa||HuellaNativa.disponible()}catch(e){return false}};
 const huellaTxt=hay=>!hay?'Este móvil no tiene huella ni PIN puestos.':HUE?'Al abrir la app hay que poner la huella.':'La app se abre sin pedir nada.';
-function ajustesHTML(){const hay=hayHuella();return `<p class="ajt">Color</p>${temaHTML()}<button class="ajr" data-hue role="switch" aria-checked="${hay&&HUE}"${hay?'':' disabled'}><span class="what"><b>Pedir la huella al entrar</b><span>${huellaTxt(hay)}</span></span><i class="sw"></i></button>`}
+function ajustesHTML(){const hay=hayHuella();return `<p class="ajt">Color</p>${temaHTML()}<button class="ajr" data-hue role="switch" aria-checked="${hay&&HUE}"${hay?'':' disabled'}><span class="what"><b>Pedir la huella al entrar</b><span>${huellaTxt(hay)}</span></span><i class="sw"></i></button><button class="ajr" data-xls style="margin-top:10px"><span class="what"><b>Exportar a Excel</b><span>Todas las estadísticas, con lo apuntado en la app.</span></span></button>`}
 $('#ajustes').addEventListener('click',()=>abrir('Ajustes',ajustesHTML()));
 $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-hue]');if(!b)return;
   HUE=!HUE;try{localStorage.setItem('huella',HUE?'si':'no')}catch(x){}

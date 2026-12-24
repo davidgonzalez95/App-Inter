@@ -74,6 +74,17 @@ public class MainActivity extends AppCompatActivity {
         if (u != null && b != null) try { escribe(u, b); ok = true; } catch (IOException | RuntimeException e) { }
         web.evaluateJavascript("window.fotoGuardada&&window.fotoGuardada(" + ok + ")", null);
     });
+    // El Excel de Estadísticas: igual que las fotos, pero en Descargas. excelUri es el último guardado, para abrirlo o compartirlo.
+    private static final String XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    private volatile byte[] excelQueGuardar;
+    private volatile Uri excelUri;
+    private final ActivityResultLauncher<String> dondeExcel = registerForActivityResult(new ActivityResultContracts.CreateDocument(XLSX), u -> {
+        byte[] b = excelQueGuardar;
+        excelQueGuardar = null;
+        boolean ok = false;
+        if (u != null && b != null) try { escribe(u, b); excelUri = u; ok = true; } catch (IOException | RuntimeException e) { }
+        web.evaluateJavascript("window.excelGuardado&&window.excelGuardado(" + ok + ")", null);
+    });
     private void escribe(Uri u, byte[] b) throws IOException {
         try (OutputStream o = getContentResolver().openOutputStream(u)) {
             if (o == null) throw new IOException("sin salida");
@@ -344,6 +355,48 @@ public class MainActivity extends AppCompatActivity {
                 if (u != null) try { getContentResolver().delete(u, null, null); } catch (RuntimeException x) { }
                 return "error";
             }
+        }
+
+        // Guarda el Excel en Descargas. Devuelve ok, error o pide (se contesta después, en excelGuardado).
+        @JavascriptInterface
+        public String guardaExcel(String b64, String nombre) {
+            Uri u = null;
+            try {
+                byte[] b = Base64.decode(b64, Base64.DEFAULT);
+                if (Build.VERSION.SDK_INT < 29) {
+                    excelQueGuardar = b;
+                    runOnUiThread(() -> {
+                        try { dondeExcel.launch(nombre); } catch (RuntimeException e) { web.evaluateJavascript("window.excelGuardado&&window.excelGuardado(false)", null); }
+                    });
+                    return "pide";
+                }
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Downloads.DISPLAY_NAME, nombre);
+                v.put(MediaStore.Downloads.MIME_TYPE, XLSX);
+                v.put(MediaStore.Downloads.IS_PENDING, 1);
+                u = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (u == null) return "error";
+                escribe(u, b);
+                v.clear();
+                v.put(MediaStore.Downloads.IS_PENDING, 0);
+                getContentResolver().update(u, v, null, null);
+                excelUri = u;
+                return "ok";
+            } catch (IOException | RuntimeException e) {
+                if (u != null) try { getContentResolver().delete(u, null, null); } catch (RuntimeException x) { }
+                return "error";
+            }
+        }
+        // Abre el último Excel guardado o lo comparte. false si no hay con qué.
+        @JavascriptInterface
+        public boolean abreExcel(boolean comparte) {
+            Uri u = excelUri;
+            if (u == null) return false;
+            Intent i = comparte ? new Intent(Intent.ACTION_SEND).setType(XLSX).putExtra(Intent.EXTRA_STREAM, u)
+                    : new Intent(Intent.ACTION_VIEW).setDataAndType(u, XLSX);
+            i.setClipData(android.content.ClipData.newRawUri("", u));
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            try { startActivity(comparte ? Intent.createChooser(i, null) : i); return true; } catch (RuntimeException e) { return false; }
         }
 
         // La web avisa de si el cursor está en un panel; con el teclado ya abierto no llegarían medidas nuevas, así que se piden.
