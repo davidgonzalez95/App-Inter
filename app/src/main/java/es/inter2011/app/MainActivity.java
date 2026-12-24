@@ -13,12 +13,15 @@ import android.os.Looper;
 import android.graphics.drawable.ColorDrawable;
 import android.content.SharedPreferences;
 import android.os.Build;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.PowerManager;
+import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -44,6 +47,8 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.webkit.WebViewAssetLoader;
+import java.io.IOException;
+import java.io.OutputStream;
 import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
@@ -59,6 +64,21 @@ public class MainActivity extends AppCompatActivity {
         ValueCallback<Uri[]> cb = fotoPendiente;
         fotoPendiente = null;
         if (cb != null) cb.onReceiveValue(u == null ? null : new Uri[]{u});
+    }
+    // Descargar una foto antes de Android 10: sin permisos, hay que preguntar dónde guardarla.
+    private volatile byte[] fotoQueGuardar;
+    private final ActivityResultLauncher<String> dondeGuardar = registerForActivityResult(new ActivityResultContracts.CreateDocument("image/jpeg"), u -> {
+        byte[] b = fotoQueGuardar;
+        fotoQueGuardar = null;
+        boolean ok = false;
+        if (u != null && b != null) try { escribe(u, b); ok = true; } catch (IOException | RuntimeException e) { }
+        web.evaluateJavascript("window.fotoGuardada&&window.fotoGuardada(" + ok + ")", null);
+    });
+    private void escribe(Uri u, byte[] b) throws IOException {
+        try (OutputStream o = getContentResolver().openOutputStream(u)) {
+            if (o == null) throw new IOException("sin salida");
+            o.write(b);
+        }
     }
     // Se está escribiendo en un panel: entonces la web se encoge para que el teclado no lo tape.
     private volatile boolean escribiendo;
@@ -293,6 +313,37 @@ public class MainActivity extends AppCompatActivity {
                     try { getSplashScreen().setSplashScreenTheme(splashTema(key)); } catch (Exception e) { }
                 }
             });
+        }
+
+        // Guarda una foto de un partido en la galería, carpeta Inter. Devuelve ok, error o pide (se contesta después, en fotoGuardada).
+        @JavascriptInterface
+        public String guardaFoto(String b64, String nombre) {
+            Uri u = null;
+            try {
+                byte[] b = Base64.decode(b64, Base64.DEFAULT);
+                if (Build.VERSION.SDK_INT < 29) {
+                    fotoQueGuardar = b;
+                    runOnUiThread(() -> {
+                        try { dondeGuardar.launch(nombre); } catch (RuntimeException e) { web.evaluateJavascript("window.fotoGuardada&&window.fotoGuardada(false)", null); }
+                    });
+                    return "pide";
+                }
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Images.Media.DISPLAY_NAME, nombre);
+                v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Inter");
+                v.put(MediaStore.Images.Media.IS_PENDING, 1);
+                u = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                if (u == null) return "error";
+                escribe(u, b);
+                v.clear();
+                v.put(MediaStore.Images.Media.IS_PENDING, 0);
+                getContentResolver().update(u, v, null, null);
+                return "ok";
+            } catch (IOException | RuntimeException e) {
+                if (u != null) try { getContentResolver().delete(u, null, null); } catch (RuntimeException x) { }
+                return "error";
+            }
         }
 
         // La web avisa de si el cursor está en un panel; con el teclado ya abierto no llegarían medidas nuevas, así que se piden.

@@ -543,7 +543,7 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
     <button class="bell" id="avisos" aria-label="Avisos" style="margin-left:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i id="bdot" hidden></i></button>
   </header>
   <div id="panel" class="panel" hidden><div class="pbox" role="dialog" aria-modal="true" aria-labelledby="ptitle"><div class="shh"><b id="ptitle"></b><button class="lnk" id="pclose">Cerrar</button></div><div id="pbody"></div></div></div>
-  <div id="visor" role="dialog" aria-modal="true" aria-label="Foto" hidden><div class="vp"><span aria-live="polite"></span><button data-vcierra>Cerrar</button></div><div class="vi"></div><div class="vp"><button data-vm="-1" aria-label="Foto anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button data-vborra>Borrar esta foto</button><button data-vm="1" aria-label="Foto siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
+  <div id="visor" role="dialog" aria-modal="true" aria-label="Foto" hidden><div class="vp"><span aria-live="polite"></span><button data-vbaja>Descargar</button><button data-vcierra>Cerrar</button></div><div class="vi"></div><div class="vp"><button data-vm="-1" aria-label="Foto anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button data-vborra>Borrar esta foto</button><button data-vm="1" aria-label="Foto siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
   <div id="pager">
     <section class="pane" aria-label="Equipo"></section>
     <section class="pane" aria-label="Convocatoria"></section>
@@ -1722,19 +1722,29 @@ const visor=$('#visor'),vcaja=visor.querySelector('.vi');
 function verFoto(i){const F=huecos(CR).filter(i=>CR.d.fotos[i]);VF={C:CR,F,n:-1};
   vcaja.replaceChildren(...F.map(i=>{const e=document.createElement('div'),m=CR.d.fotos[i].mini;if(FOTO.test(m))ponImg(e,m);return e}));
   visor.hidden=false;vcaja.scrollLeft=F.indexOf(i)*vcaja.clientWidth;enFoto(F.indexOf(i));visor.querySelector('[data-vcierra]').focus()}
+/* descargar: en el APK la guarda MainActivity en la galería (carpeta Inter); en un navegador, como cualquier descarga */
+async function bajaFoto(b){const v=VF,f=v.C.d.fotos[v.F[v.n]];if(!f||b.disabled)return;const si=sitioCr(v.C,v.F[v.n]),n=v.n,nom='Inter-'+si.replace('/','-')+'.jpg',
+    di=t=>{if(VF===v&&v.n===n){b.disabled=false;b.textContent=t}};b.disabled=true;b.textContent='Guardando…';
+  try{const u=await grande(si,f.at);
+    if(!window.HuellaNativa){const a=document.createElement('a');a.href=u;a.download=nom;a.click();return di('Guardada')}
+    window.fotoGuardada=ok=>di(ok?'Guardada':'Descargar');
+    const r=HuellaNativa.guardaFoto(u.slice(u.indexOf(',')+1),nom);if(r!=='pide')di(r==='ok'?'Guardada':'No se pudo')}
+  catch(e){di('No se pudo')}}
+async function grande(si,at){const id=si+'/'+at;let u=VISTAS.get(id);if(!u){u=await(await pideCr('inter_fotos/'+si,{lento:1})).json();if(!FOTO.test(u||''))throw 0;VISTAS.set(id,u)}return u}
 const ponImg=(e,u)=>{const im=new Image();im.alt='Foto';im.src=u;e.replaceChildren(im)};
 async function enFoto(n){const v=VF;if(!v||n===v.n||!v.F[n])return;v.n=n;
-  const i=v.F[n],f=v.C.d.fotos[i],si=sitioCr(v.C,i),id=si+'/'+f.at,pie=visor.querySelector('.vp span'),bo=visor.querySelector('[data-vborra]'),e=vcaja.children[n];
-  delete bo.dataset.seguro;bo.textContent='Borrar esta foto';pie.innerHTML=`<b>Foto ${n+1} de ${v.F.length}</b>${firmaCr(f)}`;
+  const i=v.F[n],f=v.C.d.fotos[i],si=sitioCr(v.C,i),ba=visor.querySelector('[data-vbaja]'),pie=visor.querySelector('.vp span'),bo=visor.querySelector('[data-vborra]'),e=vcaja.children[n];
+  ba.disabled=false;ba.textContent='Descargar';delete bo.dataset.seguro;bo.textContent='Borrar esta foto';pie.innerHTML=`<b>Foto ${n+1} de ${v.F.length}</b>${firmaCr(f)}`;
   visor.querySelector('[data-vm="-1"]').disabled=!n;visor.querySelector('[data-vm="1"]').disabled=n===v.F.length-1;
   if(e.dataset.ok)return;
-  try{let u=VISTAS.get(id);if(!u){u=await(await pideCr('inter_fotos/'+si,{lento:1})).json();if(!FOTO.test(u||''))throw 0;VISTAS.set(id,u)}
+  try{const u=await grande(si,f.at);
     if(VF===v){ponImg(e,u);e.dataset.ok=1}}
   catch(x){if(VF===v&&v.n===n){pie.innerHTML=`<b>Foto ${n+1} de ${v.F.length}</b>No se ha podido cargar entera.`;v.n=-1}}}
 vcaja.addEventListener('scroll',()=>{if(VF)enFoto(Math.round(vcaja.scrollLeft/vcaja.clientWidth))},{passive:true});
 const pasaFoto=d=>{const n=Math.round(vcaja.scrollLeft/vcaja.clientWidth)+d;vcaja.scrollTo({left:n*vcaja.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 function cierraVisor(){if(visor.hidden)return false;visor.hidden=true;const b=VF&&$(`#cro [data-foto="${VF.F[VF.n]}"]`);VF=null;vcaja.replaceChildren();if(b)b.focus({preventScroll:true});return true}
 visor.addEventListener('click',e=>{let b;if(e.target.closest('[data-vcierra]'))return cierraVisor();
+  if(b=e.target.closest('[data-vbaja]'))return VF&&bajaFoto(b);
   if(b=e.target.closest('[data-vm]'))return pasaFoto(+b.dataset.vm);
   if(!(b=e.target.closest('[data-vborra]'))||!VF)return;
   if(!b.dataset.seguro){b.dataset.seguro=1;b.textContent='Toca otra vez para borrarla';return}
