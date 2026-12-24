@@ -1199,14 +1199,16 @@ function records(){
   const G=mx(E.m,m=>(m[4]-m[5])*100+m[4]),L=mx(E.m,m=>(m[5]-m[4])*100+m[5]),lig=EQ.filter(t=>t.liga&&t.k!==CUR),pu=mx(lig,t=>t.liga[9]),gl=mx(EQ,t=>t.gf);
   const rg=racha(m=>m[4]>m[5]),ri=racha(m=>m[4]>=m[5]),rp=racha(m=>m[4]<m[5]),cam=lig.filter(t=>/^1º/.test(t.liga[3]));
   const de=r=>`Del ${fechaC(r.a)} al ${fechaC(r.z)}`,tab=h=>`<div class="tw2"><table class="gj rc"><tbody>${h}</tbody></table></div>`;
-  const P=E.prem[SS.prem]||{};
+  /* los premios van por año: el año es el de la temporada que acaba (2018 → 2017/18), que es la que cuadra con goleadores y porteros */
+  const P=E.prem[SS.prem]||{},cat={PICHICHI:'g',ZAMORA:'po'}[SS.prem];
+  const premio=y=>{const k=y-2012;return `<tr${E.se[k]?` data-t="${k}"${cat&&hayDato(cat,k)?` data-tcat="${cat}"`:''} tabindex="0"`:''}><td></td><td>${y}</td><td>${esc(P[y])}</td></tr>`};
   return seccion('Jugadores','Toca un récord para ver su temporada. Los de toda la historia abren la ficha del jugador.',tab(jug('Más goles',p=>p.tg,v=>v)+jug('Más partidos',p=>p.tp,v=>v)+jug('Más asistencias',p=>suma(p.a),v=>v)+jug('Más partidos de portero',p=>suma(p.po),v=>v)
     +fila('Más goles en un año natural',`${esc(pa.p.n)}, ${pa.y}`,pa.n,pa.p.id)+filaT('Más goles en una temporada',`${esc(pt.p.n)}, ${temp(pt.k)}`,pt.n,pt.k,'g')+filaT('Más asistencias en una temporada',`${esc(at.p.n)}, ${temp(at.k)}`,at.n,at.k,'a')
     +jug('Mejor promedio de gol (mínimo 30 partidos)',p=>p.tp>=30?p.tg/p.tp:0,f2)+pmq))
   +seccion('Equipo','Los récords de partidos cuentan desde la 2015/16.',tab(cam.map(t=>filaT('Liga ganada',`${esc(t.liga[1])} ${temp(t.k)}`,'1º',t.k)).join('')+filaT('Más puntos en una liga',temp(pu.k),pu.liga[9],pu.k)+filaT('Más goles en una temporada',temp(gl.k),gl.gf,gl.k)
     +filaT('Mayor victoria',`${esc(rival(G[2]))}, ${fechaC(G[1])}`,`${G[4]}–${G[5]}`,G[0])+filaT('Mayor derrota',`${esc(rival(L[2]))}, ${fechaC(L[1])}`,`${L[4]}–${L[5]}`,L[0])+filaT('Victorias seguidas',de(rg),rg.n,rg.k)+filaT('Partidos seguidos sin perder',de(ri),ri.n,ri.k)+filaT('Derrotas seguidas',de(rp),rp.n,rp.k)))
   +seccion('Goles redondos',null,tab(E.hit.map(x=>filaT(`Gol ${x[0].toLocaleString('es-ES',{useGrouping:'always'})}`,'20'+x[2],esc(x[1]),x[2].slice(0,2)-11)).join('')))
-  +seccion('Premios',null,radios(Object.entries(PREM),SS.prem,'prem','Premio').replace('class="gr"','class="gr g4"')+tab(Object.keys(P).sort((a,b)=>b-a).map(y=>`<tr><td></td><td>${y}</td><td>${esc(P[y])}</td></tr>`).join('')))}
+  +seccion('Premios','Toca un año para ver la temporada que acabó ese año.',radios(Object.entries(PREM),SS.prem,'prem','Premio').replace('class="gr"','class="gr g4"')+tab(Object.keys(P).sort((a,b)=>b-a).map(premio).join('')))}
 function rerenderStats(focusSel){if(document.activeElement&&document.activeElement.id==='rvq')return pintaR();const y=PST.scrollTop;PST.innerHTML=stats();PST.scrollTop=y;if(focusSel){const el=PST.querySelector(focusSel);if(el)el.focus({preventScroll:true})}}
 function setPlantilla(list){
   if(!Array.isArray(list))return;list=normP(list);
