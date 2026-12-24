@@ -1719,7 +1719,7 @@ function enterApp(natural){
   }).then(()=>{hl.style.visibility='';fly.remove()});
   try{aplicaTema()}catch(e){}
 }
-/* doble toque: la app aparece ya con el logo en su sitio, como al acabar la animación (sin vuelo ni fundido) */
+/* un toque: la app aparece ya con el logo en su sitio, como al acabar la animación (sin vuelo ni fundido) */
 function entraYa(){if(state==='done')return;state='done';
   intro.style.transition='none';intro.classList.add('gone');intro.style.visibility='hidden';
   hl.style.visibility='';fly.remove();try{aplicaTema()}catch(e){}}
@@ -1778,14 +1778,14 @@ function muestraVideo(){state='enter';try{NAT&&NAT.preparar&&NAT.preparar()}catc
   const va=()=>{if(state==='enter'&&!tAnim)tAnim=performance.now()};
   if(escT)va();else{ESCP.then(va);setTimeout(()=>{if(state==='enter'&&!tAnim)enterApp(false)},1500)}}
 /* doble toque en la entrada: se salta la animación y se abre la app (la huella se sigue pidiendo si el móvil la tiene) */
-let ultToque=0;
+
 function saltaIntro(){salta=true;
   if(state==='enter')entraYa();
   else if(state==='intro'&&subeAnim){try{subeAnim.finish()}catch(e){}}}
-/* un toque con la huella cancelada (por ejemplo al tocar fuera del aviso) vuelve a pedirla; dos toques seguidos saltan la animación */
+/* un toque salta la animación; con la huella cancelada (por ejemplo al tocar fuera del aviso) un toque la vuelve a pedir */
 intro.addEventListener('pointerdown',e=>{const n=performance.now();
-  if(state==='wait'&&NAT&&!e.target.closest('#finb')){pedirHuella();ultToque=n;return}
-  if(n-ultToque<400){ultToque=0;saltaIntro()}else ultToque=n},true);
+  if(state==='wait'&&NAT&&!e.target.closest('#finb')){pedirHuella();return}
+  saltaIntro()},true);
 function down(e){if(state!=='wait')return;e.preventDefault();if(NAT){pedirHuella();return}state='hold';t0=performance.now();loop()}
 function loop(){
   if(state!=='hold')return;
