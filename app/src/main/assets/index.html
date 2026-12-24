@@ -493,7 +493,8 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 /* crónica, fotos y comentarios de un partido */
 #cro{margin-top:18px}#cro .jh{margin:20px 0 8px}
 .crt{margin:0;font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.crq{display:block;margin-top:4px;font-size:13px;color:var(--mute)}
-.crf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.crf button{padding:0;border:0;border-radius:8px;overflow:hidden;aspect-ratio:1;background:var(--hi);cursor:pointer}.crf img{display:block;width:100%;height:100%;object-fit:cover}
+.crf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.crf button{padding:0;border:0;border-radius:8px;overflow:hidden;aspect-ratio:1;background:var(--hi);cursor:pointer}.crf>div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--hi)}.crf .crv{display:block;width:100%;height:100%}.crf .crq1{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;background:none;border-radius:0;aspect-ratio:auto}.crq1 svg{width:32px;height:32px;padding:7px;border-radius:50%;background:#000000b3;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.crf .crs{position:absolute;inset:0;display:grid;grid-template-rows:1fr 1fr;gap:6px;padding:6px;background:#000000b3}.crf .crs button{aspect-ratio:auto;border-radius:6px;background:#fff;color:#141414;font:600 14px Inter,sans-serif}.crf .crs [data-cr=sifoto]{background:#d92d2a;color:#fff}.crf img{display:block;width:100%;height:100%;object-fit:cover}
 .crc{padding:10px 0;border-bottom:1px solid var(--line)}.crc:last-of-type{border-bottom:0}.crc>div{display:flex;align-items:baseline;gap:8px;font-size:13px;color:var(--mute)}.crc>div b{color:var(--ink);font-size:14px;overflow-wrap:anywhere}.crc>div span{flex:1;white-space:nowrap}
 .crb{flex:none;min-height:44px;margin:-12px 0;padding:0 0 0 12px;border:0;background:none;color:var(--mute);font:500 13px Inter,sans-serif;cursor:pointer}
 .crform{display:grid;gap:10px;margin-top:8px}.crform label{display:block;font-size:13px;font-weight:600;color:var(--mute)}.crform :is(textarea,input){display:block;width:100%;margin-top:6px;padding:11px 12px;resize:none;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);background:var(--bg);color:var(--ink);font:400 16px/1.45 Inter,sans-serif}
@@ -502,8 +503,10 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 #cro .ghost{display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);color:var(--ink);font-weight:600}#cro button:disabled{opacity:.5;cursor:default}
 #cro :is(button,textarea,input):focus-visible,#visor button:focus-visible{outline:2px solid var(--ye);outline-offset:2px}
 #visor{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;background:#000;color:#fff}#visor[hidden]{display:none}
-#visor .vi{flex:1;min-height:0;display:grid;place-items:center}#visor img{display:block;max-width:100%;max-height:100%;object-fit:contain}
-#visor .vp{display:flex;align-items:center;gap:8px;padding:8px 16px;font-size:14px}#visor .vp span{flex:1}#visor button{min-height:44px;padding:0 12px;border:1px solid #ffffff59;border-radius:8px;background:none;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+#visor .vi{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}#visor .vi::-webkit-scrollbar{display:none}
+#visor .vi>div{position:relative;flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}#visor img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#visor .vp{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:14px}#visor .vp>span{flex:1;line-height:1.3}#visor .vp b{display:block;font-size:17px}
+#visor button{min-height:48px;padding:0 16px;border:1px solid #ffffff80;border-radius:8px;background:#000;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}#visor button:disabled{opacity:.3}#visor [data-vborra]{flex:1;border-color:#d92d2a;background:#d92d2a}#visor [data-vm]{flex:none;width:56px;padding:0;display:grid;place-items:center}#visor svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* entrada: un color liso por tema hasta los bordes (el vídeo tiene el mismo color de fondo) */
 #intro{background:#4c0a17!important}:root[data-tema=cielo] #intro{background:#19487f!important}:root[data-tema=amarillo] #intro{background:#fcce00!important}:root[data-tema=verde] #intro{background:#175b32!important}:root[data-tema=blanco] #intro{background:#fff!important}
@@ -540,7 +543,7 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
     <button class="bell" id="avisos" aria-label="Avisos" style="margin-left:8px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><i id="bdot" hidden></i></button>
   </header>
   <div id="panel" class="panel" hidden><div class="pbox" role="dialog" aria-modal="true" aria-labelledby="ptitle"><div class="shh"><b id="ptitle"></b><button class="lnk" id="pclose">Cerrar</button></div><div id="pbody"></div></div></div>
-  <div id="visor" role="dialog" aria-modal="true" aria-label="Foto" hidden><div class="vi"></div><div class="vp"><span></span><button data-vborra>Borrar</button><button data-vcierra>Cerrar</button></div></div>
+  <div id="visor" role="dialog" aria-modal="true" aria-label="Foto" hidden><div class="vp"><span aria-live="polite"></span><button data-vcierra>Cerrar</button></div><div class="vi"></div><div class="vp"><button data-vm="-1" aria-label="Foto anterior"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button><button data-vborra>Borrar esta foto</button><button data-vm="1" aria-label="Foto siguiente"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button></div></div>
   <div id="pager">
     <section class="pane" aria-label="Equipo"></section>
     <section class="pane" aria-label="Convocatoria"></section>
@@ -1664,7 +1667,7 @@ function pintaCro(){
     <form class="crform" data-crf="cro" novalidate><label>${tm?'Cómo fue la temporada':'Cómo fue el partido'}<textarea class="largo" name="t" maxlength="4000" autocapitalize="sentences">${esc(bor||(c?c.t:''))}</textarea></label>${nomCr()}<button class="cta"${D}>${oc==='cro'?'Guardando…':'Guardar la crónica'}</button></form>${msgCr('cro')}
     <div class="gbtn sm"><button data-cr="noed"${D}>Cancelar</button><button data-cr="borracro"${c?D:' disabled'}>Borrar la crónica</button></div>`
    :`${c?`<p class="crt">${esc(c.t)}</p><small class="crq">${firmaCr(c,'Por ')}</small>`:'<p class="sample">Nadie la ha escrito todavía.</p>'}${msgCr('cro')}<button class="ghost" data-cr="ed"${D}>${bor?'Seguir con lo que estabas escribiendo':c?'Cambiar la crónica':'Escribir la crónica'}</button>`}
-  <h3 class="jh">Fotos</h3>${F.length?`<div class="crf">${F.map(i=>`<button data-foto="${i}" aria-label="Ver la foto ${i}">${FOTO.test(d.fotos[i].mini)?`<img src="${d.fotos[i].mini}" alt="">`:''}</button>`).join('')}</div>`:`<p class="sample">No hay fotos de ${tm?'esta temporada':'este partido'}.</p>`}${msgCr('fot')}
+  <h3 class="jh">Fotos</h3>${F.length?`<div class="crf">${F.map((i,n)=>`<div><button class="crv" data-foto="${i}" aria-label="Ver la foto ${n+1}">${FOTO.test(d.fotos[i].mini)?`<img src="${d.fotos[i].mini}" alt="">`:''}</button>${CR.qf===i?`<div class="crs"><button data-cr="sifoto" data-i="${i}"${D}>Borrar</button><button data-cr="nofoto"${D}>No borrar</button></div>`:`<button class="crq1" data-cr="qfoto" data-i="${i}" aria-label="Borrar la foto ${n+1}"${D}><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></button>`}</div>`).join('')}</div>`:`<p class="sample">No hay fotos de ${tm?'esta temporada':'este partido'}.</p>`}${msgCr('fot')}
   ${F.length<H.length?`<button class="ghost" data-cr="foto"${D}>${oc==='fot'?'Subiendo la foto…':'Añadir una foto'}</button><input type="file" id="crfile" accept="image/*" hidden>`:`<p class="sample" style="margin-top:8px">Caben ${H.length} fotos por ${tm?'temporada':'partido'}. Para poner otra, borra una.</p>`}
   <h3 class="jh">Comentarios</h3>${M.length?M.map(([id,x])=>`<div class="crc"><div><b>${esc(x.by)}</b><span>${esc(cuandoCr(x.at))}</span><button class="crb" data-cr="borracom" data-id="${esc(id)}"${D}>Borrar</button></div><p class="crt">${esc(x.t)}</p></div>`).join(''):'<p class="sample">Todavía no hay comentarios.</p>'}
   <form class="crform" data-crf="com" novalidate><label>Tu comentario<textarea name="t" maxlength="500" autocapitalize="sentences">${esc(leeL('borrador_com_'+k))}</textarea></label>${nomCr()}<button class="cta"${D}>${oc==='com'?'Enviando…':'Enviar el comentario'}</button></form>${msgCr('com')}`}
@@ -1706,23 +1709,37 @@ $('#pbody').addEventListener('click',e=>{let b;if(!CR)return;
   const seguro=t=>{if(b.dataset.seguro)return true;b.dataset.seguro=1;b.textContent=t;return false};
   if(x==='otra'){CR.est='';pintaCro();cargaCro(CR)}
   else if(x==='foto'){ELIGE=!!window.HuellaNativa;$('#crfile').click()}
+  else if(x==='qfoto'||x==='nofoto'){CR.qf=x==='qfoto'?+b.dataset.i:0;pintaCro();const f=$(CR.qf?'#cro [data-cr=nofoto]':'#cro [data-foto]');if(f)f.focus({preventScroll:true})}
+  else if(x==='sifoto')quitaFoto(CR,+b.dataset.i)
   else if(x==='noed'){CR.ed=false;CR.otra=null;CR.msg={};ponL('borrador_cro_'+k,'');pintaCro()}
   else if(x==='ed')haceCr('cro',async C=>{const r=await pideCr(`inter_cronicas/${k}/cronica`,{headers:{'X-Firebase-ETag':'true'}});C.et=r.headers.get('ETag');C.ed=true}).then(()=>{const t=$('#cro .largo');if(t)t.focus()});
   else if(x==='borracro'){if(seguro('Toca otra vez'))haceCr('cro',async C=>{await pideCr(`inter_cronicas/${k}/cronica`,{method:'PUT',body:'null'});C.ed=false;C.otra=null;ponL('borrador_cro_'+k,'')})}
   else if(x==='borracom'){if(seguro('Toca otra vez'))haceCr('com',()=>pideCr(`inter_cronicas/${k}/coment/${b.dataset.id}`,{method:'PUT',body:'null'}))}});
-/* foto a pantalla completa: primero la miniatura y, cuando llega, la grande */
-let VF=null;
-const visor=$('#visor');
-async function verFoto(i){const f=CR.d.fotos[i],si=sitioCr(CR,i),id=si+'/'+f.at,v=VF={i,si},caja=visor.querySelector('.vi'),pie=visor.querySelector('.vp span'),bo=visor.querySelector('[data-vborra]');
-  const pon=u=>{const im=new Image();im.alt='Foto';im.src=u;caja.replaceChildren(im)};
-  delete bo.dataset.seguro;bo.textContent='Borrar';pie.innerHTML=firmaCr(f);caja.replaceChildren();if(FOTO.test(f.mini))pon(f.mini);visor.hidden=false;visor.querySelector('[data-vcierra]').focus();
-  try{let u=VISTAS.get(id);if(!u){u=await(await pideCr('inter_fotos/'+v.si,{lento:1})).json();if(!FOTO.test(u||''))throw 0;VISTAS.set(id,u)}if(VF===v)pon(u)}
-  catch(e){if(VF===v)pie.textContent='No se ha podido cargar la foto entera.'}}
-function cierraVisor(){if(visor.hidden)return false;visor.hidden=true;const b=VF&&$(`#cro [data-foto="${VF.i}"]`);VF=null;visor.querySelector('.vi').replaceChildren();if(b)b.focus({preventScroll:true});return true}
-visor.addEventListener('click',e=>{if(e.target.closest('[data-vcierra]'))return cierraVisor();
-  const b=e.target.closest('[data-vborra]');if(!b||!VF)return;
-  if(!b.dataset.seguro){b.dataset.seguro=1;b.textContent='Toca otra vez';return}
-  const {si}=VF;cierraVisor();haceCr('fot',()=>juntoCr({['inter_cronicas/'+si.replace('/','/fotos/')]:null,['inter_fotos/'+si]:null}))});
+const quitaFoto=(C,i)=>{const si=sitioCr(C,i);C.qf=0;return haceCr('fot',()=>juntoCr({['inter_cronicas/'+si.replace('/','/fotos/')]:null,['inter_fotos/'+si]:null}))};
+/* fotos a pantalla completa: se pasa de una a otra deslizando o con las flechas. De cada una sale primero la miniatura; la grande se baja al llegar a ella */
+let VF=null; /* {C, F: huecos con foto, n: por cuál va} */
+const visor=$('#visor'),vcaja=visor.querySelector('.vi');
+function verFoto(i){const F=huecos(CR).filter(i=>CR.d.fotos[i]);VF={C:CR,F,n:-1};
+  vcaja.replaceChildren(...F.map(i=>{const e=document.createElement('div'),m=CR.d.fotos[i].mini;if(FOTO.test(m))ponImg(e,m);return e}));
+  visor.hidden=false;vcaja.scrollLeft=F.indexOf(i)*vcaja.clientWidth;enFoto(F.indexOf(i));visor.querySelector('[data-vcierra]').focus()}
+const ponImg=(e,u)=>{const im=new Image();im.alt='Foto';im.src=u;e.replaceChildren(im)};
+async function enFoto(n){const v=VF;if(!v||n===v.n||!v.F[n])return;v.n=n;
+  const i=v.F[n],f=v.C.d.fotos[i],si=sitioCr(v.C,i),id=si+'/'+f.at,pie=visor.querySelector('.vp span'),bo=visor.querySelector('[data-vborra]'),e=vcaja.children[n];
+  delete bo.dataset.seguro;bo.textContent='Borrar esta foto';pie.innerHTML=`<b>Foto ${n+1} de ${v.F.length}</b>${firmaCr(f)}`;
+  visor.querySelector('[data-vm="-1"]').disabled=!n;visor.querySelector('[data-vm="1"]').disabled=n===v.F.length-1;
+  if(e.dataset.ok)return;
+  try{let u=VISTAS.get(id);if(!u){u=await(await pideCr('inter_fotos/'+si,{lento:1})).json();if(!FOTO.test(u||''))throw 0;VISTAS.set(id,u)}
+    if(VF===v){ponImg(e,u);e.dataset.ok=1}}
+  catch(x){if(VF===v&&v.n===n){pie.innerHTML=`<b>Foto ${n+1} de ${v.F.length}</b>No se ha podido cargar entera.`;v.n=-1}}}
+vcaja.addEventListener('scroll',()=>{if(VF)enFoto(Math.round(vcaja.scrollLeft/vcaja.clientWidth))},{passive:true});
+const pasaFoto=d=>{const n=Math.round(vcaja.scrollLeft/vcaja.clientWidth)+d;vcaja.scrollTo({left:n*vcaja.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+function cierraVisor(){if(visor.hidden)return false;visor.hidden=true;const b=VF&&$(`#cro [data-foto="${VF.F[VF.n]}"]`);VF=null;vcaja.replaceChildren();if(b)b.focus({preventScroll:true});return true}
+visor.addEventListener('click',e=>{let b;if(e.target.closest('[data-vcierra]'))return cierraVisor();
+  if(b=e.target.closest('[data-vm]'))return pasaFoto(+b.dataset.vm);
+  if(!(b=e.target.closest('[data-vborra]'))||!VF)return;
+  if(!b.dataset.seguro){b.dataset.seguro=1;b.textContent='Toca otra vez para borrarla';return}
+  const {C,F,n}=VF;cierraVisor();if(C===CR&&F[n])quitaFoto(C,F[n])});
+addEventListener('keydown',e=>{if(!visor.hidden&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();pasaFoto(e.key==='ArrowLeft'?-1:1)}});
 /* el teclado encoge la página solo mientras se escribe en un panel (ver MainActivity) */
 document.addEventListener('focusin',e=>{try{window.HuellaNativa.teclado(!!e.target.closest('#pbody')&&e.target.matches('textarea,input:not([type=file])'))}catch(x){}});
 addEventListener('resize',()=>{const a=document.activeElement;if(a&&a.matches('textarea,input')&&a.closest('#pbody'))a.scrollIntoView({block:'center'})});
