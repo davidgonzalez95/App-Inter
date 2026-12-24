@@ -276,9 +276,14 @@ button.row{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
 .temas button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:88px;padding:0 2px;border-radius:14px;border:1px solid var(--line);background:none;cursor:pointer;font-weight:600;font-size:clamp(11px,3.4vw,13px);line-height:1.2}
 .temas button[aria-pressed=true]{border-color:var(--ye);box-shadow:0 0 0 1px var(--ye) inset}
 .temas i{width:32px;height:32px;border-radius:50%;flex:none;box-shadow:0 0 0 2px color-mix(in srgb,var(--ink) 20%,transparent)}
+/* al tocar no sale el recuadro de Android ni el del foco (con teclado sí): el botón se aclara mientras se pulsa */
+:root{-webkit-tap-highlight-color:transparent}
+.toque :focus-visible:not(input,textarea){outline:none!important}
+#app button:not(:disabled):active{opacity:.6}
 .ajt{margin:0 0 8px;font-size:14px;color:var(--mute)}
 .ajr{display:flex;align-items:center;gap:16px;width:100%;min-height:56px;margin-top:18px;padding:14px 0 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);text-align:left;cursor:pointer}
 .ajr .what span{font-size:14px;color:var(--mute)}.ajr:disabled{cursor:default}.ajr:disabled .sw{opacity:.4}
+.ajr.pri{margin-top:0;padding-top:0;border-top:0}#avm .list{margin-top:14px}#avm~.ajt{margin-top:24px}
 .sw{position:relative;flex:none;width:50px;height:30px;border-radius:8px;background:color-mix(in srgb,var(--ink) 45%,var(--panel));transition:background .18s}
 .sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:6px;background:#fff;transition:transform .18s}
 [aria-checked=true]>.sw{background:var(--gr)}[aria-checked=true]>.sw::after{transform:translateX(20px)}
@@ -1453,6 +1458,8 @@ let TEMA='';try{TEMA=localStorage.getItem('tema')||''}catch(e){}
 function aplicaTema(){try{window.HuellaNativa&&HuellaNativa.tema&&HuellaNativa.tema(TEMA||'')}catch(e){}if(TEMA)document.documentElement.dataset.tema=TEMA;else delete document.documentElement.dataset.tema;
   try{window.HuellaNativa&&HuellaNativa.color&&HuellaNativa.color(getComputedStyle(document.documentElement).getPropertyValue('--bu').trim().replace(/^#(.)(.)(.)$/,'#$1$1$2$2$3$3'),TEMA==='amarillo'||TEMA==='blanco'||TEMA==='cielo')}catch(e){}}
 aplicaTema();
+addEventListener('pointerdown',()=>document.documentElement.classList.add('toque'),true);
+addEventListener('keydown',e=>{if(/^(Tab|Arrow)/.test(e.key))document.documentElement.classList.remove('toque')},true);
 const panel=$('#panel');let lastFocus=null;
 const pbox=panel.querySelector('.pbox');
 function abrir(tit,html,etq){const ya=!panel.hidden;if(tit)pbox.setAttribute('aria-labelledby','ptitle'),pbox.removeAttribute('aria-label');else pbox.removeAttribute('aria-labelledby'),pbox.setAttribute('aria-label',etq||'');lastFocus=ya?lastFocus:document.activeElement;$('#ptitle').textContent=tit;$('#pbody').innerHTML=html;pbox.classList.remove('rul');pbox.style.transform='';pbox.scrollTop=0;panel.hidden=false;
@@ -1505,14 +1512,20 @@ function avisos(){
   if(running(vv))L.push(['#ff3b30',`En directo: Inter ${vv.gl}-${vv.gv} ${esc(vv.rival)}`,'Toca para seguirlo.',2]);
   const ult=MATCHES[0];if(ult){const [a,b]=ult.h?ult.s:[ult.s[1],ult.s[0]];L.push(['var(--mute)',`Último resultado: ${a>b?'victoria':a<b?'derrota':'empate'} ${ult.s[0]}-${ult.s[1]}`,`${vsName(ult)} · jornada ${ult.j}`,3])}
   return L}
-function pintaDot(){const L=avisos();$('#bdot').hidden=!L.some(x=>x[0]==='var(--rd)'||x[0]==='var(--ye)'||x[0]==='#ff3b30')}
-$('#avisos').addEventListener('click',()=>abrir('Avisos',`<div class="list av-l">${avisos().map(([c,a,b,g])=>`<button class="row" data-goto="${g}"><span class="dot" style="background:${c}"></span><div class="what"><b>${a}</b><span>${b}</span></div></button>`).join('')}</div>${avMovil()}`));
+/* el punto rojo de la campana sale si hay partido en directo, faltan jugadores o no has dicho si vas */
+const conPunto=x=>x[0]==='var(--rd)'||x[0]==='var(--ye)'||x[0]==='#ff3b30';
+function pintaDot(){$('#bdot').hidden=!avisos().some(conPunto)}
+function avisosHTML(){const L=avisos(),
+  f=([c,a,b,g])=>`<button class="row" data-goto="${g}">${c?`<span class="dot" style="background:${c}"></span>`:''}<div class="what"><b>${a}</b><span>${b}</span></div></button>`,
+  sec=(t,l)=>l.length?`<p class="ajt">${t}</p><div class="list av-l">${l.map(f).join('')}</div>`:'';
+  return avMovil()+sec('Por esto sale el punto rojo en la campana',L.filter(conPunto))+sec('Partidos',L.filter(x=>!conPunto(x)).map(x=>['',...x.slice(1)]))}
+$('#avisos').addEventListener('click',()=>abrir('Avisos',avisosHTML()));
 /* avisos de gol en el móvil (solo en el APK): encenderlos o apagarlos, y lo que Android tenga bloqueado */
 function avMovil(){let s;try{s=JSON.parse(window.HuellaNativa.avisosEstado())}catch(e){return ''}
-  const f=(k,c,a,b)=>`<button class="row" data-avm="${k}"${k==='on'?` role="switch" aria-checked="${s.on}"`:''}><span class="dot" style="background:${c}"></span><div class="what"><b>${a}</b><span>${b}</span></div></button>`;
-  return `<div id="avm" class="list av-l" style="margin-top:14px">${f('on',s.on?'var(--gr)':'var(--mute)',s.on?'Avisos de gol activados':'Avisos de gol apagados',s.on?'Te llegan aunque tengas la app cerrada. Toca para apagarlos.':'Toca para que te avise el móvil cuando haya un gol.')
+  const f=(k,c,a,b)=>`<div class="list av-l"><button class="row" data-avm="${k}"><span class="dot" style="background:${c}"></span><div class="what"><b>${a}</b><span>${b}</span></div></button></div>`;
+  return `<div id="avm"><button class="ajr pri" data-avm="on" role="switch" aria-checked="${s.on}"><span class="what"><b>Avisarme de los goles</b><span>${s.on?'Te llega una notificación cuando alguien apunta un gol, aunque tengas la app cerrada.':'No te llega ninguna notificación de los goles.'}</span></span><i class="sw"></i></button>`
     +(s.on&&!s.permiso?f('permiso','var(--rd)','Android bloquea las notificaciones','Toca para permitirlas. Sin eso no llega ningún aviso.'):'')
-    +(s.on&&s.permiso&&!s.bateria?f('bateria','var(--ye)','Que el móvil no corte los avisos','Toca y elige Permitir, para que el ahorro de batería no los pare.'):'')}</div>`}
+    +(s.on&&s.permiso&&!s.bateria?f('bateria','var(--ye)','El ahorro de batería puede cortar los avisos','Toca y elige Permitir para que no los corte.'):'')+'</div>'}
 const pintaAvm=()=>{const d=$('#avm');if(d&&!panel.hidden)d.outerHTML=avMovil()};
 $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-avm]');if(!b)return;const k=b.dataset.avm,N=window.HuellaNativa;
   if(k==='on'){N.avisosPon(b.getAttribute('aria-checked')!=='true');pintaAvm();$('[data-avm="on"]').focus()}else if(k==='permiso')N.avisosPermiso();else N.avisosBateria()});
