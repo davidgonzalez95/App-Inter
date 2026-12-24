@@ -490,6 +490,11 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 .plist .rt{font-size:15.5px;line-height:1.35}
 #freto label{display:block;font-size:13px;font-weight:600;color:var(--mute)}#freto textarea{display:block;width:100%;height:84px;margin-top:6px;padding:11px 12px;resize:none;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);background:var(--bg);color:var(--ink);font:600 17px/1.4 Inter,sans-serif}
 :is(.brul,.rueda,.rpie button,#freto textarea):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* camiseta con el dorsal en la tabla de jugadores: se toca para cambiarlo */
+.gj .tj{display:flex;align-items:center;margin:-9px 0}.gj .dj{flex:none;display:grid;place-items:center;width:40px;min-height:44px;margin:0 4px 0 -5px;padding:0;border:0;background:none;color:inherit;cursor:pointer}.dj .cam{width:30px;height:28.7px}.dj .cam b{font-size:13px;padding-top:3px}:root[data-tema=blanco] .dj .cam b{font-size:12px}.ex .dj .cam{opacity:.6}.gj .dj:focus-visible{outline:2px solid var(--rad);outline-offset:-2px}
+@media (max-width:400px){.jgt{font-size:13px}.jgt th,.jgt td{padding-left:3px;padding-right:3px}.jgt th{font-size:12px}.jgt td:first-child,.jgt th:first-child{width:20px}.gj .dj{width:33px;margin:0 2px 0 -4px}.dj .cam{width:26px;height:25px}.dj .cam b{font-size:12px}}
+@media (max-width:345px){.jgt{font-size:12px}.jgt th,.jgt td{padding-left:1px;padding-right:1px}.jgt th{font-size:10.5px}.jgt td:first-child,.jgt th:first-child{width:16px}.gj .dj{width:28px;margin:0 1px 0 -3px}.dj .cam{width:23px;height:22px}.dj .cam b{font-size:11px}}
+#fdj input{font-weight:600;font-size:20px}
 /* crónica, fotos y comentarios de un partido */
 #cro{margin-top:18px}#cro .jh{margin:20px 0 8px}
 .crt{margin:0;font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.crq{display:block;margin-top:4px;font-size:13px;color:var(--mute)}
@@ -691,7 +696,7 @@ function tablaGol(){const T=new Map();let sin=0;
   LGM.filter(m=>delInter(m)&&(RJ==='all'||m[0]===RJ)).forEach(m=>{const d=golesDe(m);if(!d)return;
     [d.g,d.a].forEach((l,c)=>l.forEach(([i,n])=>{const f=T.get(i)||[J[i].n,0,0];f[c+1]+=n;T.set(i,f)}));
     sin+=Math.max(0,d.gf-d.g.reduce((a,x)=>a+x[1],0))});
-  return{L:[...T.values()].map(x=>[...x,(ALL.find(p=>p.name===x[0])||{}).d]),sin}}
+  return{L:[...T.values()].map(x=>[...x,dorsalDe(x[0])]),sin}}
 /* orden de la tabla: n nombre · d dorsal · g goles · a asistencias; otra vez la misma columna, al revés. Sin dorsal, siempre al final */
 let GO='g',GINV=false;
 const ordenaGol=L=>{const s=GINV?-1:1,abc=(a,b)=>a[0].localeCompare(b[0],'es');
@@ -700,8 +705,8 @@ const cabGol=(c,t,l)=>{const y=c===GO;return `<button data-go="${c}" aria-presse
 function golesHTML(){const {L,sin}=tablaGol(),z=c=>L.reduce((a,x)=>a+x[c],0),f=(n,g,a,c='',d='')=>`<div class="row gar${c}"><i>${d}</i><span>${n}</span><b>${g}</b><b>${a}</b></div>`;
   if(!L.length&&!sin)return `<section class="jg"><p class="sample jdes">Todavía no hay goles apuntados${RJ==='all'?'':' en esta jornada'}.</p></section>`;
   return `<section class="jg"><div class="list">${f(cabGol('n','Jugador','nombre'),cabGol('g','Goles','goles'),cabGol('a','Asist.','asistencias'),' gah',cabGol('d','Nº','dorsal'))}${ordenaGol(L).map(x=>f(esc(x[0]),x[1]||'–',x[2]||'–','',camiseta(x[3]??'–'))).join('')}${sin?f('Sin apuntar',sin,'–',' gsin'):''}${f('Total',z(1)+sin,z(2),' gto')}</div></section>`}
-/* un jugador en la ficha del partido, con su camiseta; el dorsal es el de ahora, y quien ya no está en la plantilla lleva un guion */
-const filaG=([i,n])=>`<div><i>${camiseta((ALL.find(p=>p.name===J[i].n)||{}).d??'–')}</i><span>${esc(J[i].n)}</span><b>${n}</b></div>`;
+/* un jugador en la ficha del partido, con su camiseta; el dorsal es el de ahora, y quien no tiene lleva un guion */
+const filaG=([i,n])=>`<div><i>${camiseta(dorsalDe(J[i].n)??'–')}</i><span>${esc(J[i].n)}</span><b>${n}</b></div>`;
 function verGoles(k){let m=LGM.find(m=>m[1]===k&&delInter(m));if(!m)return;m=marcador(m);const d=golesDe(m),en=m[4]===ME,pl=m[6]!=null;
   const l=(t,L,sin,no)=>`<h3 class="jh">${t}</h3>${L.length||sin?`<div class="gpl">${L.map(filaG).join('')}${sin?`<div class="gsin"><i></i><span>Sin apuntar</span><b>${sin}</b></div>`:''}</div>`:`<p class="sample">${no}</p>`}`;
   const lado=(n,g)=>`<div>${escu(n)}<span>${esc(n)}</span><b>${pl?g:''}</b></div>`;
@@ -1038,6 +1043,10 @@ function ponClaves(){CLAVES=new Map();const G={};E.m.forEach(m=>(G[m[1]]=G[m[1]]
     const li=of&&L.find(m=>+m[3]===of[0]);if(li)da(li,0);   /* el de la liga, siempre el primero */
     L.forEach(m=>{const i=O.indexOf(claveR(m[2]));if(!CLAVES.has(m)&&i>=0&&!us.has(i))da(m,i)});
     L.forEach(m=>{if(CLAVES.has(m))return;let i=0;while(us.has(i))i++;da(m,i)})})}
+/* dorsal de un jugador: el de la plantilla y, si ya no está, el que se le haya puesto a mano (DORS, por nombre) */
+let DORS={};try{DORS=limpiaDor(JSON.parse(localStorage.getItem('dorsales')||'{}'))}catch(e){}
+function limpiaDor(o){return Object.fromEntries(Object.entries(o||{}).filter(([k,v])=>k&&Number.isInteger(v)&&v>=0&&v<100))}
+const enPlan=n=>ALL.find(p=>llano(p.name)===llano(n)),dorsalDe=n=>{const p=enPlan(n);return p?p.d??null:DORS[llano(n)]??null};
 const claveM=m=>CLAVES.get(m)||m[1];
 const refresca=()=>{recalcula();rerenderStats();repintaRes()};
 const activo=p=>p.t.includes(CUR)||ALL.some(a=>a.name===p.n);
@@ -1116,11 +1125,11 @@ function jugadores(){
   /* al revés: el puesto no cambia, y los que no tienen el dato siguen al final */
   if(SS.inv&&k!=null){const con=L.filter(x=>k==='n'||x[k]!=null),sin=L.filter(x=>!con.includes(x));L.splice(0,L.length,...con.reverse(),...sin)}
   /* una sola lista: los que siguen, en negrita; los que ya no están, en gris */
-  const fila=x=>`<tr data-p="${x.p.id}" class="${activo(x.p)?'ac':'ex'}" tabindex="0"><td>${x.n}</td><td>${esc(x.p.n)}</td>${ops.map(([c])=>`<td class="${c===k?'on':''}">${cifra(x[c])}</td>`).join('')}</tr>`;
+  const fila=x=>`<tr data-p="${x.p.id}" class="${activo(x.p)?'ac':'ex'}" tabindex="0"><td>${x.n}</td><td><span class="tj"><button class="dj" data-dj="${x.p.id}" aria-label="Dorsal de ${esc(x.p.n)}: ${dorsalDe(x.p.n)??'sin número'}. Cambiar">${camiseta(dorsalDe(x.p.n)??'–')}</button>${esc(x.p.n)}</span></td>${ops.map(([c])=>`<td class="${c===k?'on':''}">${cifra(x[c])}</td>`).join('')}</tr>`;
   const cab=(c,t)=>cabOrd('ord',c,t,c===k,SS.inv);
   const ver=SS.full?L:L.slice(0,10),mixta=L.some(x=>!activo(x.p));
-  const tabla=`${mixta?'<p class="gx ch"><b class="ac">En negrita</b>, los que siguen en la plantilla.</p>':''}<div class="tw2"><table class="gj"><thead><tr><th></th>${cab('n','Jugador')}${ops.map(([c])=>cab(c,CAB[c])).join('')}</tr></thead><tbody>${ver.map(fila).join('')}</tbody></table></div>
-    ${L.length?'':'<p class="gx">Nadie todavía.</p>'}${L.length>10?`<button class="gv" data-full>${SS.full?'Ver solo los 10 primeros':`Ver los ${L.length}`}</button>`:''}${k==='po'?'':'<p class="gx ch">Portero: partidos que jugó de portero.</p>'}`;
+  const tabla=`${mixta?'<p class="gx ch"><b class="ac">En negrita</b>, los que siguen en la plantilla.</p>':''}<div class="tw2"><table class="gj jgt"><thead><tr><th></th>${cab('n','Jugador')}${ops.map(([c])=>cab(c,CAB[c])).join('')}</tr></thead><tbody>${ver.map(fila).join('')}</tbody></table></div>
+    ${L.length?'':'<p class="gx">Nadie todavía.</p>'}${L.length>10?`<button class="gv" data-full>${SS.full?'Ver solo los 10 primeros':`Ver los ${L.length}`}</button>`:''}<p class="gx ch">Toca una camiseta para cambiar el dorsal.</p>${k==='po'?'':'<p class="gx ch">Portero: partidos que jugó de portero.</p>'}`;
   let h=seccion('Jugadores',ex,(ops.length>1?radios(ops,k,'cat','Ordenar por'):'')+falta+(s==='all'?radios([[1,'Plantilla actual'],[0,'Todos']],SS.only,'only','Qué jugadores'):'')+tabla);
   if(k!=='pj'&&k!=='n'&&hay(k)){
     const R=quien.filter(x=>x[k]>0).sort((a,b)=>b[k]-a[k]),t=R.reduce((a,x)=>a+x[k],0),T=R.slice(0,5),o=t-T.reduce((a,x)=>a+x[k],0);
@@ -1446,7 +1455,7 @@ P[0].innerHTML=equipo();ajustaClasif();P[1].innerHTML=convocatoria();P[2].innerH
 try{ASIS=JSON.parse(localStorage.getItem('asis2')||'{}');LIVE=normPart(JSON.parse(localStorage.getItem('live')||'null'))}catch(e){}
 refresca();paintAsis();paintLive();FIRMA=firma();setInterval(pulso,1000);document.addEventListener('visibilitychange',()=>document.hidden||pulso());
 let cur=0;
-function setTab(i){cur=i;tabs.forEach((b,j)=>b.setAttribute('aria-selected',String(j===i)));rayaTab()}
+function setTab(i){cur=i;if(i>2&&NB)traeDor();tabs.forEach((b,j)=>b.setAttribute('aria-selected',String(j===i)));rayaTab()}
 /* cada pestaña ocupa lo que pide su texto, con el mismo hueco entre todas; la raya sigue a la elegida */
 function rayaTab(){const b=tabs[cur],s=$('#tabs').style;if(!b.offsetWidth)return;s.setProperty('--x',b.offsetLeft+'px');s.setProperty('--w',b.offsetWidth+'px')}
 new ResizeObserver(rayaTab).observe($('#tabs'));document.fonts&&document.fonts.ready.then(rayaTab);
@@ -1527,6 +1536,7 @@ PST.addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-t]'))return abreTemp(b.dataset.t,b.dataset.tcat);
   if(b=T.closest('[data-k]')){abreSub(()=>SS.scope=b.dataset.k);return}
   if(b=T.closest('[data-part]'))return abreEd(b.dataset.part);
+  if(b=T.closest('[data-dj]'))return verDorsal(J[+b.dataset.dj].n);
   if(b=T.closest('[data-gm]'))return verPart(b.dataset.gm);
   if(b=T.closest('[data-tmem]'))return verTemp(+b.dataset.tmem);
   if(b=T.closest('[data-p]')){abreSub(()=>SS.sel=+b.dataset.p);return}
@@ -1716,6 +1726,31 @@ $('#pbody').addEventListener('click',e=>{let b;if(!CR)return;
   else if(x==='borracro'){if(seguro('Toca otra vez'))haceCr('cro',async C=>{await pideCr(`inter_cronicas/${k}/cronica`,{method:'PUT',body:'null'});C.ed=false;C.otra=null;ponL('borrador_cro_'+k,'')})}
   else if(x==='borracom'){if(seguro('Toca otra vez'))haceCr('com',()=>pideCr(`inter_cronicas/${k}/coment/${b.dataset.id}`,{method:'PUT',body:'null'}))}});
 const quitaFoto=(C,i)=>{const si=sitioCr(C,i);C.qf=0;return haceCr('fot',()=>juntoCr({['inter_cronicas/'+si.replace('/','/fotos/')]:null,['inter_fotos/'+si]:null}))};
+/* ---------- dorsales de quienes ya no están en la plantilla ----------
+   Los de la plantilla van con ella. Los demás, en un hueco de inter_cronicas que no es de ningún partido, como texto {nombre: número}:
+   así valen las reglas de Firebase ya publicadas. */
+const RUTAD='inter_cronicas/2000-00-00/cronica';let dorT=0;
+const leeDor=x=>{try{return limpiaDor(JSON.parse(x.t))}catch(e){return {}}};
+function ponDor(o){if(JSON.stringify(o)===JSON.stringify(DORS))return;DORS=o;ponL('dorsales',JSON.stringify(o));refresca()}
+async function traeDor(){if(!NB||document.hidden||Date.now()-dorT<5000)return;dorT=Date.now();try{ponDor(leeDor(await(await pideCr(RUTAD)).json()))}catch(e){}}
+/* si otro móvil escribe a la vez, Firebase lo rechaza (412) y se vuelve a juntar con lo suyo */
+async function guardaDor(n,d){for(let i=0;i<6;i++){const g=await pideCr(RUTAD,{headers:{'X-Firebase-ETag':'true'}}),o=leeDor(await g.json());
+    if(d==null)delete o[llano(n)];else o[llano(n)]=d;
+    const r=await fetch(urlCr(RUTAD),{method:'PUT',headers:{'If-Match':g.headers.get('ETag')},body:JSON.stringify({t:JSON.stringify(o),by:'app',at:AHORA}),signal:AbortSignal.timeout(15000)});
+    if(r.status===412)continue;if(!r.ok)throw r;dorT=Date.now();return ponDor(o)}throw 0}
+let DJ='';
+function verDorsal(n){DJ=n;const d=dorsalDe(n);
+  abrir('Dorsal de '+n,`<form id="fdj" class="crform" novalidate><div class="fcam">${camiseta(d??'–')}</div><label>Dorsal<input name="d" inputmode="numeric" maxlength="2" autocomplete="off" value="${d??''}"></label>
+   <p class="crx" role="status"></p><button class="cta">Guardar el dorsal</button></form><p class="sample" style="margin:10px 0 0">${enPlan(n)?'Cambia también en la plantilla. ':'Ya no está en la plantilla. '}Lo ve todo el equipo. Para dejarlo sin número, borra el que tiene.</p>`)}
+$('#pbody').addEventListener('input',e=>{const f=e.target.closest('#fdj');if(!f)return;const v=e.target.value=e.target.value.replace(/\D/g,''),o=v!==''&&enPlan(DJ)&&ALL.find(p=>p.d===+v&&p!==enPlan(DJ));
+  f.querySelector('.fcam b').textContent=v===''?'–':+v;f.querySelector('.crx').textContent=o?`El ${+v} ya lo lleva ${o.name}.`:''});
+$('#pbody').addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fdj')return;e.preventDefault();
+  const v=f.elements.d.value,d=v===''?null:+v,n=DJ,p=enPlan(n),b=f.querySelector('.cta');
+  if(p){guardaPlan(listaP().map(x=>x[0]===p.n?[x[0],x[1],d]:x));return cerrar()}
+  b.disabled=true;b.textContent='Guardando…';
+  try{await guardaDor(n,d);if(f.isConnected)cerrar()}
+  catch(x){if(f.isConnected){b.disabled=false;b.textContent='Guardar el dorsal';f.querySelector('.crx').textContent=errCr(x)}}});
+document.addEventListener('visibilitychange',()=>setTimeout(traeDor,300));setInterval(traeDor,60000);
 /* fotos a pantalla completa: se pasa de una a otra deslizando o con las flechas. De cada una sale primero la miniatura; la grande se baja al llegar a ella */
 let VF=null; /* {C, F: huecos con foto, n: por cuál va} */
 const visor=$('#visor'),vcaja=visor.querySelector('.vi');
@@ -1848,7 +1883,7 @@ function nube(){
     COLA[p]=v;guarda('nube_cola',COLA);envia()}}}
 (async()=>{
   try{
-    if(!window.claude){ME_N=0;NB=nube();return}
+    if(!window.claude){ME_N=0;NB=nube();traeDor();return}
     if(!window.claude||!claude.use)return;
     db=await claude.use('db');if(!db)return;
     db.collection('asis').onSnapshot(q=>{online=true;const A={};q.docs.forEach(d=>{const v=d.data();(A[v.match]||(A[v.match]={}))[v.n]=v.a});ASIS=A;paintAsis()},()=>{online=false;paintAsis()});

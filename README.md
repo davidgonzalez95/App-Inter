@@ -13,3 +13,5 @@ Sin servidor: a la hora de cada partido una alarma arranca `Directo.java`, un se
 La convocatoria, la plantilla y los partidos con sus goles se guardan en Firebase Realtime Database, bajo `equipos/inter`. Está abierta a propósito: no hay que identificarse. `firebase/database.rules.json` son las reglas recomendadas (limitan el formato e impiden borrarlo todo de golpe); se pegan a mano en la consola de Firebase, no se publican solas.
 
 La crónica, los comentarios y las fotos de cada partido van en `equipos/inter_cronicas` y `equipos/inter_fotos`, por la fecha del partido (o `2011-00-00` para una temporada entera de las que no tienen partidos sueltos) y aparte de `equipos/inter`, que cada móvil baja entero. Las fotos se reducen en el móvil a 300 KB como mucho, con seis por partido, para no salir del plan gratuito. Si un Excel nuevo trae un día con varios partidos, hay que añadirlo a `DOBLES` en `index.html`, en el mismo orden, para que las fotos no puedan cambiar de partido.
+
+Los dorsales de quienes ya no están en la plantilla van en `equipos/inter_cronicas/2000-00-00/cronica`, como texto JSON `{nombre: número}`, para no tener que cambiar las reglas.
