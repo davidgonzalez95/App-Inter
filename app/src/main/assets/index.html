@@ -1780,7 +1780,7 @@ function muestraVideo(){state='enter';try{NAT&&NAT.preparar&&NAT.preparar()}catc
   if(salta){entraYa();return}
   const va=()=>{if(state==='enter'&&!tAnim)tAnim=performance.now()};
   if(escT)va();else{ESCP.then(va);setTimeout(()=>{if(state==='enter'&&!tAnim)enterApp(false)},1500)}}
-/* doble toque en la entrada: se salta la animación y se abre la app (la huella se sigue pidiendo si el móvil la tiene) */
+/* un toque en la entrada: se salta la animación y se abre la app (la huella se sigue pidiendo si el móvil la tiene) */
 
 function saltaIntro(){salta=true;
   if(state==='enter')entraYa();
