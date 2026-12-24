@@ -473,20 +473,21 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 .sec path{stroke:var(--aro);stroke-width:1.2;stroke-linejoin:round}
 .pbox.rul{max-height:calc(100vh - 12px);max-height:calc(100dvh - 12px)}.rul .shh{margin-bottom:4px}
 .rul .gn{margin-bottom:12px}
-.rueda{position:relative;width:min(300px,100%,max(200px,100vh - 404px));aspect-ratio:1;margin:0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rueda{position:relative;width:min(300px,100%,max(200px,100vh - 416px));aspect-ratio:1;margin:0 auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rueda>svg{display:block;width:100%;height:100%;overflow:visible}
 #rgira{will-change:transform;border-radius:50%}#rgira text{font:600 13px Inter,system-ui,sans-serif;dominant-baseline:central;text-anchor:end}#rgira.pocos text{font-size:15px}
 #rgira .aro{fill:none;stroke:var(--aro);stroke-width:7}#rgira .clavo{fill:var(--panel)}
 #rgira .sec{transition:opacity .3s}#rgira.ya .sec:not(.sale){opacity:.28}
+#rgira .fuera path{fill:color-mix(in srgb,var(--ink) 17%,var(--panel))}#rgira .fuera text{fill:var(--mute)}#rgira.ya .fuera:not(.sale){opacity:.6}
 .rueda .lengua{position:absolute;left:50%;top:-9px;width:22px;height:32px;margin-left:-11px;transform-origin:50% 6px;overflow:visible}.lengua path{fill:var(--rd);stroke:var(--panel);stroke-width:2;stroke-linejoin:round}
 .reje{position:absolute;inset:32%;border-radius:50%;background:var(--panel);box-shadow:0 0 0 4px var(--aro);display:grid;place-items:center}
 .reje .cam{width:74%;height:auto;aspect-ratio:48/46}.reje .cam b{font-size:30px;padding-top:7px}
-.rnom{height:34px;margin-top:10px;text-align:center;font:800 32px/34px "Barlow Condensed",Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rnom{height:42px;margin-top:4px;text-align:center;font:800 32px/42px "Barlow Condensed",Inter,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rque{margin:0;height:20px;text-align:center;font-size:13.5px;line-height:20px;color:var(--mute)}
 .rcinta{height:50px;overflow:hidden;margin:2px 0 12px}.rcinta p{margin:0;height:50px;display:grid;place-content:center;text-align:center;font-size:17px;line-height:23px;font-weight:600;overflow-wrap:anywhere;text-wrap:balance}
 .rul .cta:disabled{opacity:.55;cursor:default}
-.rpie{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.rpie button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 8px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:8px;background:none;color:var(--ink);font-size:14.5px;font-weight:600;white-space:nowrap;cursor:pointer}.rpie button:disabled{opacity:.4;cursor:default}
-.rpie svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rpie b{min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--ink);color:var(--panel);font-size:13px;line-height:22px;text-align:center;font-variant-numeric:tabular-nums}
+.rpie{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}.rpie button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;padding:0 2px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:8px;background:none;color:var(--ink);font-size:13px;font-weight:600;white-space:nowrap;cursor:pointer}.rpie button:disabled{opacity:.4;cursor:default}
+.rpie svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.rpie b{position:absolute;left:calc(50% + 14px);top:6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ink);color:var(--panel);font-size:12px;line-height:20px;text-align:center;font-variant-numeric:tabular-nums}
 .rlis{margin:0;padding:0;list-style:none}.rlis li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}.rlis li:last-child{border-bottom:0}.rlis b,.rlis span{display:block;line-height:1.35}.rlis span{font-size:14px;color:var(--mute)}.rlis .cam{width:42px;height:40px}.rlis .cam b{font-size:18px}
 .plist .rt{font-size:15.5px;line-height:1.35}
 #freto label{display:block;font-size:13px;font-weight:600;color:var(--mute)}#freto textarea{display:block;width:100%;height:84px;margin-top:6px;padding:11px 12px;resize:none;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);background:var(--bg);color:var(--ink);font:600 17px/1.4 Inter,sans-serif}
@@ -1413,9 +1414,10 @@ const RICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wi
 const azar=l=>l[Math.floor(Math.random()*l.length)];
 /* los convocados (o toda la plantilla si no hay nadie) que aún no han salido */
 const rPool=()=>{const c=convocados(RUL.k);return c.length?c:ALL};
-const rFaltan=()=>rPool().filter(p=>!RUL[RM].some(x=>x[0]===p.n));
+const haSalido=p=>RUL[RM].some(x=>x[0]===p.n);
+const rFaltan=()=>rPool().filter(p=>!haSalido(p));
 /* quiénes entran ahora en la rueda y con qué datos: si cambia con la ruleta abierta, se vuelve a pintar */
-let RF='';
+let RF='',RA=0; /* RA: ángulo en que está la rueda */
 const firmaRul=()=>JSON.stringify(rPool().map(p=>[p.n,p.name,p.d]));
 const sigueRul=n=>rPool().some(p=>p.n===n);
 /* cambia la convocatoria o la plantilla, aquí o en otro móvil. A medio giro se espera a que pare */
@@ -1423,54 +1425,57 @@ function refrescaRul(){
   if(RV!=='rueda'||panel.hidden||firmaRul()===RF)return;const go=$('#rgo');if(go&&go.disabled)return;
   const f=document.activeElement;
   verRuleta(f===go?'#rgo':f&&f.dataset.ru==='modo'?`[data-v=${f.dataset.v}]`:f&&f.dataset.ru?`[data-ru=${f.dataset.ru}]`:null)}
-/* el último resultado, con la rueda de ahora: quedan los que faltan y el que acaba de salir, bajo la lengüeta */
+/* el último resultado, con los convocados de ahora: el que acaba de salir sigue bajo la lengüeta */
 function ajustaSal(){
   if(!RRES)return;const id=RRES.p.n;if(!sigueRul(id)){RRES=null;return}
-  const L=rPool().filter(p=>p.n===id||!RUL[RM].some(x=>x[0]===p.n)),i=L.findIndex(p=>p.n===id);
+  const L=rPool(),i=L.findIndex(p=>p.n===id);
   if(JSON.stringify(L)===JSON.stringify(RRES.L))return;
   Object.assign(RRES,{L,i,p:L[i],g:-i*360/doble(L).length})}
 function abreRuleta(){const m=partido(),k=m?mkey(m):'';if(RUL.k!==k){RUL={k,c:[],p:[]};guardaRul()}
   RM=vivo(m).estado==='previa'?'c':'p';RRES=null;verRuleta()}
-/* rueda dibujada con los que quedan; el primero queda centrado bajo la lengüeta */
+/* rueda con todos los convocados; los que ya han salido (sal) siguen en su sitio, en gris.
+   Sin girar, bajo la lengüeta queda el primero que falta por salir */
 /* con número impar de jugadores cada uno sale dos veces (enfrente): así los colores siempre alternan */
 const doble=L=>L.length>1&&L.length%2?[...L,...L]:L;
-function ruedaSVG(L0){const L=doble(L0),n=L.length,n0=L0.length,a=2*Math.PI/n,pt=(r,t)=>`${(150+r*Math.sin(t)).toFixed(2)} ${(150-r*Math.cos(t)).toFixed(2)}`;
+function ruedaSVG(L0,sal){const L=doble(L0),n=L.length,n0=L0.length,a=2*Math.PI/n,pt=(r,t)=>`${(150+r*Math.sin(t)).toFixed(2)} ${(150-r*Math.cos(t)).toFixed(2)}`;
   const col=i=>i%2+1,corto=s=>s.length>10?s.slice(0,9).trim()+'…':s;
   return `<svg id="rgira" class="${n<9?'pocos':''}" viewBox="0 0 300 300" aria-hidden="true">${L.map((p,i)=>{const c=col(i),d=n===1?'M150 5a145 145 0 1 1-.01 0z':`M150 150L${pt(145,(i-.5)*a)}A145 145 0 ${n<2?1:0} 1 ${pt(145,(i+.5)*a)}z`;
-    return `<g class="sec" data-i="${i}" data-p="${i%n0}"><path d="${d}" fill="var(--g${c})"/><text x="270" y="150" fill="var(--t${c})" transform="rotate(${(i*360/n-90).toFixed(3)} 150 150)">${esc(corto(p.name))}</text></g>`}).join('')}
+    return `<g class="sec${sal(p)?' fuera':''}" data-i="${i}" data-p="${i%n0}"><path d="${d}" fill="var(--g${c})"/><text x="270" y="150" fill="var(--t${c})" transform="rotate(${(i*360/n-90).toFixed(3)} 150 150)">${esc(corto(p.name))}</text></g>`}).join('')}
    <circle class="aro" cx="150" cy="150" r="145"/>${n>1?L.map((_,i)=>{const [x,y]=pt(145,(i+.5)*a).split(' ');return `<circle class="clavo" cx="${x}" cy="${y}" r="2.4"/>`}).join(''):''}</svg>`}
 function verRuleta(foco){RV='rueda';RG++;ajustaSal();RF=firmaRul();
-  const T=rPool(),L=rFaltan(),R=RRES,hay=RUL[RM].length,rueda=R?R.L:L.length?L:T;
+  const T=rPool(),L=rFaltan(),R=RRES,hay=RUL[RM].length;
   abrir('Ruleta',!T.length?'<p class="sample">Añade antes a los jugadores en Convocatoria.</p>':`<div class="gn" role="tablist">${['c','p'].map(k=>`<button role="tab" aria-selected="${RM===k}" data-ru="modo" data-v="${k}">${RTIT[k]}</button>`).join('')}</div>
-   <div class="rueda" data-ru="gira">${ruedaSVG(rueda)}<svg class="lengua" id="rleng" viewBox="0 0 22 32" aria-hidden="true"><path d="M2 5a9 5 0 0 1 18 0L11 30z"/></svg><div class="reje">${camiseta(R?dor(R.p):'?')}</div></div>
+   <div class="rueda" data-ru="gira">${ruedaSVG(T,p=>haSalido(p)&&!(R&&R.p.n===p.n))}<svg class="lengua" id="rleng" viewBox="0 0 22 32" aria-hidden="true"><path d="M2 5a9 5 0 0 1 18 0L11 30z"/></svg><div class="reje">${camiseta(R?dor(R.p):'?')}</div></div>
    <div class="rnom" id="rnom">${R?esc(R.p.name):L.length?'¿A quién le toca?':'Ya han salido todos'}</div>
-   <p class="rque" id="rque">${R?RQUE[RM]+':':L.length?`${L.length===T.length?`${L.length} ${convocados(RUL.k).length?(L.length===1?'convocado':'convocados'):(L.length===1?'jugador':'jugadores')} en la ruleta`:`Quedan ${L.length} de ${T.length} · ${T.length-L.length===1?'ya ha salido 1':'ya han salido '+(T.length-L.length)}`}`:''}</p>
+   <p class="rque" id="rque">${R?RQUE[RM]+':':L.length?`${L.length===T.length?`${L.length} ${convocados(RUL.k).length?(L.length===1?'convocado':'convocados'):(L.length===1?'jugador':'jugadores')} en la ruleta`:`${L.length===1?'Falta':'Faltan'} ${L.length} de ${T.length} por salir`}`:''}</p>
    <div class="rcinta"><div id="rcin">${R?`<p>${esc(R.t)}</p>`:''}</div></div>
    <span id="rvoz" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
    <button class="cta" id="rgo" data-ru="${L.length?'gira':'cero'}">${L.length?(hay?'Girar otra vez':'Girar'):'Volver a empezar'}</button>
-   <div class="rpie"><button data-ru="salidos"${hay?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>Han salido${hay?`<b>${hay}</b>`:''}</button><button data-ru="retos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>Cambiar retos</button></div>`);
+   <div class="rpie"><button data-ru="salidos"${hay?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10M3.5 6l1.2 1.2L7 5M3.5 12l1.2 1.2L7 11M3.5 18l1.2 1.2L7 17"/></svg>Han salido${hay?`<b>${hay}</b>`:''}</button><button data-ru="retos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></svg>Cambiar retos</button><button data-ru="borra"${hay?'':' disabled'}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.6 10a8 8 0 1 1-.4 4"/></svg><span>Reiniciar</span></button></div>`);
   pbox.classList.add('rul');
-  if(R){$('#rgira').style.transform=`rotate(${R.g}deg)`;marcaSale(R.i)}
+  if(T.length){RA=R?R.g:L.length?-T.indexOf(L[0])*360/doble(T).length:0;$('#rgira').style.transform=`rotate(${RA}deg)`;if(R)marcaSale(R.i)}
   const b=foco&&$('#pbody').querySelector(foco);if(b)b.focus({preventScroll:true})}
 const marcaSale=i=>{const s=$('#rgira'),g=s.querySelector(`[data-i="${i}"]`);s.querySelectorAll(`[data-p="${g.dataset.p}"]`).forEach(x=>x.classList.add('sale'));s.classList.add('ya')};
 const NATR=window.HuellaNativa||null;
 function gira(){
   const L=rFaltan();if($('#rgo').disabled||!L.length)return;
   if(!retos().length)return verRetos();
-  RRES=null;verRuleta('#rgo');
-  const yo=++RG,W=doble(L),n=W.length,paso=360/n,i=Math.floor(Math.random()*n),p=W[i];
+  const g0=RA;RRES=null;verRuleta('#rgo');
+  /* gira con todos, pero solo se sortea entre los que faltan */
+  const T=rPool(),W=doble(T),n=W.length,paso=360/n,p=azar(L),i=azar(W.map((q,j)=>j).filter(j=>W[j].n===p.n)),yo=++RG;
   const usados=RUL[RM].map(x=>x[1]),libres=retos().filter(t=>!usados.includes(t)),t=azar(libres.length?libres:retos());
   const quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* se para en cualquier punto del sector que ha salido, no siempre en el centro */
-  const fin=360*6-i*paso+(Math.random()-.5)*paso*(n>1?.76:.1),dur=quieto?1:4600;
+  const para=-i*paso+(Math.random()-.5)*paso*(n>1?.76:.1),fin=para+360*Math.ceil((g0+360*5-para)/360),dur=quieto?1:4600;
   const w=$('#rgira'),le=$('#rleng'),nu=$('.reje .cam b'),nom=$('#rnom'),go=$('#rgo');
   try{NATR&&NATR.preparar&&NATR.preparar()}catch(e){}
   go.disabled=true;go.textContent='Girando…';$('#rque').textContent='';
-  let t0=0,antes=0,ult=0,flex=0;
+  w.style.transform=`rotate(${g0}deg)`; /* sigue desde donde se quedó */
+  let t0=0,antes=Math.floor(g0/paso+.5),ult=0,flex=0;
   const cuadro=now=>{
     if(yo!==RG||panel.hidden)return;
     if(!t0)t0=ult=now;
-    const x=Math.min(1,(now-t0)/dur),g=fin*(1-Math.pow(1-x,3.4)),c=Math.floor(g/paso+.5);
+    const x=Math.min(1,(now-t0)/dur),g=g0+(fin-g0)*(1-Math.pow(1-x,3.4)),c=Math.floor(g/paso+.5);
     w.style.transform=`rotate(${g}deg)`;
     /* cada clavo que pasa empuja la lengüeta */
     if(c!==antes){antes=c;flex=1;try{NATR&&NATR.tic&&NATR.tic()}catch(e){}}else flex*=Math.exp(-(now-ult)/70);ult=now;
@@ -1489,7 +1494,7 @@ function gira(){
       if(!sigueRul(p.n))return yaNo(p);
       cinta.innerHTML=`<p>${esc(t)}</p>`;an.cancel();
       RUL[RM].push([p.n,t,p.name]);guardaRul();
-      RRES={L,i,p,t,g:fin%360};
+      RRES={L:T,i,p,t,g:fin%360};
       try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}
       verRuleta('#rgo');$('#rvoz').textContent=`${p.name}. ${RQUE[RM]}: ${t}`}).catch(()=>{})};
   requestAnimationFrame(cuadro)}
@@ -1497,7 +1502,7 @@ function gira(){
 function yaNo(p){RRES=null;verRuleta('#rgo');if($('#rque'))$('#rque').textContent=$('#rvoz').textContent=`${p.name} ya no está convocado. Gira otra vez.`}
 function verSalidos(){RV='salidos';RG++;
   abrir('Ya han salido',`<ul class="rlis">${[...RUL[RM]].reverse().map(([n,t,nom])=>{const p=ALL.find(x=>x.n===n);return `<li>${camiseta(p?dor(p):'–')}<div><b>${esc(p?p.name:nom||'—')}</b><span>${esc(t)}</span></div></li>`}).join('')}</ul>
-   <button class="cta" data-ru="volver">Volver a la ruleta</button><button class="ghost" data-ru="cero">Empezar de nuevo con todos</button>`);pbox.classList.add('rul')}
+   <button class="cta" data-ru="volver">Volver a la ruleta</button><button class="ghost" data-ru="cero">Empezar de cero con todos</button>`);pbox.classList.add('rul')}
 function verRetos(foco){RV='retos';RG++;const l=retos();
   abrir('Retos: '+RTIT[RM].toLowerCase(),`<p class="sample">${l.length?`${l.length} ${l.length===1?'reto':'retos'}. Toca uno para cambiarlo o quitarlo.`:'No queda ningún reto. Añade alguno para poder girar.'}</p>
    <button class="cta" data-ru="reto" data-v="-1">Añadir reto</button>
@@ -1522,6 +1527,8 @@ $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-ru]');i
   if(x==='gira')return gira();
   if(x==='modo'){if(v!==RM){RM=v;RRES=null;verRuleta(`[data-v=${v}]`)}return}
   if(x==='cero'){RUL[RM]=[];guardaRul();RRES=null;return verRuleta('#rgo')}
+  if(x==='borra'&&!b.dataset.seguro){b.dataset.seguro=1;b.querySelector('span').textContent='Toca otra vez';return}
+  if(x==='borra'){if($('#rgo').disabled)return;RUL[RM]=[];guardaRul();RRES=null;return verRuleta('#rgo')}
   if(x==='volver')return verRuleta('#rgo');
   if(x==='salidos')return verSalidos();
   if(x==='retos')return verRetos(typeof RV==='number'?RV:null);
