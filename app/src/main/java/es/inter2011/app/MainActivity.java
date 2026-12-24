@@ -91,6 +91,18 @@ public class MainActivity extends AppCompatActivity {
             o.write(b);
         }
     }
+    // Dictar la crónica. El permiso del micrófono se pide la primera vez que se toca el botón.
+    private Dictado dictado;
+    private final ActivityResultLauncher<String> pideMicro = registerForActivityResult(new ActivityResultContracts.RequestPermission(), si -> {
+        if (si) dictado().empieza(); else diDictado("error", "permiso");
+    });
+    private Dictado dictado() {
+        if (dictado == null) dictado = new Dictado(this, this::diDictado);
+        return dictado;
+    }
+    private void diDictado(String tipo, String texto) {
+        web.evaluateJavascript("window.dictado&&window.dictado(" + JSONObject.quote(tipo) + "," + JSONObject.quote(texto) + ")", null);
+    }
     // Se está escribiendo en un panel: entonces la web se encoge para que el teclado no lo tape.
     private volatile boolean escribiendo;
     // Color liso de la entrada de cada tema: se usa desde el primer instante para que no salga otro color antes de la animación.
@@ -405,6 +417,21 @@ public class MainActivity extends AppCompatActivity {
             runOnUiThread(() -> { escribiendo = si; ViewCompat.requestApplyInsets(getWindow().getDecorView()); });
         }
 
+        // Dictado: la web recibe lo que se va entendiendo en window.dictado(tipo, texto).
+        @JavascriptInterface
+        public boolean dictaHay() { return Dictado.hay(MainActivity.this); }
+        @JavascriptInterface
+        public void dicta() {
+            runOnUiThread(() -> {
+                if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) dictado().empieza();
+                else pideMicro.launch(Manifest.permission.RECORD_AUDIO);
+            });
+        }
+        @JavascriptInterface
+        public void dictaFin() { runOnUiThread(() -> dictado().termina()); }
+        @JavascriptInterface
+        public void dictaCorta() { runOnUiThread(() -> dictado().corta()); }
+
         // La web avisa del color de su cabecera para pintar igual la barra de estado.
         @JavascriptInterface
         public void color(String hex, boolean claro) {
@@ -423,7 +450,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override protected void onResume() { super.onResume(); Avisos.appVisible = true; }
-    @Override protected void onPause() { Avisos.appVisible = false; super.onPause(); }
+    @Override protected void onPause() { Avisos.appVisible = false; if (dictado != null) dictado.corta(); super.onPause(); }
 
     private void prepararAvisos() {
         Avisos.canales(this);

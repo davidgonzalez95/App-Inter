@@ -501,6 +501,7 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 .fotya{margin-top:12px}.fotya .cta{display:flex;align-items:center;justify-content:center;gap:10px}.fotya .cta svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.ult{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;margin:12px 0 0}.cpc+.ult{margin-top:34px}.ult span{flex:1;font-size:13px;line-height:1.35;color:var(--mute)}.ult b{display:block;font-size:15.5px;font-weight:600;color:var(--ink)}.ult .cta{flex:none;width:auto;min-height:46px;padding:0 16px;font-size:15px}
 #fdj input{font-weight:600;font-size:20px}
 /* crónica, fotos y comentarios de un partido */
+.dic{display:flex;align-items:center;justify-content:center;gap:10px;min-height:48px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);border-radius:8px;background:none;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}.dic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.dic.va{border-color:#d92d2a;background:#d92d2a;color:#fff}.dic i{width:12px;height:12px;border-radius:2px;background:#fff}#dicm{margin:0;font-weight:400}
 #cro{margin-top:18px}#cro .jh{margin:20px 0 8px}
 .crt{margin:0;font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}.crq{display:block;margin-top:4px;font-size:13px;color:var(--mute)}
 .crf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.crf button{padding:0;border:0;border-radius:8px;overflow:hidden;aspect-ratio:1;background:var(--hi);cursor:pointer}.crf>div{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--hi)}.crf .crv{display:block;width:100%;height:100%}.crf .crq1{position:absolute;top:0;right:0;width:44px;height:44px;display:grid;place-items:center;background:none;border-radius:0;aspect-ratio:auto}.crq1 svg{width:32px;height:32px;padding:7px;border-radius:50%;background:#000000b3;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -1666,7 +1667,7 @@ const pbox=panel.querySelector('.pbox');
 function abrir(tit,html,etq){const ya=!panel.hidden;if(tit)pbox.setAttribute('aria-labelledby','ptitle'),pbox.removeAttribute('aria-label');else pbox.removeAttribute('aria-labelledby'),pbox.setAttribute('aria-label',etq||'');lastFocus=ya?lastFocus:document.activeElement;$('#ptitle').textContent=tit;$('#pbody').innerHTML=html;pbox.classList.remove('rul');pbox.style.transform='';pbox.scrollTop=0;panel.hidden=false;
   if(!ya)try{history.pushState({panel:1},'')}catch(e){}$('#pclose').focus()}
 /* cerrar: deslizando hacia abajo; si se abrió con una entrada en el historial, se quita (botón atrás del móvil) */
-function cerrar(desdeAtras){if(panel.hidden)return;FICHA=null;RV=null;RG++;
+function cerrar(desdeAtras){if(panel.hidden)return;cortaDic();FICHA=null;RV=null;RG++;
   const fin=()=>{panel.hidden=true;pbox.style.transform='';pbox.style.transition='';if(lastFocus&&document.contains(lastFocus))lastFocus.focus()};
   pbox.style.transition='transform .22s ease-in';pbox.style.transform='translateY(100%)';setTimeout(fin,220);
   if(!desdeAtras&&history.state&&history.state.panel)try{history.back()}catch(e){}}
@@ -1768,7 +1769,7 @@ const urlCr=p=>RAIZ+(p?'/'+p:'')+'.json';
 async function pideCr(p,o,q=''){const r=await fetch(urlCr(p)+q,{signal:AbortSignal.timeout(o&&o.lento?60000:15000),...o});if(!r.ok)throw r;return r}
 /* varias rutas a la vez: o se guardan todas o ninguna (la foto y su miniatura) */
 const juntoCr=o=>pideCr('',{method:'PATCH',body:JSON.stringify(o),lento:1});
-function abreCro(k,n=1){if(!NB)return;CR={k,pg:Array.from({length:n},(_,i)=>k.slice(0,-1)+(+k.slice(-1)+i)),d:null,est:'',msg:{}};pintaCro();cargaCro(CR)}
+function abreCro(k,n=1){cortaDic();if(!NB)return;CR={k,pg:Array.from({length:n},(_,i)=>k.slice(0,-1)+(+k.slice(-1)+i)),d:null,est:'',msg:{}};pintaCro();cargaCro(CR)}
 const huecos=C=>C.pg.flatMap((_,p)=>[1,2,3,4,5,6].map(i=>p*6+i)),sitioCr=(C,n)=>C.pg[Math.floor((n-1)/6)]+'/'+((n-1)%6+1);
 /* lo de un partido o una temporada: de las claves de más solo se usan las fotos, con su número seguido */
 async function traeCr(C){const T=await Promise.all(C.pg.map(async k=>await(await pideCr('inter_cronicas/'+k)).json()||{})),d={...T[0],fotos:{}};
@@ -1778,6 +1779,27 @@ async function cargaCro(C){const v=C.v=(C.v||0)+1;
   try{const d=await traeCr(C);if(v!==C.v)return;C.d=d;C.est='ok';HAYF.set(C.k,Object.keys(d.fotos).length>0);FT[C.k]=Date.now();pulso()}
   catch(e){if(v!==C.v)return;if(C.est!=='ok')C.est=e&&e.status===401?'no':'red'}
   if(C===CR)pintaCro()}
+/* dictar la crónica: escucha el móvil (Dictado.java) y aquí llega el texto. Se añade al final de lo que ya hubiera y queda en el borrador.
+   DIC: {k, base: lo ya seguro, fin: esperando lo último} */
+let DIC=null,DICM='';
+const HAYDIC=()=>{try{return !!window.HuellaNativa&&!!HuellaNativa.dictaHay&&HuellaNativa.dictaHay()}catch(e){return false}};
+const MICRO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>',campoDic=()=>$('#cro [data-crf=cro] textarea');
+/* tras un punto, mayúscula; si no, sigue la frase */
+const sumaDic=(a,t)=>{a=a.replace(/[ \t]+$/,'');return(!a||/[.!?…\n]$/.test(a)?(a&&!a.endsWith('\n')?a+' ':a)+t[0].toUpperCase():a+' '+t[0])+t.slice(1)};
+function pintaDic(){const t=campoDic(),b=$('#cro .dic');if(!t||!b)return;const si=!!DIC;
+  t.readOnly=si;b.classList.toggle('va',si);b.disabled=si&&DIC.fin;b.innerHTML=si?`<i></i>${DIC.fin?'Acabando…':'Terminar'}`:MICRO+'Dictar';
+  const g=t.form.querySelector('.cta');g.disabled=si||!!CR.oc;$('#dicm').textContent=si?(DIC.oye?'Te escucho. Habla cerca del móvil, sin prisa.':'Preparando el micrófono…'):DICM}
+function ponDic(v,ya){const t=campoDic();if(ya)ponL('borrador_cro_'+DIC.k,v);if(t&&CR.k===DIC.k){t.value=v;t.scrollTop=t.scrollHeight}}
+function tocaDic(){if(DIC){DIC.fin=1;pintaDic();return HuellaNativa.dictaFin()}
+  const t=campoDic();if(!t)return;t.blur();DICM='';DIC={k:CR.k,base:t.value};pintaDic();HuellaNativa.dicta()}
+function cortaDic(){DICM='';if(!DIC)return;if(DIC.par)ponDic(sumaDic(DIC.base,DIC.par),1);DIC=null;pintaDic();try{HuellaNativa.dictaCorta()}catch(e){}}
+window.dictado=(tipo,x)=>{if(!DIC){if(tipo==='oye')HuellaNativa.dictaCorta();return}
+  if(tipo==='oye'){DIC.oye=1;return pintaDic()}
+  if(tipo==='parcial'){DIC.par=x;return ponDic(sumaDic(DIC.base,x).slice(0,4000))}
+  if(tipo==='texto'){DIC.par='';const v=sumaDic(DIC.base,/[.!?…,;:]$/.test(x)?x:x+'.');DIC.base=v.slice(0,4000);ponDic(DIC.base,1);
+    if(v.length>=4000){cortaDic();DICM='No cabe más texto.';pintaDic()}return}
+  DICM=tipo==='error'?{permiso:'Falta el permiso del micrófono. Actívalo en los ajustes del móvil: Aplicaciones, Inter, Permisos.',red:'Para dictar hace falta conexión. Lo que ya está escrito no se pierde.',idioma:'El reconocimiento de voz de este móvil no tiene el español. Descárgalo en los ajustes de Google.'}[x]||'No se ha podido dictar. Prueba otra vez.':'Repásalo antes de guardar.';
+  ponDic(DIC.base);DIC=null;pintaDic()};
 const firmaCr=(x,pre='')=>`${x.by?pre+esc(x.by)+' · ':''}${esc(cuandoCr(x.at))}`;
 const nomCr=()=>`<label>Tu nombre<input name="by" maxlength="30" autocomplete="off" autocapitalize="words" value="${esc(leeL('firma_nombre'))}"></label>`;
 const msgCr=c=>`<p class="crx" role="status">${esc(CR.msg[c]||'')}</p>`;
@@ -1786,13 +1808,14 @@ function pintaCro(){
   if(est!=='ok'){s.innerHTML=`<h3 class="jh">Crónica, fotos y comentarios</h3><p class="sample">${est==='no'?'Todavía no están activados. Falta un paso en Firebase.':est==='red'?'No se han podido cargar. Mira si tienes conexión.':'Cargando…'}</p>${est==='red'?'<button class="ghost" data-cr="otra">Volver a intentarlo</button>':''}`;return}
   const c=d.cronica,H=huecos(CR),F=H.filter(i=>d.fotos[i]),tm=CR.pg.length>1,M=Object.entries(d.coment||{}).sort((a,b)=>a[1].at-b[1].at),bor=leeL('borrador_cro_'+k);
   s.innerHTML=`<h3 class="jh">Crónica</h3>${ed?`${CR.otra?`<div class="crot"><p class="crt">${esc(CR.otra.t)}</p><small class="crq">${firmaCr(CR.otra,'Por ')}</small></div>`:''}
-    <form class="crform" data-crf="cro" novalidate><label>${tm?'Cómo fue la temporada':'Cómo fue el partido'}<textarea class="largo" name="t" maxlength="4000" autocapitalize="sentences">${esc(bor||(c?c.t:''))}</textarea></label>${nomCr()}<button class="cta"${D}>${oc==='cro'?'Guardando…':'Guardar la crónica'}</button></form>${msgCr('cro')}
+    <form class="crform" data-crf="cro" novalidate><label>${tm?'Cómo fue la temporada':'Cómo fue el partido'}<textarea class="largo" name="t" maxlength="4000" autocapitalize="sentences">${esc(bor||(c?c.t:''))}</textarea></label>${HAYDIC()?`<button type="button" class="dic" data-cr="dicta"${D}></button><p class="crx" id="dicm" role="status"></p>`:''}${nomCr()}<button class="cta"${D}>${oc==='cro'?'Guardando…':'Guardar la crónica'}</button></form>${msgCr('cro')}
     <div class="gbtn sm"><button data-cr="noed"${D}>Cancelar</button><button data-cr="borracro"${c?D:' disabled'}>Borrar la crónica</button></div>`
    :`${c?`<p class="crt">${esc(c.t)}</p><small class="crq">${firmaCr(c,'Por ')}</small>`:'<p class="sample">Nadie la ha escrito todavía.</p>'}${msgCr('cro')}<button class="ghost" data-cr="ed"${D}>${bor?'Seguir con lo que estabas escribiendo':c?'Cambiar la crónica':'Escribir la crónica'}</button>`}
   <h3 class="jh" id="crfot">Fotos</h3>${F.length?`<div class="crf">${F.map((i,n)=>`<div><button class="crv" data-foto="${i}" aria-label="Ver la foto ${n+1}">${FOTO.test(d.fotos[i].mini)?`<img src="${d.fotos[i].mini}" alt="">`:''}</button>${CR.qf===i?`<div class="crs"><button data-cr="sifoto" data-i="${i}"${D}>Borrar</button><button data-cr="nofoto"${D}>No borrar</button></div>`:`<button class="crq1" data-cr="qfoto" data-i="${i}" aria-label="Borrar la foto ${n+1}"${D}><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg></button>`}</div>`).join('')}</div>`:`<p class="sample">No hay fotos de ${tm?'esta temporada':'este partido'}.</p>`}${msgCr('fot')}
   ${F.length<H.length?`<button class="ghost" data-cr="foto"${D}>${oc==='fot'?'Subiendo la foto…':'Añadir una foto'}</button>`:`<p class="sample" style="margin-top:8px">Caben ${H.length} fotos por ${tm?'temporada':'partido'}. Para poner otra, borra una.</p>`}
   <h3 class="jh">Comentarios</h3>${M.length?M.map(([id,x])=>`<div class="crc"><div><b>${esc(x.by)}</b><span>${esc(cuandoCr(x.at))}</span><button class="crb" data-cr="borracom" data-id="${esc(id)}"${D}>Borrar</button></div><p class="crt">${esc(x.t)}</p></div>`).join(''):'<p class="sample">Todavía no hay comentarios.</p>'}
   <form class="crform" data-crf="com" novalidate><label>Tu comentario<textarea name="t" maxlength="500" autocapitalize="sentences">${esc(leeL('borrador_com_'+k))}</textarea></label>${nomCr()}<button class="cta"${D}>${oc==='com'?'Enviando…':'Enviar el comentario'}</button></form>${msgCr('com')}`;
+  pintaDic();
   if(CR.baja){if(!oc)CR.baja=0;$('#crfot').scrollIntoView({block:'start'})}}
 /* hace algo en Firebase con los botones apagados; al acabar vuelve a pedir el partido, por si otro también ha escrito */
 async function haceCr(c,f){const C=CR;if(C.oc)return;C.oc=c;C.msg={};pintaCro();
@@ -1836,11 +1859,13 @@ $('#pbody').addEventListener('click',e=>{let b;if(!CR)return;
   if(b=e.target.closest('[data-foto]'))return verFoto(+b.dataset.foto);
   if(!(b=e.target.closest('[data-cr]')))return;const x=b.dataset.cr,k=CR.k;
   const seguro=t=>{if(b.dataset.seguro)return true;b.dataset.seguro=1;b.textContent=t;return false};
+  if(x!=='dicta')cortaDic();
   if(x==='otra'){CR.est='';pintaCro();cargaCro(CR)}
   else if(x==='foto')eligeFoto()
   else if(x==='qfoto'||x==='nofoto'){CR.qf=x==='qfoto'?+b.dataset.i:0;pintaCro();const f=$(CR.qf?'#cro [data-cr=nofoto]':'#cro [data-foto]');if(f)f.focus({preventScroll:true})}
   else if(x==='sifoto')quitaFoto(CR,+b.dataset.i)
-  else if(x==='noed'){CR.ed=false;CR.otra=null;CR.msg={};ponL('borrador_cro_'+k,'');pintaCro()}
+  else if(x==='dicta')tocaDic()
+  else if(x==='noed'){cortaDic();CR.ed=false;CR.otra=null;CR.msg={};ponL('borrador_cro_'+k,'');pintaCro()}
   else if(x==='ed')haceCr('cro',async C=>{const r=await pideCr(`inter_cronicas/${k}/cronica`,{headers:{'X-Firebase-ETag':'true'}});C.et=r.headers.get('ETag');C.ed=true}).then(()=>{const t=$('#cro .largo');if(t)t.focus()});
   else if(x==='borracro'){if(seguro('Toca otra vez'))haceCr('cro',async C=>{await pideCr(`inter_cronicas/${k}/cronica`,{method:'PUT',body:'null'});C.ed=false;C.otra=null;ponL('borrador_cro_'+k,'')})}
   else if(x==='borracom'){if(seguro('Toca otra vez'))haceCr('com',()=>pideCr(`inter_cronicas/${k}/coment/${b.dataset.id}`,{method:'PUT',body:'null'}))}});
