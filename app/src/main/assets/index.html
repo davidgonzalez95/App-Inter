@@ -566,29 +566,51 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 </div>
 
 <script src="estadisticas.js"></script>
+<script src="liga.js"></script>
 <script>
 {
 const day=864e5, now=Date.now();
 const at=(d,h)=>{const x=new Date(now+d*day);x.setHours(h,0,0,0);return x};
 const ME='Inter de Mitente';
-const LIGA='Juegos Municipales de Las Rozas · Fútbol 7 Tercera División 26/27 · Grupo D';
-const FUENTE='https://juegosmunicipales.lasrozas.es/es/competition/view/129542-futbol-7-senior-tercera-division-2627';
-/* Liga oficial, consultada 2026-12-21 */
-const LGM=[[1, "2026-10-18", "18:00", "San José de Las Matas · F7 A", "Always Flying F.C.", "Trenbolona FC", 0, 16, 3750355], [1, "2026-10-18", "18:00", "San José de Las Matas · F7 B", "CD La Sierra", "Pasatheunikos C.F.", 0, 8, 3750356], [1, "2026-10-18", "19:00", "La Dehesa · F7 Sur Recinto Ferial", "West Jamón", "Bilawal FC", 7, 2, 3750357], [1, "2026-10-18", "19:00", "La Dehesa · F7 A", "Racing de Las Rozas", "Los Andes F.C.", 3, 3, 3750358], [1, "2026-10-18", "19:00", "La Dehesa · F7 B", "Malakito de Memphis", "Consejo de Sabios FC", 1, 3, 3750359], [1, "2026-10-18", "19:15", "San José de Las Matas · F7 B", "Inter de Mitente", "Maracatón CF", 4, 9, 3750360], [2, "2026-10-25", "18:00", "San José de Las Matas · F7 A", "Consejo de Sabios FC", "Inter de Mitente", 5, 3, 3750385], [2, "2026-10-25", "18:00", "San José de Las Matas · F7 B", "Los Andes F.C.", "Malakito de Memphis", 4, 3, 3750386], [2, "2026-10-25", "19:00", "La Dehesa · F7 Sur Recinto Ferial", "Bilawal FC", "Racing de Las Rozas", 9, 2, 3750387], [2, "2026-10-25", "19:00", "La Dehesa · F7 A", "Pasatheunikos C.F.", "West Jamón", 3, 1, 3750388], [2, "2026-10-25", "19:00", "La Dehesa · F7 B", "Trenbolona FC", "CD La Sierra", 5, 1, 3750389], [2, "2026-10-25", "19:15", "San José de Las Matas · F7 B", "Jägger de Múnich", "Always Flying F.C.", 5, 2, 3750390], [3, "2026-11-08", "18:00", "San José de Las Matas · F7 A", "CD La Sierra", "Jägger de Múnich", 0, 1, 3750415], [3, "2026-11-08", "18:00", "San José de Las Matas · F7 B", "West Jamón", "Trenbolona FC", 3, 3, 3750416], [3, "2026-11-08", "19:00", "La Dehesa · F7 Sur Recinto Ferial", "Racing de Las Rozas", "Pasatheunikos C.F.", 0, 1, 3750417], [3, "2026-11-08", "19:00", "La Dehesa · F7 A", "Malakito de Memphis", "Bilawal FC", 3, 6, 3750418], [3, "2026-11-08", "19:00", "La Dehesa · F7 B", "Inter de Mitente", "Los Andes F.C.", 4, 3, 3750419], [3, "2026-11-08", "19:15", "San José de Las Matas · F7 A", "Maracatón CF", "Consejo de Sabios FC", 4, 4, 3750420], [4, "2026-11-15", "18:00", "San José de Las Matas · F7 A", "Los Andes F.C.", "Maracatón CF", 3, 7, 3750445], [4, "2026-11-15", "18:00", "San José de Las Matas · F7 B", "Bilawal FC", "Inter de Mitente", 3, 4, 3750446], [4, "2026-11-15", "19:00", "La Dehesa · F7 Sur Recinto Ferial", "Trenbolona FC", "Racing de Las Rozas", 7, 2, 3750448], [4, "2026-11-15", "19:00", "La Dehesa · F7 B", "Always Flying F.C.", "CD La Sierra", 0, 3, 3750450], [4, "2026-11-15", "20:15", "La Dehesa · F7 B", "Pasatheunikos C.F.", "Malakito de Memphis", 3, 1, 3750447], [4, "2026-11-15", "20:15", "La Dehesa · F7 A", "Jägger de Múnich", "West Jamón", 5, 2, 3750449], [5, "2026-11-22", "17:45", "La Dehesa · F7 B", "West Jamón", "Always Flying F.C.", 7, 1, 3750475], [5, "2026-11-22", "17:45", "La Dehesa · F7 Sur Recinto Ferial", "Racing de Las Rozas", "Jägger de Múnich", 4, 5, 3750476], [5, "2026-11-22", "18:00", "San José de Las Matas · F7 A", "Malakito de Memphis", "Trenbolona FC", 2, 3, 3750477], [5, "2026-11-22", "18:00", "San José de Las Matas · F7 B", "Maracatón CF", "Bilawal FC", 7, 2, 3750479], [5, "2026-11-22", "19:00", "La Dehesa · F7 A", "Consejo de Sabios FC", "Los Andes F.C.", 4, 4, 3750480], [5, "2026-11-22", "19:15", "San José de Las Matas · F7 B", "Inter de Mitente", "Pasatheunikos C.F.", 3, 6, 3750478], [6, "2026-11-29", "17:45", "La Dehesa · F7 A", "Bilawal FC", "Consejo de Sabios FC", 0, 1, 3750505], [6, "2026-11-29", "17:45", "La Dehesa · F7 Sur Recinto Ferial", "Trenbolona FC", "Inter de Mitente", 6, 1, 3750507], [6, "2026-11-29", "18:00", "San José de Las Matas · F7 A", "Always Flying F.C.", "Racing de Las Rozas", 3, 9, 3750509], [6, "2026-11-29", "18:00", "San José de Las Matas · F7 B", "CD La Sierra", "West Jamón", 4, 10, 3750510], [6, "2026-11-29", "19:15", "San José de Las Matas · F7 A", "Jägger de Múnich", "Malakito de Memphis", 6, 4, 3750508], [6, "2026-12-19", "20:00", "La Dehesa · F7 Norte Recinto Ferial", "Pasatheunikos C.F.", "Maracatón CF", 3, 4, 3750506], [7, "2026-12-13", "18:00", "San José de Las Matas · F7 A", "Racing de Las Rozas", "CD La Sierra", 5, 2, 3750535], [7, "2026-12-13", "18:00", "San José de Las Matas · F7 B", "Malakito de Memphis", "Always Flying F.C.", 7, 4, 3750536], [7, "2026-12-13", "19:00", "La Dehesa · F7 Sur Recinto Ferial", "Inter de Mitente", "Jägger de Múnich", 3, 3, 3750537], [7, "2026-12-13", "19:00", "La Dehesa · F7 A", "Maracatón CF", "Trenbolona FC", 1, 5, 3750538], [7, "2026-12-13", "19:00", "La Dehesa · F7 B", "Consejo de Sabios FC", "Pasatheunikos C.F.", 3, 2, 3750539], [7, "2026-12-13", "19:15", "San José de Las Matas · F7 A", "Los Andes F.C.", "Bilawal FC", 2, 8, 3750540], [8, "2026-12-20", "17:45", "La Dehesa · F7 Sur Recinto Ferial", "Pasatheunikos C.F.", "Los Andes F.C.", 6, 5, 3750565], [8, "2026-12-20", "17:45", "La Dehesa · F7 A", "Trenbolona FC", "Consejo de Sabios FC", 3, 3, 3750566], [8, "2026-12-20", "17:45", "La Dehesa · F7 B", "Jägger de Múnich", "Maracatón CF", 1, 2, 3750567], [8, "2026-12-20", "19:15", "San José de Las Matas · F7 A", "CD La Sierra", "Malakito de Memphis", 5, 6, 3750569], [8, "2026-12-20", "19:15", "San José de Las Matas · F7 B", "West Jamón", "Racing de Las Rozas", 6, 8, 3750570], [8, "2026-12-20", "20:30", "San José de Las Matas · F7 B", "Always Flying F.C.", "Inter de Mitente", 0, 6, 3750568], [9, "2027-01-10", "18:00", "San José de Las Matas · F7 A", "Malakito de Memphis", "West Jamón", null, null, 3750595], [9, "2027-01-10", "18:00", "San José de Las Matas · F7 B", "Inter de Mitente", "CD La Sierra", null, null, 3750596], [9, "2027-01-10", "19:00", "La Dehesa · F7 Sur Recinto Ferial", "Maracatón CF", "Always Flying F.C.", null, null, 3750597], [9, "2027-01-10", "19:00", "La Dehesa · F7 A", "Consejo de Sabios FC", "Jägger de Múnich", null, null, 3750598], [9, "2027-01-10", "19:00", "La Dehesa · F7 B", "Los Andes F.C.", "Trenbolona FC", null, null, 3750599], [9, "2027-01-10", "19:15", "San José de Las Matas · F7 A", "Bilawal FC", "Pasatheunikos C.F.", null, null, 3750600], [10, "2027-01-17", "17:45", "La Dehesa · F7 A", "Trenbolona FC", "Bilawal FC", null, null, 3750625], [10, "2027-01-17", "19:15", "San José de Las Matas · F7 B", "Always Flying F.C.", "Consejo de Sabios FC", null, null, 3750627], [10, "2027-01-17", "19:15", "San José de Las Matas · F7 A", "CD La Sierra", "Maracatón CF", null, null, 3750628], [10, "2027-01-17", "20:15", "La Dehesa · F7 Sur Recinto Ferial", "West Jamón", "Inter de Mitente", null, null, 3750629], [10, "2027-01-17", "20:15", "La Dehesa · F7 B", "Racing de Las Rozas", "Malakito de Memphis", null, null, 3750630], [10, "2027-01-17", "20:30", "San José de Las Matas · F7 A", "Jägger de Múnich", "Los Andes F.C.", null, null, 3750626], [11, "2027-01-24", "16:45", "San José de Las Matas · F7 A", "Inter de Mitente", "Racing de Las Rozas", null, null, 3750655], [11, "2027-01-24", "17:45", "La Dehesa · F7 B", "Maracatón CF", "West Jamón", null, null, 3750656], [11, "2027-01-24", "17:45", "La Dehesa · F7 A", "Los Andes F.C.", "Always Flying F.C.", null, null, 3750658], [11, "2027-01-24", "18:00", "San José de Las Matas · F7 B", "Bilawal FC", "Jägger de Múnich", null, null, 3750659], [11, "2027-01-24", "19:00", "La Dehesa · F7 Sur Recinto Ferial", "Pasatheunikos C.F.", "Trenbolona FC", null, null, 3750660], [11, "2027-01-24", "20:30", "San José de Las Matas · F7 B", "Consejo de Sabios FC", "CD La Sierra", null, null, 3750657], [12, "2027-01-31", "15:15", "La Dehesa · F7 Sur Recinto Ferial", "Jägger de Múnich", "Pasatheunikos C.F.", null, null, 3750685], [12, "2027-01-31", "16:45", "San José de Las Matas · F7 A", "Always Flying F.C.", "Bilawal FC", null, null, 3750686], [12, "2027-01-31", "19:00", "La Dehesa · F7 Sur Recinto Ferial", "West Jamón", "Consejo de Sabios FC", null, null, 3750688], [12, "2027-01-31", "20:15", "La Dehesa · F7 Sur Recinto Ferial", "CD La Sierra", "Los Andes F.C.", null, null, 3750687], [12, "2027-01-31", "20:15", "La Dehesa · F7 A", "Racing de Las Rozas", "Maracatón CF", null, null, 3750689], [12, "2027-01-31", "20:15", "La Dehesa · F7 B", "Malakito de Memphis", "Inter de Mitente", null, null, 3750690], [13, "2027-02-07", "16:30", "La Dehesa · F7 B", "Maracatón CF", "Malakito de Memphis", null, null, 3750715], [13, "2027-02-07", "19:00", "La Dehesa · F7 B", "Pasatheunikos C.F.", "Always Flying F.C.", null, null, 3750719], [13, "2027-02-07", "19:15", "San José de Las Matas · F7 B", "Los Andes F.C.", "West Jamón", null, null, 3750717], [13, "2027-02-07", "20:15", "La Dehesa · F7 Sur Recinto Ferial", "Bilawal FC", "CD La Sierra", null, null, 3750718], [13, "2027-02-07", "20:15", "La Dehesa · F7 A", "Trenbolona FC", "Jägger de Múnich", null, null, 3750720], [13, "2027-02-07", "20:30", "San José de Las Matas · F7 B", "Consejo de Sabios FC", "Racing de Las Rozas", null, null, 3750716], [14, "2027-02-14", "19:00", "La Dehesa · F7 Sur Recinto Ferial", "Consejo de Sabios FC", "Malakito de Memphis", null, null, 3750749], [14, "2027-02-14", "19:00", "La Dehesa · F7 B", "Maracatón CF", "Inter de Mitente", null, null, 3750750], [14, "2027-02-14", "20:15", "La Dehesa · F7 B", "Bilawal FC", "West Jamón", null, null, 3750747], [14, "2027-02-14", "20:15", "La Dehesa · F7 Sur Recinto Ferial", "Los Andes F.C.", "Racing de Las Rozas", null, null, 3750748], [14, "2027-02-14", "20:30", "San José de Las Matas · F7 A", "Pasatheunikos C.F.", "CD La Sierra", null, null, 3750746], [15, "2027-02-21", "15:15", "La Dehesa · F7 Sur Recinto Ferial", "Inter de Mitente", "Consejo de Sabios FC", null, null, 3750775], [15, "2027-02-21", "16:30", "La Dehesa · F7 Sur Recinto Ferial", "Malakito de Memphis", "Los Andes F.C.", null, null, 3750776], [15, "2027-02-21", "16:45", "San José de Las Matas · F7 B", "Racing de Las Rozas", "Bilawal FC", null, null, 3750777], [15, "2027-02-21", "19:15", "San José de Las Matas · F7 B", "CD La Sierra", "Trenbolona FC", null, null, 3750779], [15, "2027-02-21", "20:15", "La Dehesa · F7 B", "Always Flying F.C.", "Jägger de Múnich", null, null, 3750780], [15, "2027-02-21", "20:30", "San José de Las Matas · F7 A", "West Jamón", "Pasatheunikos C.F.", null, null, 3750778], [16, "2027-02-28", "14:00", "La Dehesa · F7 A", "Jägger de Múnich", "CD La Sierra", null, null, 3750805], [16, "2027-02-28", "16:30", "La Dehesa · F7 A", "Trenbolona FC", "West Jamón", null, null, 3750806], [16, "2027-02-28", "16:45", "San José de Las Matas · F7 A", "Bilawal FC", "Malakito de Memphis", null, null, 3750808], [16, "2027-02-28", "19:00", "La Dehesa · F7 Sur Recinto Ferial", "Los Andes F.C.", "Inter de Mitente", null, null, 3750809], [16, "2027-02-28", "20:15", "La Dehesa · F7 Sur Recinto Ferial", "Pasatheunikos C.F.", "Racing de Las Rozas", null, null, 3750807], [16, "2027-02-28", "20:15", "La Dehesa · F7 A", "Consejo de Sabios FC", "Maracatón CF", null, null, 3750810], [17, "2027-03-07", "15:15", "La Dehesa · F7 Sur Recinto Ferial", "Maracatón CF", "Los Andes F.C.", null, null, 3750835], [17, "2027-03-07", "15:15", "La Dehesa · F7 A", "Inter de Mitente", "Bilawal FC", null, null, 3750836], [17, "2027-03-07", "16:45", "San José de Las Matas · F7 A", "Malakito de Memphis", "Pasatheunikos C.F.", null, null, 3750837]];
-const LGT=[["Trenbolona FC", 8, 20, 48, 13, 6, 2, 0, 0], ["Pasatheunikos C.F.", 8, 18, 32, 17, 6, 0, 2, 0], ["Maracatón CF", 7, 16, 34, 22, 5, 1, 1, 0], ["Jägger de Múnich", 7, 16, 26, 17, 5, 1, 1, 0], ["Consejo de Sabios FC", 7, 15, 23, 17, 4, 3, 0, 0], ["West Jamón", 7, 10, 36, 26, 3, 1, 3, 0], ["Inter de Mitente", 8, 10, 28, 35, 3, 1, 4, 0], ["Bilawal FC", 7, 9, 30, 26, 3, 0, 4, 0], ["Racing de Las Rozas", 8, 9, 33, 36, 3, 1, 4, -1], ["Malakito de Memphis", 8, 6, 27, 34, 2, 0, 6, 0], ["Los Andes F.C.", 7, 5, 24, 35, 1, 2, 4, 0], ["CD La Sierra", 7, 3, 15, 35, 1, 0, 6, 0], ["Always Flying F.C.", 7, 0, 10, 53, 0, 0, 7, 0]];
+/* ---------- liga oficial ----------
+   La lee sola de la web la tarea «Actualizar la liga» del repo (liga/actualiza.py explica el formato) y la deja en LIGA_URL.
+   Cada móvil la baja al abrir la app y se queda con la última buena. liga.js es la que había al compilar, para la primera vez sin cobertura.
+   TEMPS: una por temporada desde la 2026/27; ACT es la de ahora. Un partido: [jornada, fecha, hora, campo, local, visitante, GL, GV, id, clave];
+   la clave, con la que se guarda lo apuntado, es la fecha salvo que la web la cambiara con algo ya apuntado. */
+const LIGA_URL='https://raw.githubusercontent.com/davidgonzalez95/App-Inter/datos/liga.json';
+/* comprueba y completa los datos; null si no valen */
+function valeLiga(d){
+  const ent=Number.isInteger,F=/^20\d\d-\d\d-\d\d$/,T=x=>typeof x==='string'&&x.length<200;
+  try{if(d.v!==1||!T(d.act)||!d.temps.length)return null;
+    for(const t of d.temps){
+      if(!ent(t.t)||t.t<15||t.t>99||!T(t.div)||!T(t.gr)||!/^https:\/\/juegosmunicipales\.lasrozas\.es\/[\w\/.-]+$/.test(t.url)||!t.c.some(x=>x[0]===ME))return null;
+      if(!t.c.every(x=>T(x[0])&&x.length===9&&x.slice(1).every(ent)))return null;
+      for(const m of t.m){m[9]=m[9]||m[1];
+        if(!(ent(m[0])&&F.test(m[1])&&/^\d\d:\d\d$/.test(m[2])&&T(m[3])&&T(m[4])&&T(m[5])&&(m[6]===null&&m[7]===null||ent(m[6])&&ent(m[7]))&&F.test(m[9])))return null}}
+    d.temps.sort((a,b)=>a.t-b.t);
+    d.esc=Object.fromEntries(Object.entries(d.esc||{}).filter(x=>/^data:image\/webp;base64,[A-Za-z0-9+\/=]+$/.test(x[1])));return d}catch(e){return null}}
+let LD=valeLiga(window.LIGA_APP);
+try{const g=valeLiga(JSON.parse(localStorage.getItem('liga')||'null'));if(g&&(!LD||g.act>LD.act))LD=g}catch(e){}
+const TEMPS=LD.temps;let ACT=TEMPS.at(-1);
+/* partidos y tabla de la temporada de ahora. Tabla: nombre, PJ, Pts, GF, GC, G, E, P, sanción */
+const LGM=[...ACT.m],TABLE=[...ACT.c];
 const ESCUDOS={"Trenbolona FC": "esc/0.png", "Pasatheunikos C.F.": "esc/1.png", "Maracatón CF": "esc/2.png", "Jägger de Múnich": "esc/3.png", "Consejo de Sabios FC": "esc/4.png", "West Jamón": "esc/5.png", "Inter de Mitente": "flat.png", "Bilawal FC": "esc/7.png", "Racing de Las Rozas": "esc/8.png", "Malakito de Memphis": "esc/9.png", "Los Andes F.C.": "esc/10.png", "Always Flying F.C.": "esc/12.png", "CD La Sierra": "esc/11.png"};
 /* ESC_R: escudos de rivales de otras temporadas, sacados de sus fichas en juegosmunicipales.lasrozas.es: {nombre según claveR: número de la ficha}, en esc/r/ */
 const ESC_R={"aston birra":1247954,"rayo malayo":1241686,"los amigos":9525,"rozas galaxy":9657,"gremio":1241396,"dembow":1232700,"el pinar":9490,"veteranos":9553,"coca juniors":9633,"vodka juniors":1232787,"new team":9558,"12 de octubre":1247743,"a canas no nos ganas":9529,"achanta":9504,"al palo":1232789,"altis bellatores":1247881,"anfiteatro":9533,"asgards":9532,"barrilete cosmico":9489,"bdp":9506,"black d":9507,"bullfrog":9535,"ca rozas":9536,"canityayos":1232779,"carnicas aquilino":1232777,"celtic":9511,"club de tenis":1232727,"corinto sports":1233153,"dejota aston":1232835,"deportivo nolaves":1235339,"drink team":1232826,"el comedor":9512,"estoy solo":9651,"europa las rozas":9652,"brother":9515,"flaynet":9653,"ff videosistemas":9491,"hpl":9519,"ketama fck":9692,"la cana":9493,"las matas":9510,"cde las matas b":9510,"lisarb":1232696,"los amigos de tu hermana":1232681,"los reyes de la noche":1247888,"mambo":9655,"milan robao":1235264,"milangostino":9627,"ntr":9526,"pesca los domingos":1232820,"platanitos":9527,"rayo batallo":9542,"rayo veterano":9559,"real matens":9501,"somosaguas del sella":9530,"sopa do macaco":1232772,"tgc":9500,"the spartans":9502,"ud mojadinhas":1235374};
-const escD=n=>{if(ESCUDOS[n])return ESCUDOS[n];const k=claveR(n);if(ESC_R[k])return `esc/r/${ESC_R[k]}.webp`;const o=Object.keys(ESCUDOS).find(x=>claveR(x)===k);return o&&ESCUDOS[o]};
+/* LD.esc: los de rivales nuevos, que llegan con la liga */
+const escD=n=>{const w=LD.esc;if(ESCUDOS[n]||w[n])return ESCUDOS[n]||w[n];const k=claveR(n);if(ESC_R[k])return `esc/r/${ESC_R[k]}.webp`;const de=O=>O[Object.keys(O).find(x=>claveR(x)===k)];return de(ESCUDOS)||de(w)};
 const escu=(n,c='')=>escD(n)?`<img class="eq-esc ${c}" src="${escD(n)}" alt="" loading="lazy">`:`<i class="eq-esc ini ${c}" aria-hidden="true">${esc(INI(n))}</i>`;
 const D=(f,h)=>{const [y,m,dd]=f.split('-').map(Number),[hh,mi]=h.split(':').map(Number);return new Date(y,m-1,dd,hh,mi)};
 const INI=s=>s.replace(/\b(FC|F\.C\.|C\.F\.|CF|CD|de|De|Las)\b/g,'').trim().split(/\s+/).map(w=>/^\d/.test(w)?w:w[0]).join('').slice(0,2).toUpperCase();
-const MY=LGM.filter(m=>m[4]===ME||m[5]===ME).map(m=>({j:m[0],dt:D(m[1],m[2]),f:m[3],h:m[4]===ME,r:m[4]===ME?m[5]:m[4],ini:INI(m[4]===ME?m[5]:m[4]),s:m[6]==null?null:[m[6],m[7]]}));
+/* los del Inter; MIOS, los de todas las temporadas que hay en TEMPS */
+const delInter=m=>m[4]===ME||m[5]===ME;
+const aMio=t=>m=>({t,k:m[9],j:m[0],dt:D(m[1],m[2]),f:m[3],h:m[4]===ME,r:m[4]===ME?m[5]:m[4],ini:INI(m[4]===ME?m[5]:m[4]),s:m[6]==null?null:[m[6],m[7]]});
+const MIOS=[],MY=[];
 /* HORAS: cambios de hora de un partido: {t: hora real} si se retrasa, {t, man: 1} si se empieza a mano, {ap: 1} si se aplaza.
-   La clave es la fecha: cuando la app trae la fecha nueva, el aplazamiento deja de contar solo. */
+   La clave es la del partido (su fecha): cuando la web pone la fecha nueva, el aplazamiento deja de contar solo. */
 let HORAS={};try{HORAS=JSON.parse(localStorage.getItem('horas')||'{}')||{}}catch(e){}
 const FKEY=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const mkey=m=>FKEY(m.d);
+const mkey=m=>m.k;
 /* ---------- partidos apuntados entre varios ----------
    Cada apunte lleva su id (los de empezar, descanso y final, siempre el mismo), el móvil que lo hizo (dev), quién (by) y cuándo (at).
    Así, si dos móviles apuntan a la vez, se juntan los apuntes en vez de quedarse solo con los del último. */
@@ -611,8 +633,14 @@ function juntaPart(b,l,s){
   return tantea(o)}
 /* JUG: lo apuntado en cada partido, por fecha */
 let JUG={};try{JUG=JSON.parse(localStorage.getItem('partidos')||'{}')||{};for(const k in JUG)JUG[k]=normPart(JUG[k])}catch(e){}
-const CAL=MY.filter(m=>!m.s).sort((a,b)=>a.dt-b.dt).map(m=>({j:m.j,d:m.dt,r:m.r,ini:m.ini,h:m.h,f:m.f}));
-const aplazado=m=>!!(HORAS[mkey(m)]||{}).ap;
+/* CAL: los que quedan. Uno con resultado oficial sigue dos días, para que no se quite el marcador mientras aún se apunta */
+const CAL=[],MATCHES=[];
+function ponCal(){
+  MIOS.splice(0,MIOS.length,...TEMPS.flatMap(t=>t.m.filter(delInter).map(aMio(t.t))));MY.splice(0,MY.length,...MIOS.filter(m=>m.t===ACT.t));
+  CAL.splice(0,CAL.length,...MY.filter(m=>!m.s||m.dt<Date.now()&&m.dt>Date.now()-2*day).sort((a,b)=>a.dt-b.dt).map(m=>({k:m.k,j:m.j,d:m.dt,r:m.r,ini:m.ini,h:m.h,f:m.f,s:m.s})));
+  MATCHES.splice(0,MATCHES.length,...MY.filter(m=>m.s).sort((a,b)=>b.dt-a.dt).map(m=>({j:m.j,r:m.r,h:m.h,s:m.s})))}
+ponCal();
+const aplazado=m=>!m.s&&!!(HORAS[mkey(m)]||{}).ap;
 const manual=k=>!!(HORAS[k]||{}).man; /* empezado a mano */
 /* si se empezó a mano y a las dos horas nadie había apuntado nada, vuelve a contar la hora del calendario */
 const horaK=(k,cal)=>{const h=HORAS[k]||{};return h.t&&!(h.man&&!JUG[k]&&Date.now()>=h.t+DURA)?h.t:cal};
@@ -621,11 +649,6 @@ const DURA=2*36e5; /* a las dos horas, un partido que nadie ha cerrado se da por
 const proximos=()=>CAL.filter(m=>aplazado(m)||hora(m)>Date.now()-DURA||manual(mkey(m))&&m.d>Date.now());
 const siguiente=()=>UPCOMING.find(m=>!aplazado(m)&&hora(m)>Date.now()-DURA);
 let UPCOMING=proximos();
-const MATCHES=MY.filter(m=>m.s).sort((a,b)=>b.j-a.j).map(m=>({j:m.j,d:m.dt.toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.',''),r:m.r,h:m.h,s:m.s}));
-/* nombre, PJ, Pts, GF, GC, G, E, P, sanción */
-const TABLE=LGT;
-const LASTJ=Math.max(...LGM.filter(m=>m[6]!=null).map(m=>m[0]));
-let JSEL=LASTJ;
 /* Cada jugador: [id fijo, nombre, dorsal]. El id no cambia aunque cambie el dorsal: las respuestas van por id */
 /* de fábrica: solo apodos y dorsales de la 26-27 (el repo es público) */
 const PLANTILLA_APP=[[1,'Juancar',1],[2,'Edu',2],[3,'Pablo',3],[4,'Castillo',4],[6,'Dolado',6],[9,'Jose',9],[11,'Simi',11],[12,'Fernando',12],[15,'Jerome',15],[17,'Comu',17],[20,'Sufi',20],[23,'Jorgito',23],[33,'Pereza',33],[66,'Sevi',66],[94,'Norte',94]];
@@ -643,7 +666,6 @@ const fmt=d=>d.toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'l
 const hm=d=>d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
 const res=m=>{const [a,b]=m.h?m.s:[m.s[1],m.s[0]];return a>b?'W':a<b?'L':'D'};
 const vsName=m=>m.h?'Inter – '+esc(m.r):esc(m.r)+' – Inter';
-const matchRow=m=>`<div class="row"><div class="when"><b>${esc(m.d.split(' ')[0])}</b><span>${esc(m.d.split(' ')[1])}</span></div>${escu(m.r,'md')}<div class="what"><b>${vsName(m)}</b><span>J${m.j} · ${m.h?'En casa':'Fuera'}</span></div><span class="res ${res(m)}">${m.s[0]}–${m.s[1]}</span></div>`;
 let MSEL=''; /* partido abierto en Convocatoria; vacío = lista de partidos */
 let ME_N=0;try{ME_N=+(localStorage.getItem('yo')||0)}catch(e){}
 const saluda=()=>{const h=document.getElementById('hola');if(h){const p=ME_N&&SQUAD[0][1].find(x=>x[0]===ME_N);h.textContent=p?'Hola, '+p[1]:'Hola'}};
@@ -671,29 +693,28 @@ function equipo(){
   const st=TABLE.findIndex(t=>t[0]===ME)+1;
   return `  
   <h2 style="margin-top:6px">Clasificación</h2>
-  <p class="sample" style="margin:-6px 0 8px">Tercera División · Grupo D</p>
+  <p class="sample" style="margin:-6px 0 8px">${esc([ACT.div,ACT.gr].filter(Boolean).join(' · '))}</p>
   <div class="card ct" style="padding:4px 8px"><table><thead><tr><th>#</th><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>Pts</th></tr></thead><tbody>
   ${TABLE.map((t,i)=>`<tr class="tr-eq ${t[0]===ME?'me':''}" data-eq="${esc(t[0])}" tabindex="0" role="button" aria-haspopup="dialog"><td>${i+1}</td><td><span class="tnw">${escu(t[0])}<span class="tn">${esc(t[0])}</span></span></td><td>${t[1]}</td><td>${t[5]}</td><td>${t[6]}</td><td>${t[7]}</td><td>${t[3]-t[4]>0?'+':''}${t[3]-t[4]}</td><td class="pts">${t[2]}</td></tr>`).join('')}
   </tbody></table></div>
-  <a class="extl" href="${FUENTE}" target="_blank" rel="noopener">Ver la clasificación en la web oficial ↗</a>
+  <a class="extl" href="${ACT.url}" target="_blank" rel="noopener">Ver la clasificación en la web oficial ↗</a>
 `}
 let RJ='all',RE=ME,VR='part'; /* VR: con el Inter elegido, 'part' = partidos · 'gol' = goles y asistencias */
 const flecha='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg>';
 const JORS=()=>[...new Set(LGM.map(m=>m[0]))].sort((a,b)=>a-b);
-const delInter=m=>m[4]===ME||m[5]===ME;
 /* el resultado oficial o, mientras no está, el que se apuntó en la app */
-const marcador=m=>{if(m[6]!=null||!delInter(m))return m;const a=APUN[m[1]];if(!a||!a.fin)return m;const x=[...m];[x[6],x[7]]=m[4]===ME?[a.gf,a.gc]:[a.gc,a.gf];return x};
-function filaRes(m){m=marcador(m);const pl=m[6]!=null,d=D(m[1],m[2]),t=RE!=='all'?RE:null,toca=delInter(m)&&(pl||APUN[m[1]]||Date.now()>=saleA(m[1]));
+const marcador=m=>{if(m[6]!=null||!delInter(m))return m;const a=APUN[m[9]];if(!a||!a.fin)return m;const x=[...m];[x[6],x[7]]=m[4]===ME?[a.gf,a.gc]:[a.gc,a.gf];return x};
+function filaRes(m){m=marcador(m);const pl=m[6]!=null,d=D(m[1],m[2]),t=RE!=='all'?RE:null,toca=delInter(m)&&(pl||APUN[m[9]]||Date.now()>=saleA(m[9]));
   let cls='';if(pl&&t){const h=m[4]===t,a=h?m[6]:m[7],b=h?m[7]:m[6];cls=a>b?'W':a<b?'L':'D'}
   const lado=(n,w)=>`<span class="${w?'wn':''}${n===t?' sel':''}">${escu(n)}${esc(n)}</span>`;
-  return `<div class="row jm${delInter(m)?' mine':''}"${toca?` data-gp="${m[1]}" role="button" tabindex="0" aria-haspopup="dialog"`:''}><div class="jj">J${m[0]}<small>${esc(d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.',''))}</small></div><div class="jt">${lado(m[4],pl&&m[6]>m[7])}${lado(m[5],pl&&m[7]>m[6])}</div>
+  return `<div class="row jm${delInter(m)?' mine':''}"${toca?` data-gp="${m[9]}" role="button" tabindex="0" aria-haspopup="dialog"`:''}><div class="jj">J${m[0]}<small>${esc(d.toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.',''))}</small></div><div class="jt">${lado(m[4],pl&&m[6]>m[7])}${lado(m[5],pl&&m[7]>m[6])}</div>
     ${pl?`<div class="js">${cls?`<i class="vde ${cls}">${{W:'V',D:'E',L:'D'}[cls]}</i>`:''}<b>${m[6]}</b><b>${m[7]}</b></div>`:`<div class="jd">${esc(m[2])}</div>`}${toca?CHEV:''}</div>`}
 const CHEV='<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 /* ---- goles y asistencias de esta temporada ---- */
 /* un partido: {g, a: [[jugador, cuántos]], gf}; null si no hay nada apuntado */
-function golesDe(m){const x=E.m.find(x=>x[0]===CUR&&!x[7]&&(x[1]===m[1]||+x[3]===m[0]));
+function golesDe(m){const t=tempDe(m[1]),x=E.m.find(x=>x[0]===t&&!x[7]&&(x[1]===m[1]||+x[3]===m[0]));
   if(x)return{g:x[6],a:x[8]||[],gf:x[4]};
-  const p=APUN[m[1]];return p?{g:p.g,a:p.a,gf:m[6]!=null?(m[4]===ME?m[6]:m[7]):p.gf,app:1}:null}
+  const p=APUN[m[9]];return p?{g:p.g,a:p.a,gf:m[6]!=null?(m[4]===ME?m[6]:m[7]):p.gf,app:1}:null}
 /* suma de los partidos elegidos: [nombre, goles, asistencias], y los goles que nadie tiene asignados */
 function tablaGol(){const T=new Map();let sin=0;
   LGM.filter(m=>delInter(m)&&(RJ==='all'||m[0]===RJ)).forEach(m=>{const d=golesDe(m);if(!d)return;
@@ -710,14 +731,14 @@ function golesHTML(){const {L,sin}=tablaGol(),z=c=>L.reduce((a,x)=>a+x[c],0),f=(
   return `<section class="jg"><div class="list">${f(cabGol('n','Jugador','nombre'),cabGol('g','Goles','goles'),cabGol('a','Asist.','asistencias'),' gah',cabGol('d','Nº','dorsal'))}${ordenaGol(L).map(x=>f(esc(x[0]),x[1]||'–',x[2]||'–','',camiseta(x[3]??'–'))).join('')}${sin?f('Sin apuntar',sin,'–',' gsin'):''}${f('Total',z(1)+sin,z(2),' gto')}</div></section>`}
 /* un jugador en la ficha del partido, con su camiseta; el dorsal es el de ahora, y quien no tiene lleva un guion */
 const filaG=([i,n])=>`<div><i>${camiseta(dorsalDe(J[i].n)??'–')}</i><span>${esc(J[i].n)}</span><b>${n}</b></div>`;
-function verGoles(k){let m=LGM.find(m=>m[1]===k&&delInter(m));if(!m)return;m=marcador(m);const d=golesDe(m),en=m[4]===ME,pl=m[6]!=null;
+function verGoles(k){let m=delCal(k);if(!m)return;m=marcador(m);const d=golesDe(m),en=m[4]===ME,pl=m[6]!=null;
   const l=(t,L,sin,no)=>`<h3 class="jh">${t}</h3>${L.length||sin?`<div class="gpl">${L.map(filaG).join('')}${sin?`<div class="gsin"><i></i><span>Sin apuntar</span><b>${sin}</b></div>`:''}</div>`:`<p class="sample">${no}</p>`}`;
   const lado=(n,g)=>`<div>${escu(n)}<span>${esc(n)}</span><b>${pl?g:''}</b></div>`;
   abrir(`Jornada ${m[0]} · ${D(m[1],m[2]).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','')}`,`<div class="gpm">${lado(m[4],m[6])}${lado(m[5],m[7])}</div>
    ${d?l('Goles',d.g,Math.max(0,d.gf-d.g.reduce((a,x)=>a+x[1],0)),'El Inter no marcó.')+l('Asistencias',d.a,0,'Ninguna apuntada.'):'<p class="sample">Nadie ha apuntado los goles de este partido.</p>'}
    ${!d||d.app?`<button class="ghost" data-gcor="${k}">${d?'Corregir goles':'Apuntar goles'}</button>`:''}<section id="cro"></section>`);abreCro(k)}
-/* un partido de Estadísticas: si es de la liga de ahora, el mismo panel que en Resultados */
-function verPart(k){if(LGM.some(m=>m[1]===k&&delInter(m)))return verGoles(k);
+/* un partido de Estadísticas: si es de una liga que está en TEMPS, el mismo panel que en Resultados */
+function verPart(k){if(delCal(k))return verGoles(k);
   const m=E.m.find(m=>claveM(m)===k);if(!m)return;const l=L=>`<div class="gpl">${L.map(filaG).join('')}`,sin=Math.max(0,m[4]-m[6].reduce((a,x)=>a+x[1],0));
   abrir(D(m[1],'12:00').toLocaleDateString('es-ES',{day:'numeric',month:'long',year:'numeric'}),`<div class="gpm"><div>${escu(ME)}<span>${esc(ME)}</span><b>${m[4]}</b></div><div>${escu(rival(m[2]))}<span>${esc(rival(m[2]))}</span><b>${m[5]}</b></div></div>
    <h3 class="jh">Goles</h3>${m[4]?l(m[6])+(sin?`<div class="gsin"><i></i><span>Sin apuntar</span><b>${sin}</b></div>`:'')+'</div>':'<p class="sample">El Inter no marcó.</p>'}${(m[8]||[]).length?`<h3 class="jh">Asistencias</h3>${l(m[8])}</div>`:''}
@@ -728,7 +749,7 @@ function listaRes(){
   if(RE===ME&&VR==='gol')return golesHTML();
   let L=LGM.filter(m=>(RJ==='all'?(RE===ME?marcador(m):m)[6]!=null:m[0]===RJ)&&(RE==='all'||m[4]===RE||m[5]===RE));
   L=L.sort((a,b)=>(b[1]+b[2]).localeCompare(a[1]+a[2]));
-  const web=`<div class="jweb"><a class="extl" href="${FUENTE}/results" target="_blank" rel="noopener">Ver los resultados en la web oficial ↗</a></div>`;
+  const web=`<div class="jweb"><a class="extl" href="${ACT.url}/results" target="_blank" rel="noopener">Ver los resultados en la web oficial ↗</a></div>`;
   if(!L.length)return `<section class="jg"><p class="sample jdes">No hay partidos con estos filtros.</p>${web}</section>`;
   const lista=l=>`<div class="list">${l.map(filaRes).join('')}</div>`;
   if(RE==='all'&&RJ==='all'){const g={};L.forEach(m=>(g[m[0]]=g[m[0]]||[]).push(m));
@@ -978,32 +999,36 @@ function act(x,v){
 /* ---------- pestaña 4: estadísticas reales (estadisticas.js, sacado de los Excel del equipo) ----------
    Gráficas como las de Progreso en Memo (estilo AnkiDroid): ejes con marcas, barras rectas y tarta rellena. */
 const E=window.ESTADISTICAS||{se:[],pl:[],team:[],m:[],prem:{},hit:[]};
+/* la temporada nueva empieza cuando la web publica su liga, aunque el Excel aún no la traiga */
+while(E.se.length<=ACT.t)E.se.push(`${2011+E.se.length}/${String(12+E.se.length).slice(-2)}`);
+TEMPS.forEach(({t,div})=>{if(!E.team.some(x=>x[0]===t))E.team.push([t,div.replace(/ División$/,''),0,null,0,0,0,0,0,0])});
 const CUR=E.se.length-1;
 /* BASE: lo que traen los Excel. J, EQ, E.m, E.team y E.hit son BASE más lo apuntado en la app: los rehace recalcula() */
 const BASE=JSON.parse(JSON.stringify({pl:E.pl,m:E.m,team:E.team,hit:E.hit}));
 const J=[],EQ=[],APUN={}; /* APUN: goles y asistencias de cada partido apuntado en la app, por fecha */
 const suma=o=>Object.values(o).reduce((a,b)=>a+b,0);
 const DESDE={g:3,a:12};                     /* primera temporada con ese dato por jugador */
-const PJ_K=E.se.map((_,k)=>BASE.pl.some(p=>p.pj&&p.pj[k]));   /* temporadas con los partidos de cada uno apuntados */
+const PJ_K=E.se.map((_,k)=>k>=15||BASE.pl.some(p=>p.pj&&p.pj[k]));   /* temporadas con los partidos de cada uno apuntados; desde la 2026/27, en la app */
 const hayDato=(c,s)=>c==='po'||s==='all'||(c==='pj'?PJ_K[+s]:+s>=DESDE[c]);
 /* ---- lo apuntado en la pestaña Partido (JUG) suma aquí ---- */
 const llano=t=>String(t).trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const delCal=k=>LGM.find(m=>m[1]===k&&(m[4]===ME||m[5]===ME));
-const tempDe=k=>{const [y,m]=k.split('-').map(Number);return Math.min(CUR,y-2011-(m<8?1:0))};
+const delCal=k=>{for(const t of TEMPS){const m=t.m.find(m=>m[9]===k&&delInter(m));if(m)return m}};
+const tempDe=k=>{const [y,m]=k.split('-').map(Number);return Math.min(CUR,y-2011-((m-1)%20<7?1:0))}; /* el mes puede llevar 20 de más: ver claveN */
 /* si el Excel ya trae ese partido manda el Excel y lo de la app no se suma: así nada cuenta dos veces */
-const enExcel=(k,j)=>{const t=tempDe(k);return BASE.m.some(m=>m[1]===k||(j&&m[0]===t&&+m[3]===+j))};
+const enExcel=(k,j)=>{const t=tempDe(k),f=(delCal(k)||[])[1]||k;return BASE.m.some(m=>m[1]===f||(j&&m[0]===t&&+m[3]===+j))};
 const saleA=k=>{const c=delCal(k);return horaK(k,c?+D(c[1],c[2]):0)};
 const cerrado=(k,R)=>R.estado==='fin'||Date.now()>=(R.hasta||saleA(k)+DURA);
 /* partidos ya pasados de los que no hay goleadores, ni en el Excel ni en la app */
-const sinApuntar=()=>MY.filter(m=>{const k=mkey({d:m.dt});return Date.now()>=saleA(k)+DURA&&!(HORAS[k]||{}).ap&&!JUG[k]&&!enExcel(k,m.j)});
+const sinApuntar=()=>MY.filter(m=>{const k=mkey(m);return Date.now()>=saleA(k)+DURA&&!(HORAS[k]||{}).ap&&!JUG[k]&&!enExcel(k,m.j)});
 function recalcula(){
   const B=JSON.parse(JSON.stringify(BASE));
   for(const k in APUN)delete APUN[k];
   J.length=0;B.pl.forEach((p,i)=>J.push(Object.assign({y:{},g:{},pj:{},a:{},po:{},t:[],tg:0,tp:0},p,{id:i})));
   E.m=B.m;E.team=B.team;E.hit=B.hit;
-  /* la temporada en curso sale de la clasificación oficial, que se actualiza con la app */
-  const t=TABLE.find(x=>x[0]===ME),c=E.team.find(x=>x[0]===CUR);
-  if(t&&c){c[3]=(TABLE.indexOf(t)+1)+'º/'+TABLE.length;c[9]=t[2];if(t[1]>c[2]){c[2]=t[1];c[4]=t[5];c[5]=t[6];c[6]=t[7];c[7]=t[3];c[8]=t[4]}}
+  /* la liga de cada temporada de TEMPS sale de su clasificación oficial */
+  const ligaDe=s=>E.team.find(x=>x[0]===s&&x[9]!=null)||E.team.find(x=>x[0]===s);
+  for(const T of TEMPS){const t=T.c.find(x=>x[0]===ME),c=ligaDe(T.t);
+    c[3]=t[1]?(T.c.indexOf(t)+1)+'º/'+T.c.length:'–';c[9]=t[2];if(t[1]>c[2]){c[2]=t[1];c[4]=t[5];c[5]=t[6];c[6]=t[7];c[7]=t[3];c[8]=t[4]}}
   const porNombre=n=>J.find(p=>llano(p.n)===llano(n));
   const jug=(R,n)=>{const ya=(ALL.find(p=>p.n===+n)||{}).name,an=(R.nom||{})[n],nom=ya||an;if(!nom)return null;
     let p=porNombre(nom)||(an&&porNombre(an));
@@ -1025,8 +1050,8 @@ function recalcula(){
     Object.entries(ASIS[k]||{}).forEach(([n,v])=>{const p=v==='si'&&jug(R,n);if(p)esta(p)});
     ya.forEach(p=>{mas(p.pj,s);p.tp++});
     const of=oficial(k),gf=of?of[0]:R.gl,gc=of?of[1]:R.gv;
-    E.m.push([s,k,R.rival,R.j,gf,gc,orden(goles),k,orden(asist)]);
-    const d=E.team.find(x=>x[0]===s);
+    E.m.push([s,(delCal(k)||[])[1]||k,R.rival,R.j,gf,gc,orden(goles),k,orden(asist)]);
+    const d=ligaDe(s);
     if(d&&!of){d[2]++;d[gf>gc?4:gf===gc?5:6]++;d[7]+=gf;d[8]+=gc;if(d[9]!=null)d[9]+=gf>gc?3:gf===gc?1:0}});
   E.m.sort((a,b)=>a[0]-b[0]||(a[1]<b[1]?-1:a[1]>b[1]?1:0));
   EQ.length=0;E.se.forEach((_,k)=>{const c=E.team.filter(x=>x[0]===k),z=i=>c.reduce((a,x)=>a+(x[i]||0),0);
@@ -1040,10 +1065,12 @@ const DOBLES={'2015-09-26':['LOS BURLAOS','LOS AMIGOS'],'2016-09-24':['VETERANOS
   '2023-06-23':['AQUINEX','ARDITTI','PANTERAS','RUWENETA'],'2023-09-23':['NEW TEAM','BDP']};
 const claveN=(f,i)=>i?f.slice(0,5)+String(+f.slice(5,7)+20*(i%5)).padStart(2,'0')+'-'+String(+f.slice(8)+40*Math.floor(i/5)).padStart(2,'0'):f;
 let CLAVES=new Map();
-function ponClaves(){CLAVES=new Map();const G={};E.m.forEach(m=>(G[m[1]]=G[m[1]]||[]).push(m));
-  Object.entries(G).forEach(([f,L])=>{const O=(DOBLES[f]||[]).map(claveR),of=delCal(f),us=new Set(),da=(m,i)=>{us.add(i);CLAVES.set(m,claveN(f,i))};
-    if(L.length<2&&!O.length)return da(L[0],0);
-    const li=of&&L.find(m=>+m[3]===of[0]);if(li)da(li,0);   /* el de la liga, siempre el primero */
+/* los apuntados en la app ya traen su clave (m[7]); los de una liga de TEMPS que vienen del Excel, la de su partido */
+function ponClaves(){CLAVES=new Map();const G={},US={};
+  E.m.forEach(m=>{const c=!m[7]&&m[3]!=null&&MIOS.find(c=>c.t===m[0]&&c.j===+m[3]),k=m[7]||(c&&c.k);
+    if(k){CLAVES.set(m,k);(US[k]=US[k]||new Set()).add(0)}else(G[m[1]]=G[m[1]]||[]).push(m)});
+  Object.entries(G).forEach(([f,L])=>{const O=(DOBLES[f]||[]).map(claveR),us=US[f]||new Set(),da=(m,i)=>{us.add(i);CLAVES.set(m,claveN(f,i))};
+    if(L.length<2&&!O.length&&!us.size)return da(L[0],0);
     L.forEach(m=>{const i=O.indexOf(claveR(m[2]));if(!CLAVES.has(m)&&i>=0&&!us.has(i))da(m,i)});
     L.forEach(m=>{if(CLAVES.has(m))return;let i=0;while(us.has(i))i++;da(m,i)})})}
 /* dorsal de un jugador: el de la plantilla y, si ya no está, el que se le haya puesto a mano (DORS, por nombre) */
@@ -1054,8 +1081,8 @@ const claveM=m=>CLAVES.get(m)||m[1];
 const refresca=()=>{recalcula();rerenderStats();repintaRes()};
 const activo=p=>p.t.includes(CUR)||ALL.some(a=>a.name===p.n);
 const cifra=v=>v==null?'–':v.toLocaleString('es-ES',{maximumFractionDigits:1});
-const f2=v=>v.toFixed(2).replace('.',',');
-const pct=v=>(100*v).toFixed(1).replace('.',',')+' %';
+const f2=v=>(v||0).toFixed(2).replace('.',',');
+const pct=v=>(100*(v||0)).toFixed(1).replace('.',',')+' %';
 const temp=k=>E.se[k], corta=k=>E.se[k].slice(2);
 const scopeName=s=>s==='all'?`Histórico 2011–${2011+E.se.length}`:temp(+s)+(+s===CUR?' (actual)':'');
 const yrs=p=>p.t.length?(p.t[0]===p.t.at(-1)?temp(p.t[0]):temp(p.t[0]).slice(0,4)+'–'+(+temp(p.t.at(-1)).slice(0,4)+1)):'Invitado';
@@ -1196,7 +1223,7 @@ function equipoTemp(k){
   else if(k===CUR)h+=seccion('Partidos',null,'<p class="gx">Todavía no hay partidos.</p>');
   else h+=seccion('Recuerdos',`El registro partido a partido empieza en la ${temp(REG)}, así que aquí van la crónica y las fotos de toda la temporada.`,`<button class="cta" style="margin-top:12px" data-tmem="${k}">Crónica, fotos y comentarios</button>`);
   const du=k===CUR?sinApuntar():[];
-  if(du.length)h+=seccion('Sin goleadores','Partidos ya jugados que nadie apuntó. Toca uno para poner los goles.',`<div class="tw2 sp"><table class="gj pt"><tbody>${du.map(m=>{const f=mkey({d:m.dt});return `<tr data-part="${f}" tabindex="0"><td>${fechaC(f).replace(/\/\d{4}$/,'')}</td><td>${esc(m.r)}<small class="cor">Apuntar goles</small></td><td>${m.s?(m.h?m.s:[m.s[1],m.s[0]]).join('–'):'–'}</td></tr>`}).join('')}</tbody></table></div>`);
+  if(du.length)h+=seccion('Sin goleadores','Partidos ya jugados que nadie apuntó. Toca uno para poner los goles.',`<div class="tw2 sp"><table class="gj pt"><tbody>${du.map(m=>{return `<tr data-part="${m.k}" tabindex="0"><td>${fechaC(FKEY(m.dt)).replace(/\/\d{4}$/,'')}</td><td>${esc(m.r)}<small class="cor">Apuntar goles</small></td><td>${m.s?(m.h?m.s:[m.s[1],m.s[0]]).join('–'):'–'}</td></tr>`}).join('')}</tbody></table></div>`);
   return h}
 /* ---------- buscador de rivales ----------
    Los nombres vienen de Excel de muchos años. Se unen solos los que solo cambian en mayúsculas, tildes, puntos o en llevar FC, CF, CD o Balompié.
@@ -1210,11 +1237,11 @@ const REG=BASE.m.length?BASE.m.reduce((a,m)=>Math.min(a,m[0]),CUR):CUR;   /* pri
 function rivales(){
   const R=new Map(),de=n=>{const k=claveR(n);if(!R.has(k))R.set(k,{k,n:'',al:new Set(),m:[],prox:null});const x=R.get(k);x.al.add(palabras(n));return x};
   E.m.forEach(m=>{const x=de(m[2]);x.n=rival(m[2]);x.m.push(m)});
-  /* los de la liga de esta temporada: su nombre oficial, los resultados que nadie ha apuntado y el próximo partido */
-  MY.forEach(c=>{const f=FKEY(c.dt),x=de(c.r);x.n=x.of=c.r;
-    if(E.m.some(m=>m[1]===f||(m[0]===CUR&&+m[3]===c.j)))return;
-    if(c.s)x.m.push([CUR,f,c.r,c.j,...(c.h?c.s:[c.s[1],c.s[0]]),[]]);
-    else if(!x.prox&&Date.now()<saleA(f)+DURA)x.prox=c});
+  /* los de las ligas de TEMPS: su nombre oficial, los resultados que nadie ha apuntado y el próximo partido */
+  MIOS.forEach(c=>{const f=FKEY(c.dt),x=de(c.r);x.n=x.of=c.r;
+    if(E.m.some(m=>m[1]===f||(m[0]===c.t&&+m[3]===c.j)))return;
+    if(c.s){const m=[c.t,f,c.r,c.j,...(c.h?c.s:[c.s[1],c.s[0]]),[]];CLAVES.set(m,c.k);x.m.push(m)}
+    else if(!x.prox&&c.t===CUR&&Date.now()<saleA(c.k)+DURA)x.prox=c});
   return [...R.values()].map(x=>{x.m.sort((a,b)=>a[1]<b[1]?1:-1);const z=[0,0,0];x.gf=x.gc=0;x.m.forEach(m=>{z[resul(m)]++;x.gf+=m[4];x.gc+=m[5]});x.z=z;return x})
     .sort((a,b)=>b.m.length-a.m.length||a.n.localeCompare(b.n,'es'))}
 /* letras de diferencia entre dos palabras */
@@ -1288,7 +1315,7 @@ let ED=null; /* {k, i: id del gol elegido (vacío = nuevo), q: 'n' quién marca 
 /* el partido tal como está guardado; si nadie apuntó nada, uno vacío que solo se guarda al tocarlo */
 function edPart(){
   const R=JUG[ED.k];if(R&&(R.estado==='fin'||!cerrado(ED.k,R)))return R;
-  const c=MY.find(m=>mkey({d:m.dt})===ED.k),B=R||(c&&{...blank(null),k:ED.k,j:c.j,rival:c.r,ini:c.ini,estado:'1T',ev:[{t:'p',txt:'Empieza el partido',m:1,id:'ini'}]});
+  const c=MIOS.find(m=>m.k===ED.k),B=R||(c&&{...blank(null),k:ED.k,j:c.j,rival:c.r,ini:c.ini,estado:'1T',ev:[{t:'p',txt:'Empieza el partido',m:1,id:'ini'}]});
   return B&&{...B,estado:'fin',p2:1,acc:PARTE*60000-1,ev:[...B.ev,{t:'p',txt:'Final',m:2*PARTE,s:B.gl+'-'+B.gv,id:'fin'}]}}
 const nomEn=(R,n)=>{const p=ALL.find(p=>p.n===+n);return p?p.name:(R.nom||{})[n]||'—'};
 function edHTML(){
@@ -1644,7 +1671,23 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)pintaAvm()
 /* lo que necesita Avisos.java: a qué hora es cada partido, y que mire otra vez cuando cambia algo */
 let avT=0;
 const avisaNativo=()=>{clearTimeout(avT);avT=setTimeout(()=>{try{window.HuellaNativa.revisa()}catch(e){}},1500)};
-try{window.HuellaNativa.partidos(JSON.stringify(CAL.map(m=>({k:mkey(m),t:+m.d,r:m.r}))),DIS)}catch(e){}
+const calNativo=()=>{try{window.HuellaNativa.partidos(JSON.stringify(CAL.map(m=>({k:mkey(m),t:+m.d,r:m.r}))),DIS)}catch(e){}};
+calNativo();
+/* la liga nueva se pone sin mover nada de donde esté; si es de otra temporada, al volver a abrir la app, porque cambia casi todo */
+function ponLiga(d){
+  LD=d;TEMPS.splice(0,TEMPS.length,...d.temps);ACT=TEMPS.at(-1);
+  LGM.splice(0,LGM.length,...ACT.m);TABLE.splice(0,TABLE.length,...ACT.c);ponCal();
+  if(RE!=='all'&&!TABLE.some(x=>x[0]===RE))RE=ME;
+  UPCOMING=proximos();FIRMA=firma();P[0].innerHTML=equipo();ajustaClasif();paintAsis();if(!STEP)paintLive();refresca();pintaDot();calNativo()}
+let ligaT=0;
+async function traeLiga(){
+  if(document.hidden||Date.now()-ligaT<9e5)return;ligaT=Date.now();
+  try{const r=await fetch(LIGA_URL,{cache:'no-store',signal:AbortSignal.timeout(20000)});if(!r.ok)throw r;
+    const d=valeLiga(await r.json());if(!d||d.act<=LD.act)return;
+    try{localStorage.setItem('liga',JSON.stringify(d))}catch(e){}
+    if(d.temps.at(-1).t===ACT.t)ponLiga(d)}
+  catch(e){ligaT=Date.now()-84e4}}   /* sin conexión: otra vez dentro de un minuto */
+if(!window.claude){traeLiga();setInterval(traeLiga,6e4);document.addEventListener('visibilitychange',traeLiga);addEventListener('online',()=>{ligaT=0;traeLiga()})}
 setInterval(pintaDot,5000);setTimeout(pintaDot,500);
 /* ---------- crónica, fotos y comentarios de cada partido ----------
    Van aparte de equipos/inter, que se baja entero en todos los móviles (también Avisos.java): aquí solo se pide el partido que se abre.

@@ -8,6 +8,14 @@ Cada push a `main` compila el APK con GitHub Actions. Descarga directa del últi
 
 Sin servidor: a la hora de cada partido una alarma arranca `Directo.java`, un servicio en primer plano que sigue conectado a Firebase mientras se juega y pone una notificación por gol. Entre partidos, `Avisos.java` mira cada 15 o 30 minutos si alguien ha empezado uno a mano. Las reglas (qué partido se juega, qué gol es nuevo) están en `Marcador.java`, sin dependencias de Android.
 
+## Liga automática
+
+La tarea «Actualizar la liga» (`.github/workflows/liga.yml`) lee la web de los Juegos Municipales dos veces al día, y más los fines de semana, y deja la clasificación, el calendario y los resultados en `liga.json`, en la rama `datos`. Los móviles lo bajan de ahí al abrir la app, sin instalar nada; si falla, siguen con lo último que tenían.
+
+La división y el grupo salen de la ficha del equipo, que no cambia de temporada. Cuando la web publica una liga nueva, `liga.json` la añade y conserva las anteriores (la web las cierra), y la app abre sola la temporada en Estadísticas. El formato y las comprobaciones están en `liga/actualiza.py`; las pruebas, en `liga/pruebas.py`. Si la web cambia y no se puede leer, la tarea falla sin tocar los datos.
+
+`app/src/main/assets/liga.js` es la copia que lleva el APK para la primera vez sin cobertura.
+
 ## Datos compartidos
 
 La convocatoria, la plantilla y los partidos con sus goles se guardan en Firebase Realtime Database, bajo `equipos/inter`. Está abierta a propósito: no hay que identificarse. `firebase/database.rules.json` son las reglas recomendadas (limitan el formato e impiden borrarlo todo de golpe); se pegan a mano en la consola de Firebase, no se publican solas.
