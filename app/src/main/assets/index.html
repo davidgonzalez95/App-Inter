@@ -398,12 +398,13 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .gn{display:flex;border-bottom:1px solid var(--line);margin:0 0 10px}
 .gn button{flex:1;min-height:44px;background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;font-size:15px;color:var(--mute);cursor:pointer}
 .gn button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:600}
-.gr{display:flex;justify-content:center;flex-wrap:wrap;gap:0 14px;margin-top:8px}
-.gr button{display:flex;align-items:center;gap:6px;min-height:40px;padding:0 2px;background:none;border:0;font-size:13.5px;cursor:pointer}
-.gr i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--mute);flex:none}
-.gr [aria-checked=true] i{border:3px solid color-mix(in srgb,var(--rad) 55%,var(--panel));background:var(--rad)}
-.gr:has(:nth-child(4)):not(.g4){flex-wrap:nowrap;justify-content:space-between;gap:4px}
-.gr.g4{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between}
+.gr{display:grid;grid-auto-flow:column;grid-auto-columns:auto;margin-top:12px;border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.gr button{min-height:40px;padding:0 4px;background:none;border:0;border-left:1px solid var(--line);font-size:13.5px;color:var(--mute);cursor:pointer}
+.gr button:first-child{border-left:0}
+.gr [aria-checked=true]{background:var(--bu);color:var(--hink);font-weight:600}
+:root[data-tema=blanco] .gr [aria-checked=true]{background:var(--ink);color:var(--panel)}
+.gr:not(:has(:nth-child(4))){grid-auto-columns:1fr}
+.gr.g4{grid-auto-flow:row;grid-template-columns:repeat(4,1fr)}.gr.g4 button:nth-child(4n+1){border-left:0}.gr.g4 button:nth-child(n+5){border-top:1px solid var(--line)}
 :root{--rad:#9cc4ff}:root[data-tema=cielo],:root[data-tema=amarillo],:root[data-tema=blanco]{--rad:#1a73e8}
 .gb{display:block;width:100%;height:auto;margin-top:12px;overflow:visible}
 .gb text{fill:var(--mute);font:10px Inter,system-ui,sans-serif}
@@ -422,24 +423,26 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 .tw2{margin:4px -6px 0}.tw2.sp{margin-top:14px}
 .gj{font-size:14px}.gj th{font-weight:400;padding:6px 5px}.gj abbr{text-decoration:none}.gj td{padding:9px 5px}
 .gj td:first-child,.gj th:first-child{width:26px}.gj th.on{color:var(--ink);font-weight:600}.gj td.on{font-weight:600}
+.gj th[aria-sort]{color:var(--ink);font-weight:600}.gj .or{position:relative;min-height:36px;padding:0;background:none;border:0;font:inherit;color:inherit;cursor:pointer}
+.gj .or i{position:absolute;top:50%;right:calc(100% + 2px);width:7px;height:5px;margin-top:-2px;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%)}.gj .or.iz i{right:auto;left:calc(100% + 4px)}.gj .or.up i{transform:scaleY(-1)}
 .gj small{display:block;font-size:12px;line-height:1.35;color:var(--mute);font-weight:400}
 .eqt td:first-child,.eqt th:first-child,.rc td:first-child{width:0;padding-left:0;padding-right:0}.eqt .ps{font-size:12.5px}
 .lg7 th,.lg7 td{padding-left:3px;padding-right:3px;white-space:nowrap}
 @media (max-width:340px){.lg7{font-size:13px}.lg7 th,.lg7 td{padding-left:2px;padding-right:2px}}
 .rc td:last-child{white-space:nowrap}
-.pt td:first-child{width:44px;font-size:13px}.pt td:last-child{white-space:nowrap;font-weight:600}
+.pt td:first-child{width:52px;padding-left:6px;font-size:13px;text-align:left;white-space:nowrap;font-variant-numeric:tabular-nums}.pt td:last-child{white-space:nowrap;font-weight:600}
 .r0{color:#31a354}.r1{color:var(--mute)}.r2{color:#f04a52}
 .gj tr[data-p],.gj tr[data-k],.gj tr[data-part]{cursor:pointer}.gj small.cor{text-decoration:underline;text-underline-offset:2px}
 .edr{margin:0 0 10px;font-size:16px}.edq{margin:0 0 10px;font-weight:600}.edg{display:flex;align-items:center;gap:8px;min-height:58px;border-top:1px solid var(--line)}.edg>div{flex:1;min-width:0}.edg b,.edg small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.edg small{font-size:13px;color:var(--mute)}.edm{flex:none;width:30px;font-size:13px;color:var(--mute)}.edg button{flex:none;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer}.edl{margin-bottom:12px;border-bottom:1px solid var(--line)}.gj tbody tr:first-child td{border-top-color:var(--line)}.pt tbody tr:first-child td,.rc tbody tr:first-child td{border-top:0}
 .gv{display:block;width:100%;min-height:44px;margin-top:4px;background:none;border:0;border-top:1px solid var(--line);font-size:14px;color:var(--mute);cursor:pointer}
-.gn button:focus-visible,.gr button:focus-visible,.gv:focus-visible,.gj tr:focus-visible{outline:2px solid var(--rad);outline-offset:-2px}
+.gn button:focus-visible,.gr button:focus-visible,.gv:focus-visible,.gj .or:focus-visible,.gj tr:focus-visible{outline:2px solid var(--rad);outline-offset:-2px}
 /* ---- Buscador de rivales ---- */
 .rvb{position:relative;margin:0 0 10px}.rvb input{display:block;width:100%;min-height:48px;border-radius:12px;border:1px solid color-mix(in srgb,var(--ink) 28%,transparent);background:var(--panel);color:var(--ink);padding:0 48px 0 14px;font:16px Inter,sans-serif;-webkit-appearance:none;appearance:none}
 .rvb input::placeholder{color:var(--mute);opacity:1}.rvb input::-webkit-search-cancel-button{display:none}
 .rvb button{position:absolute;right:0;top:0;width:48px;height:48px;display:grid;place-items:center;border:0;background:none;color:var(--mute);cursor:pointer}.rvb button[hidden]{display:none}
 .rvb :is(input,button):focus-visible{outline:2px solid var(--rad);outline-offset:-2px}
 .gj.rvt th:not(:nth-child(2)),.gj.rvt td:not(:nth-child(2)){width:38px}.gj.rvt td:first-child,.gj.rvt th:first-child{width:0;padding-left:0;padding-right:0}.gj.rvt td:nth-child(2){overflow-wrap:anywhere}
-.gj tr[data-rv]{cursor:pointer}.pt.rvp td:first-child{width:80px;padding-left:6px;text-align:left;white-space:nowrap}#rvl .gx,.back~.gs .gx{text-wrap:balance}
+.gj tr[data-rv]{cursor:pointer}.pt.rvp td:first-child{width:88px}#rvl .gx,.back~.gs .gx{text-wrap:balance}
 .gn:has(:nth-child(4)) button{flex:1 1 auto;padding:0 2px}
 .rvh{display:flex;align-items:center;gap:10px}.rvh .eq-esc{width:34px;height:34px;margin:0}
 /* ---- Ruleta de retos ---- */
@@ -982,7 +985,7 @@ const pct=v=>(100*v).toFixed(1).replace('.',',')+' %';
 const temp=k=>E.se[k], corta=k=>E.se[k].slice(2);
 const scopeName=s=>s==='all'?`Histórico 2011–${2011+E.se.length}`:temp(+s)+(+s===CUR?' (actual)':'');
 const yrs=p=>p.t.length?(p.t[0]===p.t.at(-1)?temp(p.t[0]):temp(p.t[0]).slice(0,4)+'–'+(+temp(p.t.at(-1)).slice(0,4)+1)):'Invitado';
-let SS={riv:null,rq:'',rfull:false,scope:'all',sub:'jug',cat:'g',only:1,full:false,sel:null,gol:0,eqg:0,prem:'MVP',y:0};
+let SS={riv:null,rq:'',rfull:false,scope:'all',sub:'jug',cat:'g',inv:false,only:1,full:false,sel:null,gol:0,eqg:0,prem:'MVP',y:0};
 /* datos de un jugador en una temporada o en total; null = el Excel no lo tiene */
 function dj(p,s){
   if(s==='all')return{p,pj:p.tp,g:p.tg,a:(p.t.at(-1)??0)>=DESDE.a?suma(p.a):null,po:suma(p.po),t:p.t.length};
@@ -993,7 +996,7 @@ const jugaron=s=>J.map(p=>dj(p,s)).filter(x=>s==='all'||x.p.t.includes(+s)||x.pj
 /* ---- piezas ---- */
 const VERDE_M='#31a354',VERDE_J='#74c476',AZUL_N='#6baed6',NARANJA='#fd8d3c',ROJO_M='#f58f90',GRIS_R='#9e9e9e';
 const seccion=(t,ex,h)=>`<section class="gs"><h3>${t}</h3>${ex?`<p class="gx">${ex}</p>`:''}${h}</section>`;
-const radios=(ops,act,attr,lab)=>`<div class="gr" role="radiogroup" aria-label="${lab}">${ops.map(([k,n])=>`<button role="radio" aria-checked="${String(k)===String(act)}" data-${attr}="${k}"><i></i>${n}</button>`).join('')}</div>`;
+const radios=(ops,act,attr,lab)=>`<div class="gr" role="radiogroup" aria-label="${lab}">${ops.map(([k,n])=>`<button role="radio" aria-checked="${String(k)===String(act)}" data-${attr}="${k}">${n}</button>`).join('')}</div>`;
 const dato=(k,v)=>`<div class="gd"><span>${k}:</span><b>${v}</b></div>`;
 const bonito=m=>{if(m<=0)return 1;const p=10**Math.floor(Math.log10(m));for(const s of [1,1.2,1.4,1.6,1.8,2,2.4,2.8,3.2,3.6,4,5,6,7,8,9,10])if(m/p<=s+1e-9&&Math.abs(s*p/4-Math.round(s*p/4))<1e-9)return Math.round(s*p);return Math.ceil(m/4)*4};
 const mezcla=(b,f)=>'#'+[1,3,5].map(i=>Math.round(255+(parseInt(b.slice(i,i+2),16)-255)*f).toString(16).padStart(2,'0')).join('');
@@ -1034,19 +1037,23 @@ const CAB={g:'Goles',a:'Asist.',pj:'Partidos',po:'Portero'};
 function jugadores(){
   const s=SS.scope,ops=CATS.filter(([c])=>hayDato(c,s)),hay=c=>c!=null&&hayDato(c,s);
   /* si esa temporada no tiene el dato elegido, se ordena por goles; si tampoco los tiene, sale la plantilla */
-  const k=ops.length<2?null:hay(SS.cat)?SS.cat:'g',todos=jugaron(s);
-  const quien=s==='all'&&SS.only?todos.filter(x=>activo(x.p)):todos,L=[...quien].sort((a,b)=>(b[k]||0)-(a[k]||0)||(b.pj||0)-(a.pj||0)||(b.g||0)-(a.g||0)||(b.po||0)-(a.po||0)||a.p.n.localeCompare(b.p.n)).filter(x=>k==null||k==='pj'||x[k]>0);
-  const ex={g:s==='all'?'Goles de cada jugador en liga, copa y torneos.':'Goles de la temporada en liga, copa y torneos.',a:'Pases de gol. Se apuntan desde enero de 2024.',pj:'Partidos jugados con el equipo.',po:'Partidos que jugó cada uno de portero.'}[k];
+  const k=SS.cat==='n'||hay(SS.cat)?SS.cat:hay('g')?'g':null,todos=jugaron(s),abc=(a,b)=>a.p.n.localeCompare(b.p.n,'es');
+  const quien=s==='all'&&SS.only?todos.filter(x=>activo(x.p)):todos,L=[...quien].sort((a,b)=>(k==='n'?0:(b[k]||0)-(a[k]||0)||(b.pj||0)-(a.pj||0)||(b.g||0)-(a.g||0)||(b.po||0)-(a.po||0))||abc(a,b));
+  const ex={g:s==='all'?'Goles de cada jugador en liga, copa y torneos.':'Goles de la temporada en liga, copa y torneos.',a:'Pases de gol. Se apuntan desde enero de 2024.',pj:'Partidos jugados con el equipo.',po:'Partidos que jugó cada uno de portero.',n:'Por orden alfabético.'}[k];
   const no=[['g','los goles'],['pj','los partidos'],['a','las asistencias']].filter(([c])=>!hay(c)).map(x=>x[1]),lista=no.length>1?no.slice(0,-1).join(', ')+' ni '+no.at(-1):no[0];
   const falta=no.length?`<p class="gx ch">De la ${temp(+s)} no están ${no.length===1&&!hay('a')?'apuntadas':'apuntados'} ${lista} de cada jugador.</p>`:'';
   let n=0,ant=null;L.forEach((x,i)=>{if(k!=null&&x[k]!==ant){n=i+1;ant=x[k]}x.n=k==null||x[k]==null?'':n});
+  /* al revés: el puesto no cambia, y los que no tienen el dato siguen al final */
+  if(SS.inv&&k!=null){const con=L.filter(x=>k==='n'||x[k]!=null),sin=L.filter(x=>!con.includes(x));L.splice(0,L.length,...con.reverse(),...sin)}
   /* una sola lista: los que siguen, en negrita; los que ya no están, en gris */
   const fila=x=>`<tr data-p="${x.p.id}" class="${activo(x.p)?'ac':'ex'}" tabindex="0"><td>${x.n}</td><td>${esc(x.p.n)}</td>${ops.map(([c])=>`<td class="${c===k?'on':''}">${cifra(x[c])}</td>`).join('')}</tr>`;
+  /* tocar una columna ordena por ella; otra vez, al revés */
+  const cab=(c,t)=>{const y=c===k,sube=(c==='n')!==SS.inv;return `<th${y?` aria-sort="${sube?'ascending':'descending'}"`:''}><button class="or${c==='n'?' iz':''}${y&&sube?' up':''}" data-ord="${c}">${t}${y?'<i></i>':''}</button></th>`};
   const ver=SS.full?L:L.slice(0,10),mixta=L.some(x=>!activo(x.p));
-  const tabla=`${mixta?'<p class="gx ch"><b class="ac">En negrita</b>, los que siguen en la plantilla.</p>':''}<div class="tw2"><table class="gj"><thead><tr><th></th><th>Jugador</th>${ops.map(([c])=>`<th class="${c===k?'on':''}">${CAB[c]}</th>`).join('')}</tr></thead><tbody>${ver.map(fila).join('')}</tbody></table></div>
+  const tabla=`${mixta?'<p class="gx ch"><b class="ac">En negrita</b>, los que siguen en la plantilla.</p>':''}<div class="tw2"><table class="gj"><thead><tr><th></th>${cab('n','Jugador')}${ops.map(([c])=>cab(c,CAB[c])).join('')}</tr></thead><tbody>${ver.map(fila).join('')}</tbody></table></div>
     ${L.length?'':'<p class="gx">Nadie todavía.</p>'}${L.length>10?`<button class="gv" data-full>${SS.full?'Ver solo los 10 primeros':`Ver los ${L.length}`}</button>`:''}${k==='po'?'':'<p class="gx ch">Portero: partidos que jugó de portero.</p>'}`;
   let h=seccion('Jugadores',ex,(ops.length>1?radios(ops,k,'cat','Ordenar por'):'')+falta+(s==='all'?radios([[1,'Plantilla actual'],[0,'Todos']],SS.only,'only','Qué jugadores'):'')+tabla);
-  if(k!=='pj'&&hay(k)){
+  if(k!=='pj'&&k!=='n'&&hay(k)){
     const R=quien.filter(x=>x[k]>0).sort((a,b)=>b[k]-a[k]),t=R.reduce((a,x)=>a+x[k],0),T=R.slice(0,5),o=t-T.reduce((a,x)=>a+x[k],0);
     if(t){const nn=T.map(x=>activo(x.p)?`<b class="ac">${esc(x.p.n)}</b>`:esc(x.p.n)),v=T.map(x=>x[k]);if(o>0){nn.push(`Otros ${R.length-5}`);v.push(o)}
       const cc=[VERDE_M,VERDE_J,AZUL_N,NARANJA,ROJO_M,GRIS_R],tit={g:'Reparto de goles',a:'Reparto de asistencias',po:'Porteros'}[k];
@@ -1055,7 +1062,7 @@ function jugadores(){
 const LOGROS=[['Temporadas',p=>p.t.length,[3,7,10,15]],['Partidos',p=>p.tp,[100,200,300,400]],['Goles',p=>p.tg,[50,100,200,500]],['Goles en un año natural',p=>Math.max(0,...Object.values(p.y)),[10,20,30,50]],['De portero',p=>suma(p.po),[10,50,100,200]]];
 const NIVEL=['Bronce','Plata','Oro','Esmeralda'];
 const enPartidos=p=>E.m.map(m=>({m,n:(m[6].find(x=>x[0]===p.id)||[0,0])[1]})).filter(x=>x.n);
-const fechaC=f=>{const [y,m,d]=f.split('-');return `${+d}/${+m}/${y}`};
+const fechaC=f=>{const [y,m,d]=f.split('-');return `${d.padStart(2,'0')}/${m.padStart(2,'0')}/${y}`};
 const ganador=(s,p)=>s.split('/').some(x=>{const a=x.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),b=p.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return a===b||(a==='pedrito'&&b==='pedro')});
 const PREM={MVP:'MVP',PICHICHI:'Pichichi',ZAMORA:'Zamora',PUSKAS:'Puskas',YOYO:'Yoyo',RPG:'RPG','LAS ROZAS PROMISES':'Promesa',GAGO:'Gago'};
 function ficha(p){
@@ -1088,12 +1095,22 @@ function equipoTodo(){
 const resul=m=>m[4]>m[5]?0:m[4]===m[5]?1:2;
 const rival=s=>/[a-záéíóúñ]/.test(s)?s:s.toLowerCase().replace(/(^|[\s.])([a-záéíóúñäöü])/g,(x,a,b)=>a+b.toUpperCase()).replace(/\b(Fc|Cf|Cd|Cde|Ca|Sr|Ud|Tgc|Bdp|Ntr|Pgx|Hpl|Bsg|Cbd|Ppg|Fck|Ff|Fls)(?![\wáéíóúñäöü])/g,x=>x.toUpperCase()).replace(/ (De|Del|La|Las|Los|No|Nos|Do)(?= )/g,x=>x.toLowerCase());
 const filaP=m=>`<tr${m[7]?` data-part="${m[7]}" tabindex="0"`:''}><td>${fechaC(m[1]).replace(/\/\d{4}$/,'')}</td><td>${esc(rival(m[2]))}<small>${m[6].map(([i,n])=>esc(J[i].n)+(n>1?' '+n:'')).join(', ')}</small>${m[7]?'<small class="cor">Corregir</small>':''}</td><td class="r${resul(m)}">${m[4]}–${m[5]}</td></tr>`;
+const MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 function equipoTemp(k){
   const t=EQ[k],M=E.m.filter(m=>m[0]===k);
-  let h=seccion(temp(k),null,dato('Partidos',t.pj)+dato('Ganados',`${cifra(t.w)} (${pct(t.w/t.pj)})`)+dato('Empatados',t.d)+dato('Perdidos',cifra(t.l))+dato('Goles a favor',`${t.gf} (${f2(t.gf/t.pj)} por partido)`)+dato('Goles en contra',`${t.gc} (${f2(t.gc/t.pj)} por partido)`)
-    +`<div class="tw2 sp"><table class="gj eqt"><thead><tr><th></th><th>Competición</th><th>Pos</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th></tr></thead><tbody>${t.c.map(l=>`<tr><td></td><td>${esc(l[1])}${l[9]!=null?`<small>${l[9]} puntos</small>`:''}</td><td class="ps">${esc(String(l[3]))}</td><td>${cifra(l[4])}</td><td>${l[5]}</td><td>${cifra(l[6])}</td><td>${l[7]}</td><td>${l[8]}</td></tr>`).join('')}</tbody></table></div>`);
-  if(M.length)h+=seccion('Partidos','Goles que metimos en cada partido, en orden. El color es el resultado.',barraRes(M.map(m=>[0,1,2].map(i=>i===resul(m)?m[4]:0)),M.map((_,i)=>i===0||(i+1)%5===0?i+1:null),M.map(m=>`<b>${m[4]}–${m[5]}</b> · ${esc(rival(m[2]))} · ${fechaC(m[1])}${m[6].length?'<br>'+m[6].map(([i,n])=>esc(J[i].n)+(n>1?' '+n:'')).join(', '):''}`),'Goles en cada partido')
-    +`<div class="tw2 sp"><table class="gj pt"><tbody>${[...M].reverse().map(filaP).join('')}</tbody></table></div>`);
+  /* las mismas gráficas que en el histórico, mes a mes */
+  const con=SS.eqg===1,X=[];
+  if(M.length){const n=f=>+f.slice(0,4)*12+ +f.slice(5,7)-1,F=M.map(m=>n(m[1]));for(let i=Math.min(...F);i<=Math.max(...F);i++)X.push({i,r:[0,0,0],gf:0,gc:0,pj:0});
+    M.forEach((m,j)=>{const x=X[F[j]-X[0].i];x.r[resul(m)]++;x.gf+=m[4];x.gc+=m[5];x.pj++})}
+  const mes=x=>MESES[x.i%12]+' de '+Math.floor(x.i/12),et=X.map(x=>MESES[x.i%12].slice(0,3).toLowerCase()),V=X.map(x=>con?x.gc:x.gf),pt=n=>n===1?'1 partido':n+' partidos';
+  let h=seccion('Resultados',X.length?'Partidos de cada mes, con liga, copas y torneos.':null,(X.length?barraRes(X.map(x=>x.r),et,X.map(x=>`<b>${mes(x)}</b> · ${pt(x.pj)}<br>Ganados <b>${x.r[0]}</b> · Empatados <b>${x.r[1]}</b> · Perdidos <b>${x.r[2]}</b>`),'Partidos ganados, empatados y perdidos por mes'):'')
+    +dato('Partidos',t.pj)+dato('Ganados',`${cifra(t.w)} (${pct(t.w/t.pj)})`)+dato('Empatados',`${t.d} (${pct(t.d/t.pj)})`)+dato('Perdidos',`${cifra(t.l)} (${pct(t.l/t.pj)})`)
+    +(X.length&&M.length!==t.pj?`<p class="gx ch">En la gráfica salen los ${M.length} partidos apuntados uno a uno.</p>`:''))
+  +seccion('Goles',X.length?'Goles de cada mes, con liga, copas y torneos.':null,(X.length?radios([[0,'A favor'],[1,'En contra']],SS.eqg,'eqg','Goles')
+    +barras({d:V.map(v=>[v]),col:[con?ROJO_M:VERDE_M],et,det:X.map((x,i)=>`<b>${mes(x)}</b> · ${V[i]} ${V[i]===1?'gol':'goles'} ${con?'en contra':'a favor'}${x.pj?`, ${f2(V[i]/x.pj)} por partido`:''}`),acum:true,nom:'Goles por mes'}):'')
+    +dato('A favor',`${t.gf} (${f2(t.gf/t.pj)} de media)`)+dato('En contra',`${t.gc} (${f2(t.gc/t.pj)} de media)`))
+  +seccion('Competiciones',null,`<div class="tw2 sp"><table class="gj eqt"><thead><tr><th></th><th>Competición</th><th>Pos</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th></tr></thead><tbody>${t.c.map(l=>`<tr><td></td><td>${esc(l[1])}${l[9]!=null?`<small>${l[9]} puntos</small>`:''}</td><td class="ps">${esc(String(l[3]))}</td><td>${cifra(l[4])}</td><td>${l[5]}</td><td>${cifra(l[6])}</td><td>${l[7]}</td><td>${l[8]}</td></tr>`).join('')}</tbody></table></div>`);
+  if(M.length)h+=seccion('Partidos',null,`<div class="tw2 sp"><table class="gj pt"><tbody>${[...M].reverse().map(filaP).join('')}</tbody></table></div>`);
   else if(k===CUR)h+=seccion('Partidos',null,'<p class="gx">Todavía no hay partidos.</p>');
   else h+=seccion('Partidos',null,'<p class="gx">El registro partido a partido empieza en la 2015/16.</p>');
   const du=k===CUR?sinApuntar():[];
@@ -1395,7 +1412,8 @@ PST.addEventListener('click',e=>{const T=e.target;let b;
   if(T.closest('[data-rfull]')){SS.rfull=!SS.rfull;return rerenderStats('[data-rfull]')}
   if(b=T.closest('[data-bar]')){const sv=b.closest('svg'),i=+b.dataset.bar,t=sv.nextElementSibling;sv.querySelectorAll('g.on').forEach(x=>x.classList.remove('on'));b.classList.add('on');t.classList.add('on');t.innerHTML=DET[sv.id][i];return}
   if(b=T.closest('[data-sub]')){SS.sub=b.dataset.sub;PST.innerHTML=stats();PST.scrollTop=0;PST.querySelector(`[data-sub=${SS.sub}]`).focus({preventScroll:true});return}
-  if(b=T.closest('[data-cat]')){SS.cat=b.dataset.cat;SS.full=false;return rerenderStats(`[data-cat=${SS.cat}]`)}
+  if(b=T.closest('[data-ord]')){const c=b.dataset.ord;SS.inv=b.parentElement.hasAttribute('aria-sort')&&!SS.inv;SS.cat=c;SS.full=false;return rerenderStats(`[data-ord=${c}]`)}
+  if(b=T.closest('[data-cat]')){SS.cat=b.dataset.cat;SS.inv=false;SS.full=false;return rerenderStats(`[data-cat=${SS.cat}]`)}
   if(b=T.closest('[data-only]')){SS.only=+b.dataset.only;SS.full=false;return rerenderStats(`[data-only="${SS.only}"]`)}
   if(b=T.closest('[data-gol]')){SS.gol=+b.dataset.gol;return rerenderStats(`[data-gol="${SS.gol}"]`)}
   if(b=T.closest('[data-eqg]')){SS.eqg=+b.dataset.eqg;return rerenderStats(`[data-eqg="${SS.eqg}"]`)}
