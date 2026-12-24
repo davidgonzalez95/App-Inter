@@ -1630,7 +1630,7 @@ const FR=[null,null,null,null,null,null,null,null,[0,0,366],[1,0,366],[2,26,366]
 const carga=src=>new Promise(r=>{const im=new Image();im.onload=()=>{const ok=()=>r(im);(im.decode?im.decode():Promise.resolve()).then(()=>window.createImageBitmap?createImageBitmap(im).then(r,ok):ok(),ok)};im.onerror=()=>r(null);im.src=src});
 const ESC0=carga('intro/base.webp');
 const ESCP=ESC0.then(()=>Promise.all(Array.from({length:50},(_,i)=>carga('intro/p'+i+'.webp'))));
-let escB=null,escT=null,pintado=-1,tAnim=0;
+let escB=null,escT=null,pintado=-1,tAnim=0,salta=false,subeAnim=null;
 function pinta(i){if(i===pintado||!escB)return;pintado=i;cx.clearRect(0,0,720,490);cx.drawImage(escB,0,0);
   const f=FR[i];if(f&&escT&&escT[f[0]]){const t=escT[f[0]];cx.clearRect(f[1],f[2],t.width,t.height);cx.drawImage(t,f[1],f[2])}}
 prog.style.strokeDasharray=C;prog.style.strokeDashoffset=C;
@@ -1698,13 +1698,21 @@ function start(){if(started)return;started=true;
     const r=st.getBoundingClientRect();
     Object.assign(st.style,{position:'fixed',left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',margin:'0'});
     const dy=innerHeight-(r.top+r.height*3/720)+8;
-    const a=cv.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:reduce?1:750,delay:reduce?0:100,easing:'cubic-bezier(.2,.9,.3,1)',fill:'both'});
+    const a=subeAnim=cv.animate([{transform:`translateY(${dy}px)`},{transform:'translateY(0)'}],{duration:reduce||salta?1:750,delay:reduce||salta?0:100,easing:'cubic-bezier(.2,.9,.3,1)',fill:'both'});
     a.finished.then(()=>{cv.style.transform='none';a.cancel();subio=true;fin()})}}
 /* tras la huella: las letras se animan en el mismo canvas, sin cambiar de imagen */
 function muestraVideo(){state='enter';try{NAT&&NAT.preparar&&NAT.preparar()}catch(e){}
   if(!escB){enterApp(false);return}
+  /* con doble toque se entra sin la animación de las letras: escudo completo y vuela a la cabecera */
+  if(salta){if(escT){pinta(FR.length-1);enterApp(true)}else enterApp(false);return}
   const va=()=>{if(state==='enter'&&!tAnim)tAnim=performance.now()};
   if(escT)va();else{ESCP.then(va);setTimeout(()=>{if(state==='enter'&&!tAnim)enterApp(false)},1500)}}
+/* doble toque en la entrada: se salta la animación y se abre la app (la huella se sigue pidiendo si el móvil la tiene) */
+let ultToque=0;
+function saltaIntro(){salta=true;
+  if(state==='enter'){if(escT){cv.style.transform='none';pinta(FR.length-1);enterApp(true)}else enterApp(false)}
+  else if(state==='intro'&&subeAnim){try{subeAnim.finish()}catch(e){}}}
+intro.addEventListener('pointerdown',e=>{const n=performance.now();if(n-ultToque<400){ultToque=0;saltaIntro()}else ultToque=n},true);
 function down(e){if(state!=='wait')return;e.preventDefault();if(NAT){pedirHuella();return}state='hold';t0=performance.now();loop()}
 function loop(){
   if(state!=='hold')return;
