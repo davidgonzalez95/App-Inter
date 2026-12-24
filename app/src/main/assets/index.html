@@ -514,7 +514,7 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 #cro :is(button,textarea,input):focus-visible,#visor button:focus-visible{outline:2px solid var(--ye);outline-offset:2px}
 #visor{position:fixed;inset:0;z-index:6;display:flex;flex-direction:column;background:#000;color:#fff}#visor[hidden]{display:none}
 #visor .vi{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none}#visor .vi::-webkit-scrollbar{display:none}
-#visor .vi>div{position:relative;flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}#visor img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#visor .vi{touch-action:pan-x}#visor .vi.amp{overflow-x:hidden;touch-action:none}#visor .vi.suave img{transition:transform .2s ease-out}@media (prefers-reduced-motion:reduce){#visor .vi.suave img{transition:none}}#visor .vi>div{position:relative;flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}#visor img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #visor .vp{flex:none;display:flex;align-items:center;gap:10px;padding:10px 16px;font-size:14px}#visor .vp>span{flex:1;line-height:1.3}#visor .vp b{display:block;font-size:17px}
 #visor button{min-height:48px;padding:0 16px;border:1px solid #ffffff80;border-radius:8px;background:#000;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}#visor button:disabled{opacity:.3}#visor [data-vborra]{flex:1;border-color:#d92d2a;background:#d92d2a}#visor [data-vm]{flex:none;width:56px;padding:0;display:grid;place-items:center}#visor svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -929,7 +929,14 @@ const PTXT=e=>e.txt||e.t;
 const fotoBot=(k,t='Añadir una foto')=>`<button class="cta" data-fotoya="${k}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3.5l1.5-2.5h6L16.5 8H20v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${t}</button>`;
 const cumplido=m=>!!m&&!aplazado(m)&&Date.now()>=hora(m)+65*6e4;
 const ultimo=()=>MY.filter(m=>{const t=saleA(m.k);return !aplazado(m)&&Date.now()>=t+DURA&&Date.now()<t+7*864e5}).sort((a,b)=>a.dt-b.dt).at(-1);
-const ultimoHTML=()=>{const m=ultimo();return m?`<div class="card fotya ult"><span>Último partido<b>${esc(m.r)}</b></span>${fotoBot(m.k,'Añadir foto')}</div>`:''};
+/* si ya hay alguna foto, el botón se quita. HAYF: clave → si tiene; mientras se pregunta no está, y no se enseña nada; si no hay conexión, null y sí sale */
+const HAYF=new Map(),FT={},pideFoto=k=>NB&&HAYF.has(k)&&!HAYF.get(k);
+const conFoto=()=>{const m=partido();return [m&&(vivo(m).estado==='fin'||cumplido(m))?m.k:0,(ultimo()||{}).k].filter(Boolean)};
+async function miraFotos(ya){if(!NB||document.hidden)return;
+  for(const k of conFoto()){if(!ya&&Date.now()-(FT[k]||0)<6e4||Date.now()-(FT[k]||0)<2e3)continue;FT[k]=Date.now();
+    try{const r=await(await pideCr(`inter_cronicas/${k}/fotos`,{signal:AbortSignal.timeout(6000)},'?shallow=true')).json();HAYF.set(k,!!r)}catch(e){if(!HAYF.has(k))HAYF.set(k,null)}
+    if(!STEP)pulso()}}
+const ultimoHTML=()=>{const m=ultimo();return m&&pideFoto(m.k)?`<div class="card fotya ult"><span>Último partido<b>${esc(m.r)}</b></span>${fotoBot(m.k,'Añadir foto')}</div>`:''};
 function paintLive(){
   const b=$('#board');if(!b)return;const nx=partido(),L=vivo(nx);
   if(!nx){b.innerHTML='<p class="sample" style="margin:0;text-align:center">No quedan partidos en el calendario.</p>';$('#ctrl').innerHTML='';$('#ev').innerHTML=ultimoHTML();return}
@@ -949,9 +956,9 @@ function paintLive(){
   else if(STEP&&STEP.k==='tarjeta')c.innerHTML=pick('¿A quién le han sacado tarjeta?','data-tj','');
   else if(STEP&&STEP.k==='tarjeta2')c.innerHTML=`<div class="sheet"><div class="shh"><b>${esc(pname(STEP.n))}</b><button class="lnk" data-x="cancel">Cancelar</button></div><div class="gbtn"><button class="cta yel" data-tc="ama">Amarilla</button><button class="cta red" data-tc="roja">Roja</button></div></div>`;
   else c.innerHTML=PV?''
-   :E==='fin'?`<div class="fotya">${fotoBot(L.k)}</div><button class="ghost" data-cron="${L.k}">Crónica y comentarios</button><button class="ghost" data-x="undo">Deshacer el final</button>`
+   :E==='fin'?`${pideFoto(L.k)?`<div class="fotya">${fotoBot(L.k)}</div>`:''}<button class="ghost" data-cron="${L.k}">${HAYF.get(L.k)?'Crónica, fotos y comentarios':'Crónica y comentarios'}</button><button class="ghost" data-x="undo">Deshacer el final</button>`
    :`<div class="acts"><button data-x="gol"><i class="ball"></i>Gol Inter</button><button data-x="golr"><i class="ball r"></i>Gol rival</button><button data-x="tarjeta"><span class="cy big"></span>Tarjeta</button></div>
-     <div class="gbtn sm">${E==='1T'?'<button data-x="des">Descanso</button>':E==='des'?'<button data-x="seg">Empezar 2ª parte</button>':'<button data-x="fin">Final del partido</button>'}<button data-x="undo"${L.ev.length>1?'':' disabled'}>Deshacer</button></div>${ALL.length?`<button class="brul ancho" data-ruleta>${RICO}Ruleta</button>`:''}${E==='1T'&&L.ev.length<2&&!manual(L.k)?'<button class="ghost" data-hora>¿No ha empezado a su hora?</button>':''}${E!=='des'&&cumplido(nx)?`<div class="fotya">${fotoBot(L.k)}</div>`:''}`;
+     <div class="gbtn sm">${E==='1T'?'<button data-x="des">Descanso</button>':E==='des'?'<button data-x="seg">Empezar 2ª parte</button>':'<button data-x="fin">Final del partido</button>'}<button data-x="undo"${L.ev.length>1?'':' disabled'}>Deshacer</button></div>${ALL.length?`<button class="brul ancho" data-ruleta>${RICO}Ruleta</button>`:''}${E==='1T'&&L.ev.length<2&&!manual(L.k)?'<button class="ghost" data-hora>¿No ha empezado a su hora?</button>':''}${E!=='des'&&cumplido(nx)&&pideFoto(L.k)?`<div class="fotya">${fotoBot(L.k)}</div>`:''}`;
   if(!PV&&!STEP&&manual(L.k))c.innerHTML+=`<button class="ghost" data-cancela="${L.k}">Cancelar el partido</button>`;
   const ev=$('#ev');
   ev.innerHTML=PV?`<div class="pch"><h2>${conv.length?conv.length+(conv.length===1?' convocado':' convocados'):'Convocados'}</h2><div class="pacc${ALL.length?'':' uno'}">${ALL.length?`<button class="brul" data-ruleta>${RICO}Ruleta</button>`:''}<button class="bconv" data-vconv>${conv.length?'Cambiar':'Convocar'}</button></div></div><div class="card cpc">${conv.length?`<div class="pcl${conv.length>10?' muchos':''}">${conv.map(p=>`<span>${camiseta(dor(p))}<b>${esc(p.name)}</b></span>`).join('')}</div>`:'<p class="sample" style="margin:0">Aún no hay nadie convocado.</p>'}</div>${ultimoHTML()}`
@@ -967,9 +974,9 @@ function clock(){const k=$('#clock');if(!k)return;const L=vivo();
   if(L.estado==='des'){k.textContent="30'";return}
   const t=elapsed(L),over=t>=PARTE*60000&&running(L);k.textContent=minTxt(L)+"'"+(over?' · tiempo cumplido':'')}
 /* cada segundo: si ha llegado la hora de un partido, o ha terminado, se repinta solo */
-const firma=()=>UPCOMING.map(mkey)+'|'+(m=>m?mkey(m)+vivo(m).estado+(cumplido(m)?1:''):'')(partido())+'|'+(ultimo()||{}).k;
+const firma=()=>UPCOMING.map(mkey)+'|'+(m=>m?mkey(m)+vivo(m).estado+(cumplido(m)?1:''):'')(partido())+'|'+(ultimo()||{}).k+'|'+conFoto().map(k=>String(HAYF.get(k)));
 let FIRMA='';
-function pulso(){repetido();UPCOMING=proximos();const f=firma();if(f===FIRMA)return clock();
+function pulso(){repetido();miraFotos();UPCOMING=proximos();const f=firma();if(f===FIRMA)return clock();
   const otro=FIRMA.split('|')[1]?.slice(0,10)!==f.split('|')[1].slice(0,10);FIRMA=f;if(otro||!running(vivo()))STEP=null;
   if(!STEP)paintLive();paintAsis();pintaDot();refresca()}
 /* nom: apodos de ese día, para que Estadísticas sepa de quién es cada id aunque luego cambie la plantilla */
@@ -1540,7 +1547,7 @@ $('#pbody').addEventListener('click',e=>{const b=e.target.closest('[data-ru]');i
 recalcula();
 P[0].innerHTML=equipo();ajustaClasif();P[1].innerHTML=convocatoria();P[2].innerHTML=directo();PRS.classList.add('pres');pintaRes();new ResizeObserver(ajustaRes).observe(PRS);PST.innerHTML=stats();
 try{ASIS=JSON.parse(localStorage.getItem('asis2')||'{}');LIVE=normPart(JSON.parse(localStorage.getItem('live')||'null'))}catch(e){}
-refresca();paintAsis();paintLive();FIRMA=firma();setInterval(pulso,1000);document.addEventListener('visibilitychange',()=>document.hidden||pulso());
+refresca();paintAsis();paintLive();FIRMA=firma();setInterval(pulso,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){miraFotos(1);pulso()}});
 let cur=0;
 function setTab(i){cur=i;if(i>2&&NB)traeDor();tabs.forEach((b,j)=>b.setAttribute('aria-selected',String(j===i)));rayaTab()}
 /* cada pestaña ocupa lo que pide su texto, con el mismo hueco entre todas; la raya sigue a la elegida */
@@ -1758,7 +1765,7 @@ const leeL=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},ponL=
 const AHORA={'.sv':'timestamp'},cuandoCr=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','')+', '+hm(new Date(t));
 const errCr=e=>e&&e.status===401?'Firebase no lo ha dejado guardar.':'No hay conexión. Prueba otra vez cuando tengas cobertura.';
 const urlCr=p=>RAIZ+(p?'/'+p:'')+'.json';
-async function pideCr(p,o){const r=await fetch(urlCr(p),{signal:AbortSignal.timeout(o&&o.lento?60000:15000),...o});if(!r.ok)throw r;return r}
+async function pideCr(p,o,q=''){const r=await fetch(urlCr(p)+q,{signal:AbortSignal.timeout(o&&o.lento?60000:15000),...o});if(!r.ok)throw r;return r}
 /* varias rutas a la vez: o se guardan todas o ninguna (la foto y su miniatura) */
 const juntoCr=o=>pideCr('',{method:'PATCH',body:JSON.stringify(o),lento:1});
 function abreCro(k,n=1){if(!NB)return;CR={k,pg:Array.from({length:n},(_,i)=>k.slice(0,-1)+(+k.slice(-1)+i)),d:null,est:'',msg:{}};pintaCro();cargaCro(CR)}
@@ -1768,7 +1775,7 @@ async function traeCr(C){const T=await Promise.all(C.pg.map(async k=>await(await
   T.forEach((t,p)=>Object.entries(t.fotos||{}).forEach(([i,f])=>{if(f)d.fotos[p*6+ +i]=f}));return d}
 /* si se piden dos veces seguidas (al abrir y al acabar de subir una foto), solo vale la última: la otra puede traer lo de antes */
 async function cargaCro(C){const v=C.v=(C.v||0)+1;
-  try{const d=await traeCr(C);if(v!==C.v)return;C.d=d;C.est='ok'}
+  try{const d=await traeCr(C);if(v!==C.v)return;C.d=d;C.est='ok';HAYF.set(C.k,Object.keys(d.fotos).length>0);FT[C.k]=Date.now();pulso()}
   catch(e){if(v!==C.v)return;if(C.est!=='ok')C.est=e&&e.status===401?'no':'red'}
   if(C===CR)pintaCro()}
 const firmaCr=(x,pre='')=>`${x.by?pre+esc(x.by)+' · ':''}${esc(cuandoCr(x.at))}`;
@@ -1792,15 +1799,18 @@ async function haceCr(c,f){const C=CR;if(C.oc)return;C.oc=c;C.msg={};pintaCro();
   try{await f(C);C.oc='';await cargaCro(C)}
   catch(e){C.oc='';C.msg[c]=typeof e==='string'?e:errCr(e);if(C===CR)pintaCro()}}
 /* reduce la foto. Al volver a dibujarla se pierden también los datos que lleva dentro, como el sitio donde se hizo */
-function reduce(im,lado,tope,corta){
+function reduce(im,lado,tope,corta,Q=[.78,.68,.58,.48,.38,.28],solo){
   const w=im.naturalWidth,h=im.naturalHeight,m=Math.min(w,h),W=corta?m:w,H=corta?m:h,e=Math.min(1,lado/Math.max(W,H)),c=document.createElement('canvas');
   c.width=Math.max(1,Math.round(W*e));c.height=Math.max(1,Math.round(H*e));const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';
   x.drawImage(im,(w-W)/2,(h-H)/2,W,H,0,0,c.width,c.height);
-  let u='';for(const q of [.78,.68,.58,.48,.38,.28]){u=c.toDataURL('image/jpeg',q);if(u.length<=tope)return u}
+  let u='';for(const q of Q){u=c.toDataURL('image/jpeg',q);if(u.length<=tope)return u}
+  if(solo)return null;
   return lado>200?reduce(im,lado*.75,tope,corta):u}
+/* la grande, para poder ampliarla: cuantos más puntos mejor se ven las caras, aunque pierda algo de calidad, siempre que quepa en lo que dejan las reglas */
+const paraVer=im=>reduce(im,1920,300000,false,[.78,.7,.62,.55,.48],true)||reduce(im,1600,300000,false,[.6,.53,.46],true)||reduce(im,1280,300000);
 async function subeFoto(C,f){
   const u=URL.createObjectURL(f),im=new Image();let g,mini;
-  try{im.src=u;await im.decode();g=reduce(im,1280,300000);mini=reduce(im,240,20000,true)}
+  try{im.src=u;await im.decode();g=paraVer(im);mini=reduce(im,240,20000,true)}
   catch(e){throw 'No se puede abrir esa foto. Prueba con otra.'}finally{URL.revokeObjectURL(u)}
   C.d=await traeCr(C);
   const i=huecos(C).find(i=>!C.d.fotos[i]);if(!i)throw 'Ya no caben más fotos.';
@@ -1876,17 +1886,48 @@ async function bajaFoto(b){const v=VF,f=v.C.d.fotos[v.F[v.n]];if(!f||b.disabled)
   catch(e){di('No se pudo')}}
 async function grande(si,at){const id=si+'/'+at;let u=VISTAS.get(id);if(!u){u=await(await pideCr('inter_fotos/'+si,{lento:1})).json();if(!FOTO.test(u||''))throw 0;VISTAS.set(id,u)}return u}
 const ponImg=(e,u)=>{const im=new Image();im.alt='Foto';im.src=u;e.replaceChildren(im)};
-async function enFoto(n){const v=VF;if(!v||n===v.n||!v.F[n])return;v.n=n;
+async function enFoto(n){const v=VF;if(!v||n===v.n||!v.F[n])return;v.n=n;sinZoom();
   const i=v.F[n],f=v.C.d.fotos[i],si=sitioCr(v.C,i),ba=visor.querySelector('[data-vbaja]'),pie=visor.querySelector('.vp span'),bo=visor.querySelector('[data-vborra]'),e=vcaja.children[n];
   ba.disabled=false;ba.textContent='Descargar';delete bo.dataset.seguro;bo.textContent='Borrar esta foto';pie.innerHTML=`<b>Foto ${n+1} de ${v.F.length}</b>${firmaCr(f)}`;
   visor.querySelector('[data-vm="-1"]').disabled=!n;visor.querySelector('[data-vm="1"]').disabled=n===v.F.length-1;
   if(e.dataset.ok)return;
   try{const u=await grande(si,f.at);
-    if(VF===v){ponImg(e,u);e.dataset.ok=1}}
+    if(VF===v){ponImg(e,u);e.dataset.ok=1;if(v.n===n&&ZF.k>1)pintaZ()}}
   catch(x){if(VF===v&&v.n===n){pie.innerHTML=`<b>Foto ${n+1} de ${v.F.length}</b>No se ha podido cargar entera.`;v.n=-1}}}
-vcaja.addEventListener('scroll',()=>{if(VF)enFoto(Math.round(vcaja.scrollLeft/vcaja.clientWidth))},{passive:true});
-const pasaFoto=d=>{const n=Math.round(vcaja.scrollLeft/vcaja.clientWidth)+d;vcaja.scrollTo({left:n*vcaja.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
-function cierraVisor(){if(visor.hidden)return false;visor.hidden=true;const b=VF&&$(`#cro [data-foto="${VF.F[VF.n]}"]`);VF=null;vcaja.replaceChildren();if(b)b.focus({preventScroll:true});return true}
+vcaja.addEventListener('scroll',()=>{if(VF&&ZF.k===1&&!ZF.d)enFoto(Math.round(vcaja.scrollLeft/vcaja.clientWidth))},{passive:true});
+const pasaFoto=d=>{sinZoom();const n=Math.round(vcaja.scrollLeft/vcaja.clientWidth)+d;vcaja.scrollTo({left:n*vcaja.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
+/* ampliar: con dos dedos o con doble toque. Mientras está ampliada, un dedo mueve la foto y no se pasa a la siguiente.
+   ZF: {k: aumento, x, y: cuánto se ha movido desde el centro, d: el gesto que se está haciendo, t: último toque} */
+const ZMAX=6,ZF={k:1,x:0,y:0,d:null,t:null};
+const fotoZ=()=>VF&&vcaja.children[VF.n]?.querySelector('img');
+function pintaZ(){const im=fotoZ();if(!im)return;const W=vcaja.clientWidth,H=vcaja.clientHeight,e=Math.min(W/(im.naturalWidth||W),H/(im.naturalHeight||H)),
+    tx=Math.max(0,((im.naturalWidth||W)*e*ZF.k-W)/2),ty=Math.max(0,((im.naturalHeight||H)*e*ZF.k-H)/2);
+  ZF.x=Math.max(-tx,Math.min(tx,ZF.x));ZF.y=Math.max(-ty,Math.min(ty,ZF.y));
+  im.style.transform=ZF.k===1?'':`translate(${ZF.x}px,${ZF.y}px) scale(${ZF.k})`}
+/* deja quieto bajo los dedos el punto p, medido desde el centro */
+function aumenta(k,p){k=Math.max(1,Math.min(ZMAX,k));ZF.x=p.x-(p.x-ZF.x)*k/ZF.k;ZF.y=p.y-(p.y-ZF.y)*k/ZF.k;ZF.k=k;pintaZ()}
+const fijaZ=si=>{if(si&&!vcaja.classList.contains('amp')){vcaja.classList.add('amp');vcaja.scrollLeft=VF.n*vcaja.clientWidth}else if(!si)vcaja.classList.remove('amp')};
+function sinZoom(){ZF.k=1;ZF.x=ZF.y=0;ZF.d=null;fijaZ(false);vcaja.classList.remove('suave');vcaja.querySelectorAll('img').forEach(i=>i.style.transform='')}
+const desdeC=(x,y)=>{const r=vcaja.getBoundingClientRect();return{x:x-r.left-r.width/2,y:y-r.top-r.height/2}};
+const dedos=t=>{const a=t[0],b=t[1]||a;return{...desdeC((a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2),l:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),n:Math.min(2,t.length)}};
+function dobleToque(p){vcaja.classList.add('suave');if(ZF.k>1){aumenta(1,p);fijaZ(false)}else{fijaZ(true);aumenta(3,p)}}
+vcaja.addEventListener('touchstart',e=>{if(!VF)return;vcaja.classList.remove('suave');const d=dedos(e.touches);
+  if(d.n===2){fijaZ(true);ZF.t=null;ZF.d=d;e.preventDefault()}
+  else{ZF.d=ZF.k>1?d:null;ZF.a={x:d.x,y:d.y,t:Date.now()}}},{passive:false});
+vcaja.addEventListener('touchmove',e=>{if(!VF)return;const d=dedos(e.touches),a=ZF.d;
+  if(ZF.a&&Math.hypot(d.x-ZF.a.x,d.y-ZF.a.y)>12)ZF.a=null;
+  if(!a)return;if(e.cancelable)e.preventDefault();
+  if(a.n===d.n){ZF.x+=d.x-a.x;ZF.y+=d.y-a.y;if(d.n===2&&a.l)aumenta(ZF.k*d.l/a.l,d);else pintaZ()}ZF.d=d},{passive:false});
+function sueltaZ(e){if(!VF)return;if(e.touches.length){ZF.d=dedos(e.touches);ZF.a=null;return}
+  const era=ZF.d,a=ZF.a;ZF.d=ZF.a=null;
+  if(e.type==='touchend'&&a&&Date.now()-a.t<300){const u=ZF.t;
+    if(u&&Date.now()-u.t<350&&Math.hypot(a.x-u.x,a.y-u.y)<40){ZF.t=null;if(e.cancelable)e.preventDefault();return dobleToque(a)}
+    ZF.t={x:a.x,y:a.y,t:Date.now()}}
+  if(era&&ZF.k<1.05)sinZoom()}
+vcaja.addEventListener('touchend',sueltaZ);vcaja.addEventListener('touchcancel',sueltaZ);
+vcaja.addEventListener('dblclick',e=>{if(VF)dobleToque(desdeC(e.clientX,e.clientY))});
+addEventListener('resize',()=>{if(VF&&ZF.k>1)sinZoom()});
+function cierraVisor(){if(visor.hidden)return false;visor.hidden=true;const b=VF&&$(`#cro [data-foto="${VF.F[VF.n]}"]`);VF=null;sinZoom();vcaja.replaceChildren();if(b)b.focus({preventScroll:true});return true}
 visor.addEventListener('click',e=>{let b;if(e.target.closest('[data-vcierra]'))return cierraVisor();
   if(b=e.target.closest('[data-vbaja]'))return VF&&bajaFoto(b);
   if(b=e.target.closest('[data-vm]'))return pasaFoto(+b.dataset.vm);
