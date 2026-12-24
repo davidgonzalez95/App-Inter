@@ -203,10 +203,10 @@ td.pts{font-weight:700}
 .tg input{width:18px;height:18px;accent-color:var(--ye)}
 tr.pr{cursor:pointer}tr.pr:focus-visible{outline:2px solid var(--ye);outline-offset:-2px}
 button.row{width:100%;text-align:left;color:inherit;font:inherit;cursor:pointer}
-.vh{position:sticky;top:-10px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-10px -16px 10px;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line)}
-.vh b{font-size:15px;font-weight:600;color:var(--ink);white-space:nowrap}
-.back{display:flex;align-items:center;gap:6px;min-height:48px;margin-left:-6px;padding:0 10px 0 0;background:none;border:0;color:var(--ink);font:500 15px Inter,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.back svg{flex:none}.back:active{opacity:.55}.back:focus-visible{outline:2px solid var(--rad);outline-offset:-4px}.gs h3:focus{outline:none}
+.hvt{display:flex;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.gs .hvt h3{flex:1;min-width:0;padding:0;border:0}.hvt b{flex:none;margin-left:12px;font-size:15px;font-weight:600}
+.back{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-7px 0 -7px -14px;padding:0;background:none;border:0;color:var(--ink);cursor:pointer}
+.hvt:active .back{opacity:.5}.back:focus-visible{outline:2px solid var(--rad);outline-offset:-4px}.gs h3:focus{outline:none}
 .ph{display:flex;align-items:center;gap:14px;margin:4px 0 12px}
 .pnum{font:800 52px/1 "Barlow Condensed",sans-serif;color:var(--ye);width:56px;text-align:center}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -425,7 +425,7 @@ h3.sub{font-size:13px;text-transform:uppercase;letter-spacing:.06em}
 .gb .mk{fill:transparent}.gb g{cursor:pointer}.gb g.on .mk{fill:var(--ink);fill-opacity:.12}
 .gt{margin:6px 0 8px;font-size:13px;line-height:1.4;color:var(--mute);min-height:37px}.gt.on{color:var(--ink)}
 .gd{display:grid;grid-template-columns:1.15fr 1fr;gap:8px;font-size:13.5px;line-height:22px;margin-top:4px}
-.gs h3+.gd{margin-top:12px}
+.gs :is(h3,.hvt)+.gd{margin-top:12px}
 .gd span{text-align:right;color:var(--mute)}.gd b{font-weight:400}.gd.lg{grid-template-columns:1fr 2.4fr}
 .gp{display:block;width:min(214px,70%);margin:16px auto 14px}
 .gy{width:auto;margin:0 auto;font-size:14px}.gy td{border:0;padding:3px 0!important;text-align:right!important;width:auto!important;color:var(--ink)!important}.gy td:nth-child(2){text-align:left!important;padding:3px 22px 3px 10px!important}.gy td:nth-child(4){padding-left:22px!important}
@@ -454,9 +454,9 @@ b.ac{color:var(--ink);font-weight:700}.gj tr.ac td:nth-child(2){color:var(--ink)
 .rvb button{position:absolute;right:0;top:0;width:48px;height:48px;display:grid;place-items:center;border:0;background:none;color:var(--mute);cursor:pointer}.rvb button[hidden]{display:none}
 .rvb :is(input,button):focus-visible{outline:2px solid var(--rad);outline-offset:-2px}
 .gj.rvt th:not(:nth-child(2)),.gj.rvt td:not(:nth-child(2)){width:38px}.gj.rvt td:first-child,.gj.rvt th:first-child{width:0;padding-left:0;padding-right:0}.gj.rvt td:nth-child(2){overflow-wrap:anywhere}
-.gj tr[data-rv]{cursor:pointer}.pt.rvp td:first-child{width:88px}#rvl .gx,.vh~.gs .gx{text-wrap:balance}
+.gj tr[data-rv]{cursor:pointer}.pt.rvp td:first-child{width:88px}#rvl .gx,.gs:has(.hvt) .gx,.gs:has(.hvt)~.gs .gx{text-wrap:balance}
 .gn:has(:nth-child(4)) button{flex:1 1 auto;padding:0 2px}
-.rvh{display:flex;align-items:center;gap:10px}.rvh .eq-esc{width:34px;height:34px;margin:0}
+.rvh{display:flex;align-items:center;gap:10px}.rvh>span:last-child{min-width:0;overflow-wrap:anywhere}.rvh .eq-esc{width:34px;height:34px;margin:0}
 /* ---- Ruleta de retos ---- */
 .pch h2{margin-right:auto!important}.brul{display:flex;align-items:center;gap:7px;min-height:40px;margin-right:16px;padding:0 14px 0 10px;border:0;border-radius:8px;background:var(--ye);color:#141414;font-size:15px;font-weight:700;cursor:pointer}.brul svg{width:20px;height:20px;flex:none}
 :root:is([data-tema=cielo],[data-tema=amarillo],[data-tema=blanco]) .brul{background:#ffd200}
@@ -1042,15 +1042,15 @@ const leyenda=(n,c,v,p)=>`<table class="gy">${n.map((x,i)=>`<tr><td>${c[i]?`<i s
 const leyCorta=(n,c)=>`<div class="gq">${n.map((x,i)=>`<span><i style="background:${c[i]}"></i>${x}</span>`).join('')}</div>`;
 
 /* ---- pantalla ---- */
-/* barra de volver, siempre a la vista: dice a dónde vuelve. SS.vu es la temporada abierta desde un récord */
+/* la vuelta va en el título de la primera tarjeta: la flecha y el nombre vuelven a donde se estaba. SS.vu es la temporada abierta desde un récord */
 const NSUB={jug:'Jugadores',eq:'Equipo',riv:'Rivales',rec:'Récords'};
-const volver=(a,t)=>`<div class="vh"><button class="back" data-back><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver a ${a}</button>${t?`<b>${t}</b>`:''}</div>`;
+const conVolver=(a,h,t)=>h.replace(/<h3>.*?<\/h3>/s,x=>`<div class="hvt" data-back><button class="back" aria-label="Volver a ${a}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>${x}${t?`<b>${t}</b>`:''}</div>`);
 const deDonde=()=>SS.vu?temp(+SS.scope):NSUB[SS.sub];
 function stats(){
   if(!J.length)return '<p class="sample">No se han podido cargar las estadísticas.</p>';
   if(SS.sel!=null)return ficha(J[SS.sel]);
-  if(SS.riv!=null){const x=rivales().find(x=>x.k===SS.riv);if(x)return volver(NSUB.riv)+fichaRival(x);SS.riv=null}
-  if(SS.vu)return volver(NSUB.rec,esc(temp(+SS.scope)))+(SS.sub==='jug'?jugadores():equipoTemp(+SS.scope));
+  if(SS.riv!=null){const x=rivales().find(x=>x.k===SS.riv);if(x)return conVolver(NSUB.riv,fichaRival(x));SS.riv=null}
+  if(SS.vu)return conVolver(NSUB.rec,SS.sub==='jug'?jugadores():equipoTemp(+SS.scope),esc(temp(+SS.scope)));
   const tabs=`<div class="gn" role="tablist" aria-label="Estadísticas">${Object.entries(NSUB).map(([k,n])=>`<button role="tab" data-sub="${k}" aria-selected="${SS.sub===k}">${n}</button>`).join('')}</div>`;
   if(SS.sub==='riv')return tabs+buscador();
   const sel=SS.sub==='rec'?'':`<div class="scope"><span>Temporada</span><button class="selb" id="scope" aria-haspopup="dialog">${esc(scopeName(SS.scope))}${flecha}</button></div>`;
@@ -1103,9 +1103,9 @@ function ficha(p){
   const pr=Object.entries(PREM).map(([k,n])=>[n,Object.entries(E.prem[k]||{}).filter(([,v])=>ganador(v,p)).map(([y])=>y)]).filter(x=>x[1].length);
   const lg=LOGROS.map(([n,fn,t])=>{const v=fn(p),i=t.filter(x=>v>=x).length;return i?dato(n,`${NIVEL[i-1]} (${cifra(v)})`):''}).join('');
   const hi=E.hit.filter(x=>ganador(x[1],p)).map(x=>dato(`Gol ${x[0].toLocaleString('es-ES')} del club`,'20'+x[2])).join('');
-  return `${volver(deDonde())}
+  return conVolver(deDonde(),`
   ${seccion(esc(p.n),null,dato('En el club',esc(yrs(p))+(activo(p)?'':' (no sigue)'))+dato('Temporadas',p.t.length)+dato('Partidos',`${T.pj} (${puesto('pj')}º)`)+dato('Goles',p.tg?`${T.g} (${puesto('g')}º)`:0)+(T.a==null?'':dato('Asistencias',T.a?`${T.a} (${puesto('a')}º)`:0))+(T.po?dato('De portero',`${cifra(T.po)} (${puesto('po')}º)`):''))}
-  ${g}${tb}${pr.length?seccion('Premios',null,pr.map(([n,y])=>`<div class="gd lg"><span>${n}:</span><b>${y.join(', ')}</b></div>`).join('')):''}${lg||hi?seccion('Logros',null,lg+hi):''}`}
+  ${g}${tb}${pr.length?seccion('Premios',null,pr.map(([n,y])=>`<div class="gd lg"><span>${n}:</span><b>${y.join(', ')}</b></div>`).join('')):''}${lg||hi?seccion('Logros',null,lg+hi):''}`)}
 const barraRes=(d,et,det,nom)=>barras({d,col:[VERDE_M,AZUL_N,ROJO_M],et,det,liso:true,nom})+leyCorta(['Ganados','Empatados','Perdidos'],[VERDE_M,AZUL_N,ROJO_M]);
 function equipoTodo(){
   const z=k=>EQ.reduce((a,t)=>a+t[k],0),pj=z('pj'),gf=z('gf'),gc=z('gc'),et=EQ.map(t=>t.k%2?null:corta(t.k)),con=SS.eqg===1,V=EQ.map(t=>con?t.gc:t.gf);
@@ -1455,7 +1455,7 @@ P[2].addEventListener('click',e=>{const T=e.target;let b;
   if(b=T.closest('[data-tc]'))return act('tc',b.dataset.tc);
   if(b=T.closest('[data-x]')){if(b.dataset.x==='undo'&&pideDeshacer())return;act(b.dataset.x)}});
 /* el foco va al título de lo que se abre: en el botón de volver dejaba un recuadro pintado */
-const abreSub=f=>{SS.y=PST.scrollTop;f();PST.innerHTML=stats();PST.scrollTop=0;const t=PST.querySelector('.vh~.gs h3');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}};
+const abreSub=f=>{SS.y=PST.scrollTop;f();PST.innerHTML=stats();PST.scrollTop=0;const t=PST.querySelector('.hvt h3');if(t){t.tabIndex=-1;t.focus({preventScroll:true})}};
 /* abre la temporada de un récord y guarda cómo estaba todo para dejarlo igual al volver */
 const abreTemp=(k,cat)=>abreSub(()=>{const {scope,cat:c,inv,only,full,y}=SS;SS.vu={scope,cat:c,inv,only,full,y};Object.assign(SS,{scope:String(k),sub:cat?'jug':'eq',inv:false,full:false});if(cat)Object.assign(SS,{cat,only:0})});
 PST.addEventListener('input',e=>{if(e.target.id!=='rvq')return;SS.rq=e.target.value;PST.scrollTop=0;pintaR()});
