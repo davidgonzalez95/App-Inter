@@ -67,7 +67,7 @@
             "$i": {
               ".write": "!data.exists() || !newData.exists()",
               ".validate": "$i.matches(/^[1-6]$/) && newData.hasChildren(['mini', 'at'])",
-              "mini": { ".validate": "newData.isString() && newData.val().length <= 24000 && newData.val().beginsWith('data:image/jpeg;base64,')" },
+              "mini": { ".validate": "newData.isString() && newData.val().length <= 60000 && newData.val().beginsWith('data:image/jpeg;base64,')" },
               "by": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 30" },
               "at": { ".validate": "newData.val() === now" },
               "$otro": { ".validate": false }
@@ -82,7 +82,7 @@
           "$i": {
             ".read": true,
             ".write": "!data.exists() || !newData.exists()",
-            ".validate": "$i.matches(/^[1-6]$/) && newData.isString() && newData.val().length <= 300000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+            ".validate": "$i.matches(/^[1-6]$/) && newData.isString() && newData.val().length <= 2000000 && newData.val().beginsWith('data:image/jpeg;base64,')"
           }
         }
       }

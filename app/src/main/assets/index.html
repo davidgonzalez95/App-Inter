@@ -1766,7 +1766,7 @@ const leeL=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},ponL=
 const AHORA={'.sv':'timestamp'},cuandoCr=t=>new Date(t).toLocaleDateString('es-ES',{day:'numeric',month:'short'}).replace('.','')+', '+hm(new Date(t));
 const errCr=e=>e&&e.status===401?'Firebase no lo ha dejado guardar.':'No hay conexión. Prueba otra vez cuando tengas cobertura.';
 const urlCr=p=>RAIZ+(p?'/'+p:'')+'.json';
-async function pideCr(p,o,q=''){const r=await fetch(urlCr(p)+q,{signal:AbortSignal.timeout(o&&o.lento?60000:15000),...o});if(!r.ok)throw r;return r}
+async function pideCr(p,o,q=''){const r=await fetch(urlCr(p)+q,{signal:AbortSignal.timeout(o&&o.lento?120000:15000),...o});if(!r.ok)throw r;return r}
 /* varias rutas a la vez: o se guardan todas o ninguna (la foto y su miniatura) */
 const juntoCr=o=>pideCr('',{method:'PATCH',body:JSON.stringify(o),lento:1});
 function abreCro(k,n=1){cortaDic();if(!NB)return;CR={k,pg:Array.from({length:n},(_,i)=>k.slice(0,-1)+(+k.slice(-1)+i)),d:null,est:'',msg:{}};pintaCro();cargaCro(CR)}
@@ -1829,16 +1829,19 @@ function reduce(im,lado,tope,corta,Q=[.78,.68,.58,.48,.38,.28],solo){
   let u='';for(const q of Q){u=c.toDataURL('image/jpeg',q);if(u.length<=tope)return u}
   if(solo)return null;
   return lado>200?reduce(im,lado*.75,tope,corta):u}
-/* la grande, para poder ampliarla: cuantos más puntos mejor se ven las caras, aunque pierda algo de calidad, siempre que quepa en lo que dejan las reglas */
-const paraVer=im=>reduce(im,1920,300000,false,[.78,.7,.62,.55,.48],true)||reduce(im,1600,300000,false,[.6,.53,.46],true)||reduce(im,1280,300000);
+/* la grande, para poder ampliarla. Con las reglas de Firebase de antes solo caben 300.000 caracteres: si no deja la buena, se sube la otra, y ya no se vuelve a probar hasta abrir la app de nuevo */
+const buena=im=>({g:reduce(im,2560,2000000,false,[.9,.85,.78,.7],true)||reduce(im,1920,2000000),mini:reduce(im,360,58000,true,[.85,.78,.7,.6,.5])});
+const justa=im=>({g:reduce(im,1920,300000,false,[.78,.7,.62,.55,.48],true)||reduce(im,1600,300000,false,[.6,.53,.46],true)||reduce(im,1280,300000),mini:reduce(im,300,23900,true)});
+let CABE=true;
 async function subeFoto(C,f){
-  const u=URL.createObjectURL(f),im=new Image();let g,mini;
-  try{im.src=u;await im.decode();g=paraVer(im);mini=reduce(im,240,20000,true)}
+  const u=URL.createObjectURL(f),im=new Image();let F;
+  try{im.src=u;await im.decode();F=(CABE?buena:justa)(im)}
   catch(e){throw 'No se puede abrir esa foto. Prueba con otra.'}finally{URL.revokeObjectURL(u)}
   C.d=await traeCr(C);
   const i=huecos(C).find(i=>!C.d.fotos[i]);if(!i)throw 'Ya no caben más fotos.';
   const by=leeL('firma_nombre');
-  await juntoCr({['inter_cronicas/'+sitioCr(C,i).replace('/','/fotos/')]:{mini,at:AHORA,...(by?{by}:{})},['inter_fotos/'+sitioCr(C,i)]:g})}
+  const manda=({g,mini})=>juntoCr({['inter_cronicas/'+sitioCr(C,i).replace('/','/fotos/')]:{mini,at:AHORA,...(by?{by}:{})},['inter_fotos/'+sitioCr(C,i)]:g});
+  try{await manda(F)}catch(e){if(!CABE||e.status!==401)throw e;await manda(justa(im));CABE=false}}
 $('#pbody').addEventListener('input',e=>{const f=e.target.closest('[data-crf]');if(!f||!CR)return;
   if(e.target.name==='by')ponL('firma_nombre',e.target.value.trim());else ponL(`borrador_${f.dataset.crf}_${CR.k}`,e.target.value)});
 $('#pbody').addEventListener('submit',e=>{const f=e.target.closest('[data-crf]');if(!f||!CR)return;e.preventDefault();
