@@ -1193,12 +1193,14 @@ function jugadores(){
       const cc=[VERDE_M,VERDE_J,AZUL_N,NARANJA,ROJO_M,GRIS_R],tit={g:'Reparto de goles',a:'Reparto de asistencias',po:'Porteros'}[k];
       h+=seccion(tit,null,tarta(v,cc,tit)+leyenda([...nn,'Total'],cc.slice(0,v.length),[...v,t].map(cifra),[...v.map(x=>pct(x/t)),'']))}}
   return h}
-const LOGROS=[['Temporadas',p=>p.t.length,[3,7,10,15]],['Partidos',p=>p.tp,[100,200,300,400]],['Goles',p=>p.tg,[50,100,200,500]],['Goles en un año natural',p=>Math.max(0,...Object.values(p.y)),[10,20,30,50]],['De portero',p=>suma(p.po),[10,50,100,200]]];
+const LOGROS=[['Temporadas',p=>p.t.length,[3,7,10,15]],['Partidos',p=>p.tp,[100,200,300,400]],['Goles',p=>p.tg,[50,100,200,500]],['Goles en un año natural',p=>Math.max(0,...Object.values(p.y)),[10,20,30,50]],['De portero',p=>suma(p.po),[10,50,100,200]],
+  /* p.x: lo que solo está en el Excel (Hall of Fame) */
+  ['Goles de portero',p=>(p.x||[])[4]||0,[1,3,5,10]],['Camisetas',p=>(p.x||[])[0]||0,[1,3,5,7]],['Fichajes',p=>(p.x||[])[1]||0,[1,3,5,7]],['Temporadas en Tercera',p=>(p.x||[])[2]||0,[3,5,7,10]],['Temporadas en Segunda',p=>(p.x||[])[3]||0,[3,5,7,10]]];
 const NIVEL=['Bronce','Plata','Oro','Esmeralda'];
 const enPartidos=p=>E.m.map(m=>({m,n:(m[6].find(x=>x[0]===p.id)||[0,0])[1]})).filter(x=>x.n);
 const fechaC=f=>{const [y,m,d]=f.split('-');return `${d.padStart(2,'0')}/${m.padStart(2,'0')}/${y}`};
 const ganador=(s,p)=>s.split('/').some(x=>{const a=x.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),b=p.n.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return a===b||(a==='pedrito'&&b==='pedro')});
-const PREM={MVP:'MVP',PICHICHI:'Pichichi',ZAMORA:'Zamora',PUSKAS:'Puskas',YOYO:'Yoyo',RPG:'RPG','LAS ROZAS PROMISES':'Promesa',GAGO:'Gago'};
+const PREM={MVP:'MVP',PICHICHI:'Pichichi',ZAMORA:'Zamora',PUSKAS:'Puskas',YOYO:'Yoyo','LAS ROZAS PROMISES':'Promesa',GAGO:'Gago',CIGALA:'Cigala'};
 /* el dorsal, debajo del nombre; tocarlo es lo mismo que tocar la camiseta de la tabla */
 const datoDor=p=>{const d=dorsalDe(p.n);return `<button class="gdor${d==null?' sin':''}" data-dj="${p.id}" aria-label="${d==null?'Poner dorsal':`Dorsal ${d}. Cambiar`}">${camiseta(d??'+')}${d==null?'Poner dorsal':''}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.5L16.5 4 20 7.5 8.5 19zM14 6.5l3.5 3.5"/></svg></button>`};
 function ficha(p){
@@ -1322,16 +1324,16 @@ function records(){
   const G=mx(E.m,m=>(m[4]-m[5])*100+m[4]),L=mx(E.m,m=>(m[5]-m[4])*100+m[5]),lig=EQ.filter(t=>t.liga&&t.k!==CUR),pu=mx(lig,t=>t.liga[9]),gl=mx(EQ,t=>t.gf);
   const rg=racha(m=>m[4]>m[5]),ri=racha(m=>m[4]>=m[5]),rp=racha(m=>m[4]<m[5]),cam=lig.filter(t=>/^1º/.test(t.liga[3]));
   const de=r=>`Del ${fechaC(r.a)} al ${fechaC(r.z)}`,tab=h=>`<div class="tw2"><table class="gj rc"><tbody>${h}</tbody></table></div>`;
-  /* los premios van por año: el año es el de la temporada que acaba (2018 → 2017/18), que es la que cuadra con goleadores y porteros */
+  /* los premios van por año natural y se dan en diciembre: se abre la temporada que empezó ese año (2026 → 2026/27), que es en la que debutan los de Promesa */
   const P=E.prem[SS.prem]||{},cat={PICHICHI:'g',ZAMORA:'po'}[SS.prem];
-  const premio=y=>{const k=y-2012;return `<tr${E.se[k]?` data-t="${k}"${cat&&hayDato(cat,k)?` data-tcat="${cat}"`:''} tabindex="0"`:''}><td></td><td>${y}</td><td>${esc(P[y])}</td></tr>`};
+  const premio=y=>{const k=y-2011;return `<tr${E.se[k]?` data-t="${k}"${cat&&hayDato(cat,k)?` data-tcat="${cat}"`:''} tabindex="0"`:''}><td></td><td>${y}</td><td>${esc(P[y])}</td></tr>`};
   return seccion('Jugadores','Toca un récord para ver su temporada. Los de toda la historia abren la ficha del jugador.',tab(jug('Más goles',p=>p.tg,v=>v)+jug('Más partidos',p=>p.tp,v=>v)+jug('Más asistencias',p=>suma(p.a),v=>v)+jug('Más partidos de portero',p=>suma(p.po),v=>v)
     +fila('Más goles en un año natural',`${esc(pa.p.n)}, ${pa.y}`,pa.n,pa.p.id)+filaT('Más goles en una temporada',`${esc(pt.p.n)}, ${temp(pt.k)}`,pt.n,pt.k,'g')+filaT('Más asistencias en una temporada',`${esc(at.p.n)}, ${temp(at.k)}`,at.n,at.k,'a')
     +jug('Mejor promedio de gol (mínimo 30 partidos)',p=>p.tp>=30?p.tg/p.tp:0,f2)+pmq))
   +seccion('Equipo','Los récords de partidos cuentan desde la 2015/16.',tab(cam.map(t=>filaT('Liga ganada',`${esc(t.liga[1])} ${temp(t.k)}`,'1º',t.k)).join('')+filaT('Más puntos en una liga',temp(pu.k),pu.liga[9],pu.k)+filaT('Más goles en una temporada',temp(gl.k),gl.gf,gl.k)
     +filaT('Mayor victoria',`${esc(rival(G[2]))}, ${fechaC(G[1])}`,`${G[4]}–${G[5]}`,G[0])+filaT('Mayor derrota',`${esc(rival(L[2]))}, ${fechaC(L[1])}`,`${L[4]}–${L[5]}`,L[0])+filaT('Victorias seguidas',de(rg),rg.n,rg.k)+filaT('Partidos seguidos sin perder',de(ri),ri.n,ri.k)+filaT('Derrotas seguidas',de(rp),rp.n,rp.k)))
   +seccion('Goles redondos',null,tab(E.hit.map(x=>filaT(`Gol ${x[0].toLocaleString('es-ES',{useGrouping:'always'})}`,'20'+x[2],esc(x[1]),x[2].slice(0,2)-11)).join('')))
-  +seccion('Premios','Toca un año para ver la temporada que acabó ese año.',radios(Object.entries(PREM),SS.prem,'prem','Premio').replace('class="gr"','class="gr g4"')+tab(Object.keys(P).sort((a,b)=>b-a).map(premio).join('')))}
+  +seccion('Premios','Van por año natural. Toca uno para ver la temporada que empezó ese año.',radios(Object.entries(PREM),SS.prem,'prem','Premio').replace('class="gr"','class="gr g4"')+tab(Object.keys(P).sort((a,b)=>b-a).map(premio).join('')))}
 /* ---------- exportar a Excel ----------
    Lo mismo que se ve en Estadísticas en este móvil: los Excel, lo apuntado en la app y la liga oficial. Lo que no se sabe va vacío, no a cero. */
 function hojasXls(){
